@@ -162,7 +162,13 @@ const onAssetLoaded = () => {
   loadingLeft -= 1;
   if (loadingLeft > 0) return;
   $('loading').hidden = true;
-  tour.startIfNew();
+  // Phones: the 2D body "dives" into the chest, then the app shows; the tutorial starts after the dive
+  const intro = $('intro');
+  if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) intro.remove(), tour.startIfNew();
+  else setTimeout(() => {
+    intro.classList.add('enter');
+    setTimeout(() => (intro.remove(), tour.startIfNew()), 1300);
+  }, Math.max(0, 2000 - performance.now())); // let the animation play at least once even when cached
   // Self-check once models are in: every structure has geometry, a label and valid related links
   for (const s of ALL) {
     console.assert(s.id === 'heart' || s.card || partsOf(s.id).length, 'no mesh for', s.id);
