@@ -228,3 +228,5 @@ html, body { overscroll-behavior: none; }
 }
 @keyframes intro-bar { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 @media (prefers-reduced-motion: reduce) { .intro { transition-duration: .2s; } .intro-bar i { animation: none; } }
+
+.k-eye-structure { --c: #47877c; }

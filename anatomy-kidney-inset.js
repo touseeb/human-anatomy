@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KIDNEY_PROFILE } from './kidney-profile.js';
 import { buildTaperedTube } from './geom-helpers.js';
 
 /**
@@ -18,8 +19,10 @@ const rad = d => (d * Math.PI) / 180;
 
 // Point on the bean outline at angle th (a, b = half axes); the notch pulls the hilum side inwards
 const bean = (th, a, b) => {
-  const dd = Math.atan2(Math.sin(th - Math.PI), Math.cos(th - Math.PI));
-  return new THREE.Vector2(a * Math.cos(th) + NOTCH * Math.exp(-((dd / NOTCH_W) ** 2)), b * Math.sin(th));
+  const t = ((th / (2 * Math.PI)) % 1 + 1) % 1 * KIDNEY_PROFILE.length;
+  const i = Math.floor(t), f = t - i;
+  const r = THREE.MathUtils.lerp(KIDNEY_PROFILE[i], KIDNEY_PROFILE[(i + 1) % KIDNEY_PROFILE.length], f);
+  return new THREE.Vector2(a * Math.cos(th) * r, b * Math.sin(th) * r);
 };
 const sinusPt = th => new THREE.Vector2(SINUS.c.x + SINUS.rx * Math.cos(th), SINUS.c.y + SINUS.ry * Math.sin(th));
 const beanPts = (a, b, n = 160) => Array.from({ length: n }, (_, i) => bean((i / n) * Math.PI * 2, a, b));

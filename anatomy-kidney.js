@@ -1,4 +1,5 @@
 import { tissue } from './realism.js';
+import { loadBP3D } from './load-bp3d.js';
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
@@ -75,7 +76,7 @@ export function createKidney() {
     if (need.some(n => !ct(n))) return console.error('kidney: CT meshes missing', need.filter(n => !ct(n)));
 
     // kidneys
-    const kinfo = {};
+    const kinfo = {}, sourceTargets = [];
     for (const [name, id, side] of [['kidney_right', 'right-kidney', 'right'], ['kidney_left', 'left-kidney', 'left']]) {
       const g = bake(ct(name)), v = verts(g), box = new THREE.Box3().setFromBufferAttribute(g.attributes.position), c = box.getCenter(new THREE.Vector3());
       const m = mat(0xa5483b, { roughness: 0.5 });
@@ -83,6 +84,7 @@ export function createKidney() {
       const mesh = reg(id, new THREE.Mesh(g, m));
       ctxMeshes.push(mesh);
       kinfo[side] = { v, box, c, mesh };
+      sourceTargets.push([side + '-kidney', mesh]);
       if (side === 'right') rightKidney = mesh;
     }
     // adrenals
@@ -113,6 +115,8 @@ export function createKidney() {
         const m = reg(id, tubeMesh(pts, r0, r1, 30, 10));
         m.material = mat(color, { roughness: 0.45, opacity: 0.95 });
         detail.push(m);
+        if (id === 'ureter') sourceTargets.push([side + '-ureter', m]);
+        if (id === 'renal-artery') sourceTargets.push([side + '-renal-artery', m]);
         return m;
       };
       // renal artery (behind) and vein (in front)
@@ -143,6 +147,7 @@ export function createKidney() {
     bg.translate(-pivot.x, -pivot.y, -pivot.z);
     const bm = reg('bladder', new THREE.Mesh(bg, mat(0xe7a894, { roughness: 0.55 })), bladderPivot);
     ctxMeshes.push(bm);
+    sourceTargets.push(['bladder', bm]);
     // urethra stub from the bladder neck
     const U0 = new THREE.Vector3(bCen.x, bBox.min.y + 0.8, bCen.z + 0.4);
     const upt = [U0, U0.clone().add(new THREE.Vector3(0, -2.3, 0.9)), U0.clone().add(new THREE.Vector3(0, -4.6, 2.6)), U0.clone().add(new THREE.Vector3(0, -6.4, 4.8))];
@@ -150,6 +155,7 @@ export function createKidney() {
     const um2 = reg('urethra', tubeMesh(upt, 0.42, 0.38, 24, 12));
     um2.material = mat(0xe9cf93, { roughness: 0.45 });
     detail.push(um2);
+    sourceTargets.push(['urethra', um2]);
 
     // urine drops: down each ureter (stall behind a stone), out of the urethra when voiding
     const sph = new THREE.SphereGeometry(1, 8, 6);
@@ -182,6 +188,21 @@ export function createKidney() {
     anchor('ureter', R.ureterCurve.getPointAt(0.6).add(v3(0, 0, 1)), true);
     anchor('bladder', v3(bCen.x + bBox.getSize(v3(0, 0, 0)).x / 2 + 0.3, bCen.y, bCen.z + 2), false);
     anchor('urethra', upt[2].clone().add(v3(0.4, 0, 1.4)), false);
+    // Fit the atlas surfaces to the existing CT landmarks, retaining the
+    // original animation pivots and selectable meshes.
+    loadBP3D('./assets/kidneys-bp3d.glb').then(records => {
+      for (const [name, mesh] of sourceTargets) {
+        const source = records.find(r => r.name === name)?.geometry;
+        if (!source) continue;
+        mesh.geometry.computeBoundingBox();
+        const dst = mesh.geometry.boundingBox, src = source.boundingBox;
+        const size = dst.getSize(new THREE.Vector3()), ss = src.getSize(new THREE.Vector3());
+        const g = source.clone().translate(-src.min.x, -src.min.y, -src.min.z)
+          .scale(size.x / ss.x, size.y / ss.y, size.z / ss.z)
+          .translate(dst.min.x, dst.min.y, dst.min.z);
+        mesh.geometry = g;
+      }
+    }).catch(e => console.warn('Using CT and sculpted urinary structures', e));
     built = true;
   }
 

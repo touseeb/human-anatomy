@@ -1,6 +1,7 @@
 // Organ menu: one button that opens Organ → structures (grouped by kind) → preview of what that structure does.
 // Same path as the 3D view and the card ("Heart › Chamber › Left ventricle"), so the hierarchy is easy to memorise.
 export const NAMES = {
+  eyes: ['Eyes', 'Sensory reception'],
   heart: ['Heart', 'Body fluids & circulation'], lungs: ['Lungs', 'Breathing & gas exchange'], brain: ['Brain & spinal cord', 'Neural control'],
   kidney: ['Kidneys', 'Excretion'], bone: ['Bones & muscle', 'Locomotion & movement'], endo: ['Endocrine glands', 'Chemical coordination'], muscle: ['Muscular system', 'Locomotion & movement'], digestive: ['Digestive system', 'Digestion & absorption'], vessel: ['Blood vessels', 'Body fluids & circulation'],
 };

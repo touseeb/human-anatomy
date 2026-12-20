@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createMuscle, MUSCLE_C } from './anatomy-muscle.js';
+import { loadBP3D } from './load-bp3d.js';
+import { SPL_PATELLA_SIZE, SPL_KNEE_CENTERS } from './spl-knee-meta.js';
 
 export { MUSCLE_C };
 
@@ -34,7 +37,10 @@ export function createBones() {
   group.add(muscle.group);
   const parts = { ...muscle.parts }, anchors = { ...muscle.anchors }, notes = [...muscle.notes];
   const bone = {}, markers = [];
-  let ready = false, regions = false;
+  const knee = new THREE.Group();
+  knee.visible = false;
+  group.add(knee);
+  let ready = false, regions = false, showJoints = false, kneeReady = false, kneeMarker;
   const targetsAt = [[], [], [], muscle.targets];
 
   function build(bodyRoot) {
@@ -76,19 +82,61 @@ export function createBones() {
       'gliding-joint': [[union(side('carpals', 'R')).getCenter(new THREE.Vector3()), 0x3b9ae1, false]],
       'saddle-joint': [[find('carpals', /^trapezium/, 'R'), 0xd6457d, true]],
     };
-    const mk = new THREE.SphereGeometry(1.7, 18, 12);
+    // Schematic joint surfaces, scaled around the fitted bone landmarks.
+    const jointShape = id => {
+      const tor = (r, t, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 12, 40, arc).rotateX(Math.PI / 2);
+      if (id === 'hinge-joint') return mergeGeometries([
+        tor(0.85, 0.24, Math.PI * 1.6).translate(-0.7, 0, 0),
+        tor(0.85, 0.24, Math.PI * 1.6).translate(0.7, 0, 0),
+        new THREE.SphereGeometry(1, 18, 12).scale(0.2, 1.3, 0.25).rotateZ(0.45),
+        new THREE.SphereGeometry(1, 18, 12).scale(0.2, 1.3, 0.25).rotateZ(-0.45),
+      ]);
+      if (id === 'pivot-joint') return mergeGeometries([tor(1.15, 0.25), new THREE.SphereGeometry(1, 16, 12).scale(0.45, 1.3, 0.45)]);
+      if (id === 'ball-socket-joint') return mergeGeometries([new THREE.SphereGeometry(1.25, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.7), tor(1.35, 0.2)]);
+      if (id === 'fibrous-joint') return new THREE.SphereGeometry(1, 20, 12).scale(1.8, 0.23, 0.7);
+      if (id === 'cartilaginous-joint') return new THREE.CylinderGeometry(1.5, 1.5, 0.55, 32).scale(1, 1, 0.8);
+      return mergeGeometries([new THREE.SphereGeometry(1, 20, 12).scale(1.5, 0.28, 1.1).translate(0, 0.3, 0),
+        new THREE.SphereGeometry(1, 20, 12).scale(1.5, 0.28, 1.1).translate(0, -0.3, 0)]);
+    };
     for (const [id, list] of Object.entries(J)) for (const [pos, color, left] of list) {
       console.assert(pos, 'no landmark for joint', id);
       if (!pos) continue;
-      const m = new THREE.Mesh(mk, new THREE.MeshStandardMaterial({ color, emissive: 0, roughness: 0.4, transparent: true, opacity: 0.92, depthTest: false }));
+      const m = new THREE.Mesh(jointShape(id), new THREE.MeshStandardMaterial({ color, emissive: 0, roughness: 0.4, transparent: true, opacity: 0.92, depthTest: true }));
       m.position.copy(pos); m.renderOrder = 5; m.userData.id = id; m.visible = false;
       group.add(m); markers.push(m);
+      if (id === 'hinge-joint' && !kneeMarker) kneeMarker = m;
       (parts[id] ??= []).push(m);
       targetsAt[2].push(m);
       (anchors[id] ??= []).push({ pos: pos.clone().add(new THREE.Vector3(left ? -2.2 : 2.2, 0, 0)), left, levels: [2] });
     }
     const hs = union(side('humerus', 'L'));
     anchors['synovial-joint'] = [{ pos: new THREE.Vector3(hs.min.x + 2.2, hs.max.y - 3, 0), left: false, levels: [2] }];
+    // Fit the mirrored MRI atlas to the right patella. Other joints retain
+    // their schematic surfaces because the atlas contains only the knee.
+    const patella = union(side('patella', 'R'));
+    if (!patella.isEmpty()) {
+      knee.position.copy(patella.getCenter(new THREE.Vector3()));
+      knee.scale.copy(patella.getSize(new THREE.Vector3())).divide(new THREE.Vector3(...SPL_PATELLA_SIZE));
+      for (const [id, xyz] of Object.entries(SPL_KNEE_CENTERS)) {
+        const p = new THREE.Vector3(...xyz).multiply(knee.scale).add(knee.position);
+        p.x += id.includes('lateral') || id.includes('fibular') ? -0.7 : 0.7;
+        p.z += 0.7;
+        anchors[id] = [{ pos: p, left: p.x < knee.position.x, levels: [2] }];
+      }
+      loadBP3D('./assets/knee-spl.glb').then(records => {
+        for (const { name, geometry } of records) {
+          const color = name.includes('cartilage') ? 0x9ccbd4 : name.includes('meniscus') ? 0x77aaa8 : 0xe3bf83;
+          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.48, side: THREE.DoubleSide }));
+          mesh.userData.id = name;
+          knee.add(mesh);
+          (parts[name] ??= []).push(mesh);
+          targetsAt[2].push(mesh);
+        }
+        kneeReady = records.length > 0;
+        knee.visible = kneeReady && showJoints;
+        if (kneeReady && kneeMarker) kneeMarker.visible = false;
+      }).catch(err => console.warn('Knee atlas unavailable, using joint schematic', err));
+    }
     ready = true;
   }
 
@@ -99,7 +147,9 @@ export function createBones() {
 
   function setDisplayState({ organ, level }) {
     const mine = organ === 'bone';
-    markers.forEach(m => (m.visible = mine && level === 2));
+    showJoints = mine && level === 2;
+    markers.forEach(m => (m.visible = showJoints && !(m === kneeMarker && kneeReady)));
+    knee.visible = showJoints && kneeReady;
     muscle.group.visible = mine && level === 3;
   }
 

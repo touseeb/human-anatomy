@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildTaperedTube } from './geom-helpers.js';
 
 // Level 3 of the bones organ: a magnified skeletal muscle fibre (top) and one sarcomere (bottom) whose
 // thin filaments slide over the thick ones. 1 unit here ≈ 0.0625 µm in the sarcomere (16 units = 1 µm).
@@ -48,6 +50,46 @@ export function createMuscle() {
     f.position.y = FIBRE_Y + y; f.position.z = z;
     reg('myofibril', f);
   });
+  // A fascicle cross-section and its connective-tissue coverings.
+  const fasc = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.25, 10, 48), mat(0xe4c6a4));
+  fasc.position.set(-38, FIBRE_Y, 0); reg('perimysium', fasc);
+  for (let i = 0; i < 7; i++) {
+    const a = i * Math.PI / 3, r = i === 6 ? 0 : 2.25;
+    const x = -38 + r * Math.cos(a), y = FIBRE_Y + r * Math.sin(a);
+    const fibre = new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 12).scale(1, 1, 0.55), mat(0xc46c61));
+    fibre.position.set(x, y, 0); reg('muscle-fibre', fibre);
+    const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.065, 8, 24), mat(0xe8cfb4));
+    wrap.position.set(x, y, 0); reg('endomysium', wrap);
+  }
+  const tube = (pts, r) => buildTaperedTube(pts, () => r, Math.max(16, pts.length * 2), 7);
+  const sr = [], ttubes = [];
+  const fibrils = [[0, 0], ...Array.from({ length: 6 }, (_, i) => [3.3 * Math.sin(i * Math.PI / 3), 3.3 * Math.cos(i * Math.PI / 3)])];
+  for (const [y, z] of fibrils) {
+    for (const phase of [0, Math.PI]) {
+      const pts = Array.from({ length: 65 }, (_, i) => {
+        const x = -30 + 60 * i / 64, t = i / 64 * Math.PI * 12 + phase;
+        return [x, FIBRE_Y + y + 1.27 * Math.sin(t), z + 1.27 * Math.cos(t)];
+      });
+      sr.push(tube(pts, 0.075));
+    }
+    for (const x of [-20, 0, 20]) {
+      const pts = Array.from({ length: 17 }, (_, i) => {
+        const a = i / 16 * Math.PI * 2;
+        return [x, FIBRE_Y + y + 1.4 * Math.sin(a), z + 1.4 * Math.cos(a)];
+      });
+      ttubes.push(tube(pts, 0.11));
+    }
+  }
+  reg('sarcoplasmic-reticulum', new THREE.Mesh(mergeGeometries(sr), mat(0x79a9a0)));
+  reg('t-tubule', new THREE.Mesh(mergeGeometries(ttubes), mat(0x8d9ec5)));
+  const mitochondria = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 10), mat(0xc18347), 18);
+  const mi = new THREE.Matrix4();
+  for (let i = 0; i < 18; i++) {
+    const x = -27 + (i % 9) * 6.5, y = FIBRE_Y + (i < 9 ? 1.65 : -1.65);
+    mi.makeScale(1.25, 0.32, 0.38); mi.setPosition(x, y, 2.3); mitochondria.setMatrixAt(i, mi);
+  }
+  reg('mitochondria', mitochondria);
+
   const nucMat = mat(0x4b3f8f, 0.95);
   [[-22, 0.8], [-8, 1.15], [7, 0.7], [21, 1.0]].forEach(([x, a]) => {
     const th = Math.PI - a, n = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), nucMat);
@@ -71,12 +113,39 @@ export function createMuscle() {
 
   const myoMat = mat(0xc4453a), actMat = mat(0x4e7fc4), thinL = [], thinR = [];
   for (const y of ROWS.thick) { const r = reg('myosin', rod(0.8, 2 * THICK_HALF, myoMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); }
-  for (const y of ROWS.thin) for (const arr of [thinL, thinR]) { const r = reg('actin', rod(0.36, THIN, actMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); arr.push(r); }
+  const strands = [0, Math.PI].map(phase => tube(Array.from({ length: 33 }, (_, i) => {
+    const t = i / 32 * Math.PI * 5 + phase;
+    return [0.2 * Math.cos(t), (i / 32 - 0.5) * THIN, 0.2 * Math.sin(t)];
+  }), 0.16));
+  const actinGeo = mergeGeometries(strands);
+  for (const y of ROWS.thin) for (const arr of [thinL, thinR]) { const r = reg('actin', new THREE.Mesh(actinGeo, actMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); arr.push(r); }
+  // Regulatory proteins travel with each thin filament. Their small rotation
+  // illustrates the exposure of the myosin-binding sites after calcium binds.
+  const regulatorGeo = mergeGeometries([0, Math.PI].map(phase => tube(Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40 * Math.PI * 4 + phase;
+    return [0.39 * Math.cos(t), (i / 40 - 0.5) * THIN, 0.39 * Math.sin(t)];
+  }), 0.075)));
+  const troponinGeo = mergeGeometries(Array.from({ length: 8 }, (_, i) => {
+    const t = i / 8 * Math.PI * 4;
+    return new THREE.SphereGeometry(1, 10, 8).scale(0.23, 0.32, 0.23)
+      .translate(0.41 * Math.cos(t), (i / 8 - 0.5) * THIN, 0.41 * Math.sin(t));
+  }));
+  const regulators = [];
+  for (const r of [...thinL, ...thinR]) {
+    const band = reg('tropomyosin', new THREE.Mesh(regulatorGeo, mat(0x754b9c)));
+    const bead = reg('troponin', new THREE.Mesh(troponinGeo, mat(0xe3bd55)));
+    r.add(band, bead);
+    regulators.push(band, bead);
+  }
 
   // myosin heads (cross bridges): 3 rows × 2 directions × 2 halves × 7
   const XS = Array.from({ length: 7 }, (_, k) => 1.6 + 1.8 * k), heads = [];
   for (const y of ROWS.thick) for (const dir of [1, -1]) for (const half of [1, -1]) for (const x of XS) heads.push({ x: x * half, y, dir, half });
-  const bridges = reg('cross-bridges', new THREE.InstancedMesh(new THREE.ConeGeometry(0.34, 1.6, 6), mat(0xf59a23, 1, { emissive: 0x000000 }), heads.length));
+  const headGeo = mergeGeometries([
+    new THREE.CylinderGeometry(0.13, 0.19, 1.2, 10).rotateZ(-0.2),
+    new THREE.SphereGeometry(1, 12, 8).scale(0.34, 0.48, 0.3).translate(0.17, 0.48, 0),
+  ]);
+  const bridges = reg('cross-bridges', new THREE.InstancedMesh(headGeo, mat(0xf59a23, 1, { emissive: 0x000000 }), heads.length));
   bridges.frustumCulled = false;
   const hm = new THREE.Matrix4(), hq = new THREE.Quaternion(), hp = new THREE.Vector3(), hs = new THREE.Vector3(1, 1, 1), ax = new THREE.Vector3(0, 0, 1);
 
@@ -88,9 +157,13 @@ export function createMuscle() {
   parts.calcium[0].userData.baseEmissive = 0x6b5a00;
 
   // ---- labels ----
+  at('perimysium', -40, 27, true); at('endomysium', -35, 18, true);
+  at('sarcoplasmic-reticulum', -12, 25, true); at('t-tubule', 20, 24);
+  at('mitochondria', 8, 19);
   at('muscle-fibre', 33, FIBRE_Y); at('sarcolemma', -22, 29.4, true); at('nucleus', 8.5, 27.4); at('myofibril', -30, FIBRE_Y - 1, true); at('sarcoplasm', 12, 16.8);
   at('z-line', -18, 3.4, true); at('z-line', 18, 3.4); at('h-zone', -1.5, 3.4, true); at('m-line', 1.5, 3.4); at('myosin', 21.5, -9.5);
   at('actin', -11, 6.4, true); at('cross-bridges', 6, 6.4); at('i-band', -17, -14.8, true); at('a-band', 0, -14.8); at('calcium', 22.5, -3);
+  at('troponin', -9, -12.7, true); at('tropomyosin', 10, -12.7);
   at('sarcomere', -25, cy, true); at('sliding-filament', -4, -18.6);
   notes.push({ text: 'Muscle fibre · magnified ×1 000 · schematic', pos: new THREE.Vector3(0, 34.5, 0).add(MUSCLE_C), levels: [3], cls: 'wide' },
     { text: 'One sarcomere · magnified ×60 000 · schematic', pos: new THREE.Vector3(0, -22.2, 0).add(MUSCLE_C), levels: [3], cls: 'wide' });
@@ -105,6 +178,7 @@ export function createMuscle() {
     const pulling = tt > 3 && tt < 6, tilt = pulling ? 0.1 + 0.5 * (0.5 + 0.5 * Math.sin(tt * Math.PI * 5)) : tt >= 6 && tt < 7.5 ? 0.12 : 0.05;
     zL.position.x = -L / 2; zR.position.x = L / 2;
     thinL.forEach(r => (r.position.x = -L / 2 + THIN / 2)); thinR.forEach(r => (r.position.x = L / 2 - THIN / 2));
+    regulators.forEach(r => { r.rotation.y = caT * 0.65; });
     const iw = L / 2 - THICK_HALF;
     iL.scale.x = iR.scale.x = Math.max(iw, 0.01); iL.position.x = -(THICK_HALF + iw / 2); iR.position.x = THICK_HALF + iw / 2;
     hZone.scale.x = Math.max(L - 2 * THIN, 0.01); // gap between the thin-filament tips

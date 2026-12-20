@@ -17,8 +17,8 @@ How to build an organ: see [ORGAN_GUIDE.md](ORGAN_GUIDE.md).
 ## 1. Heart: Body Fluids and Circulation ✅
 Has 20 parts: 4 chambers, SVC, IVC, aorta, pulmonary artery and veins, 4 valves, 2 septa, SA node, AV node, bundle of His, Purkinje fibres. Also has blood-flow animation and the cardiac cycle.
 - [ ] Pericardium (double layer + pericardial fluid)
-- [ ] Chordae tendineae and papillary muscles as tappable parts (the meshes already exist)
-- [ ] Coronary arteries as a tappable part (the meshes already exist)
+- [x] Chordae tendineae and papillary muscles as tappable parts
+- [x] Coronary arteries as tappable parts
 - [ ] ECG trace (P, QRS, T) synced to the beat
 - [ ] Double circulation loop (systemic + pulmonary) through the whole body
 - [ ] Hepatic portal system
@@ -49,16 +49,16 @@ Mesh: CT `kidney_left/right`, `urinary_bladder`, `adrenal_gland_*`, `aorta`, `in
 - Cards: ADH, renin–angiotensin–aldosterone, ANF; role of lungs, liver and skin in excretion; disorders (uraemia, renal failure, haemodialysis, renal calculi, glomerulonephritis)
 
 ## 4. Brain, spinal cord and neurons: Neural Control and Coordination ✅
-Mesh: CT `brain` (a single mesh, so it must be split into parts) and `spinal_cord`.
+Source: fitted BodyParts3D brain surfaces and CT-aligned spinal cord, with a schematic transverse section.
 - Organ level: cerebrum (two hemispheres), corpus callosum, cerebral cortex (grey) and white matter, thalamus, hypothalamus, limbic system, midbrain, pons, cerebellum, medulla oblongata, brain stem, spinal cord, meninges (dura mater, arachnoid, pia mater), cranium
 - Micro, a neuron: dendrites, cell body (Nissl's granules), axon, myelin sheath, Schwann cells, nodes of Ranvier, axon terminals, synaptic knobs; multipolar, bipolar and unipolar types; myelinated vs non-myelinated
 - Animations:
   - nerve impulse (polarised → depolarised → repolarised; Na⁺/K⁺; saltatory conduction on myelinated fibres)
   - chemical synapse (vesicles, neurotransmitter, synaptic cleft, receptors) vs electrical synapse
   - reflex arc (knee jerk: receptor → afferent → spinal cord → efferent → effector)
-- ⚠ Eye and ear (sensory reception): skip unless your syllabus has them. The ear ossicles (malleus, incus, stapes) are already in body.glb
+- [x] Eye (optional sensory reception): fitted globes, ×8 section, lens accommodation, retina and optic nerve. Ear ossicles are already in body.glb.
 
-## 5. Bones, joints and muscles: Locomotion and Movement ✅ (skeleton, joints, sarcomere done; see ORGAN_GUIDE for what is left)
+## 5. Bones, joints and muscles: Locomotion and Movement ✅ (skeleton, schematic joints and muscle inset upgraded; see ORGAN_GUIDE for limitations)
 Mesh: body.glb already has the full Z-Anatomy skeleton (~150 named bones) and muscles. Mostly this means making them tappable and writing cards.
 - Axial skeleton (80 bones):
   - skull: 8 cranial + 14 facial bones, hyoid, 6 ear ossicles

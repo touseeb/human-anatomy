@@ -604,3 +604,34 @@ export const BONE_STRUCTURES = [
     related: ['arthritis', 'synovial-joint'],
   },
 ];
+
+for (const [id, name, func, how] of [
+  ['troponin', 'Troponin', 'Helps regulate contraction.', 'Calcium binds troponin, shifting tropomyosin away from myosin-binding sites on actin.'],
+  ['tropomyosin', 'Tropomyosin', 'Regulates access to actin binding sites.', 'This elongated protein runs along actin and shifts when calcium binds to troponin.'],
+  ['perimysium', 'Perimysium', 'Wraps a bundle of muscle fibres.', 'Connective tissue separates fascicles and carries vessels and nerves.'],
+  ['endomysium', 'Endomysium', 'Supports individual muscle fibres.', 'A thin connective tissue layer surrounds each fibre.'],
+  ['sarcoplasmic-reticulum', 'Sarcoplasmic reticulum', 'Stores and releases calcium.', 'A membrane network surrounds myofibrils and releases calcium during excitation.'],
+  ['t-tubule', 'T tubules', 'Carry excitation into the fibre.', 'Invaginations of the sarcolemma bring the action potential close to the sarcoplasmic reticulum.'],
+  ['mitochondria', 'Mitochondria', 'Supply ATP for muscle activity.', 'Oxidative metabolism produces ATP used by contraction and calcium transport.'],
+]) BONE_STRUCTURES.push({ id, name, kind: 'Muscle', levels: [3], dist: 18,
+  specs: 'Magnified schematic muscle fibre', func, how, points: [how],
+  related: ['muscle-fibre', 'sarcoplasm', 'myofibril'] });
+
+for (const [id, name, func] of [
+  ['anterior-cruciate-ligament', 'Anterior cruciate ligament (ACL)', 'Limits forward movement of the tibia relative to the femur and helps control rotation.'],
+  ['posterior-cruciate-ligament', 'Posterior cruciate ligament (PCL)', 'Limits backward movement of the tibia relative to the femur.'],
+  ['fibular-collateral-ligament', 'Fibular collateral ligament', 'Stabilises the outer side of the knee against varus stress.'],
+  ['tibial-collateral-ligament', 'Tibial collateral ligament', 'Stabilises the inner side of the knee against valgus stress.'],
+  ['patellar-ligament', 'Patellar ligament', 'Transmits force from the patella to the tibial tuberosity.'],
+  ['lateral-meniscus', 'Lateral meniscus', 'Distributes load and improves contact on the outer tibial plateau.'],
+  ['medial-meniscus', 'Medial meniscus', 'Distributes load and improves contact on the inner tibial plateau.'],
+  ['femoral-cartilage', 'Femoral articular cartilage', 'Provides a low-friction surface over the femoral condyles.'],
+  ['lateral-tibial-cartilage', 'Lateral tibial cartilage', 'Covers the lateral tibial plateau at the joint surface.'],
+  ['medial-tibial-cartilage', 'Medial tibial cartilage', 'Covers the medial tibial plateau at the joint surface.'],
+  ['patellar-cartilage', 'Patellar cartilage', 'Covers the posterior articular surface of the patella.'],
+]) BONE_STRUCTURES.push({
+  id, name, kind: 'Knee tissue', levels: [2], dist: 16, maxD: 22, kneeDetail: true, view: [0, 0.12, 1],
+  specs: 'SPL MRI-derived knee atlas · fitted and mirrored to the right knee',
+  func, how: 'Shown on the fitted knee atlas in the Joints view.',
+  points: [func], related: ['hinge-joint', 'synovial-joint'],
+});

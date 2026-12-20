@@ -26,8 +26,10 @@ import { createVessels } from './anatomy-vessels.js';
 import { createDigestive, VILLUS_C } from './anatomy-digestive.js';
 import { MUSCLE_STRUCTURES } from './muscles-data.js';
 import { createMuscles } from './anatomy-muscles.js';
+import { EYE_STRUCTURES } from './eyes-data.js';
+import { createEyes, EYE_SECTION } from './anatomy-eyes.js';
 
-const ALL = [...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
+const ALL = [...EYE_STRUCTURES.map(s => ({ ...s, organ: 'eyes' })), ...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
   ...BRAIN_STRUCTURES.map(s => ({ ...s, organ: 'brain' })), ...KIDNEY_STRUCTURES.map(s => ({ ...s, organ: 'kidney' })),
   ...BONE_STRUCTURES.map(s => ({ ...s, organ: 'bone' })), ...ENDO_STRUCTURES.map(s => ({ ...s, organ: 'endo' })), ...DIGESTIVE_STRUCTURES.map(s => ({ ...s, organ: 'digestive' })), ...VESSEL_STRUCTURES.map(s => ({ ...s, organ: 'vessel' })),
   ...MUSCLE_STRUCTURES.map(s => ({ ...s, organ: 'muscle' }))];
@@ -110,6 +112,12 @@ scene.add(keyLight, rimLight);
 // Per-organ zoom levels: crumbs, the views they fly to, and select() fly distances by level
 const FRONT_DIR = v([0, 0.04, 1]).normalize();
 const ORGANS = {
+  eyes: {
+    title: 'Eyes', crumbs: ['Body', 'Eyes', 'Eye section'], dist: [80, 20, 46],
+    views: [BODY_VIEW, { target: v([-2.2, 28, 5]), dist: 20, dir: v([0, 0.05, 1]).normalize() },
+      { target: EYE_SECTION.clone(), get dist() { return 46 * Math.max(1, 1.15 / camera.aspect); }, dir: v([0.25, 0.65, 1]).normalize() }],
+    tools: ['near-focus'],
+  },
   heart: {
     title: 'Heart', crumbs: ['Body', 'Heart', 'Inside'], dist: [42, 30, 16.5],
     views: [BODY_VIEW, { target: v([0, 0.5, 0]), dist: 33 }, { target: v([0.2, 0.2, 0]), dist: 17.5 }],
@@ -177,7 +185,7 @@ let organ = 'heart';
 
 const tour = createTour();
 $('help').onclick = tour.start;
-let loadingLeft = 3; // body, CT organs, vessel meshes
+let loadingLeft = 4; // body, CT organs, vessel meshes
 const onAssetLoaded = () => {
   loadingLeft -= 1;
   if (loadingLeft > 0) return;
@@ -218,6 +226,8 @@ scene.add(bones.group);
 const endo = createEndocrine();
 scene.add(endo.group);
 const muscles = createMuscles();
+const eyes = createEyes();
+scene.add(eyes.group);
 const digestive = createDigestive();
 scene.add(digestive.group);
 const vessels = createVessels();
@@ -233,6 +243,7 @@ const bodyCtrl = createHumanBody(onAssetLoaded, (ctRoot, bodyRoot) => {
   addKidneyLabels();
   bones.build(bodyRoot);
   addBoneLabels();
+  eyes.build().then(addEyeLabels).catch(e => console.error('eyes', e)).finally(onAssetLoaded);
   endo.build(ctRoot, bodyRoot);
   addEndoLabels();
   muscles.build(bodyRoot);
@@ -246,7 +257,7 @@ scene.add(bodyCtrl.group);
 
 const { heart, parts, layer, dots, updateCycle, setDisplayState } = createHumanHeart(onAssetLoaded);
 scene.add(heart);
-const partsOf = id => parts[id] ?? lungs.parts[id] ?? brain.parts[id] ?? neuron.parts[id] ?? reflex.parts[id] ?? kidney.parts[id] ?? bones.parts[id] ?? endo.parts[id] ?? muscles.parts[id] ?? digestive.parts[id] ?? vessels.parts[id] ?? [];
+const partsOf = id => eyes.parts[id] ?? parts[id] ?? lungs.parts[id] ?? brain.parts[id] ?? neuron.parts[id] ?? reflex.parts[id] ?? kidney.parts[id] ?? bones.parts[id] ?? endo.parts[id] ?? muscles.parts[id] ?? digestive.parts[id] ?? vessels.parts[id] ?? [];
 
 let flowOn = false, breathOn = true, airOn = false;
 const toggle = (id, on) => $(id).setAttribute('aria-pressed', on);
@@ -257,6 +268,8 @@ $('flow').onclick = () => {
   dots.forEach(d => (d.visible = flowOn));
 };
 $('breath').onclick = () => toggle('breath', (breathOn = !breathOn));
+let nearFocus = false;
+$('near-focus').onclick = () => toggle('near-focus', (nearFocus = !nearFocus));
 let isolateOn = true, hormoneOn = true, foodOn = true, vflowOn = true, signalOn = true, urineOn = true, contractOn = true, regionsOn = false, jointsOn = false;
 $('isolate').onclick = () => toggle('isolate', (isolateOn = !isolateOn));
 $('hormone').onclick = () => toggle('hormone', (hormoneOn = !hormoneOn));
@@ -359,6 +372,12 @@ function addDigestiveLabels() {
   for (const n of digestive.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'digestive' }, scene, n.pos, false, n.levels, n.cls ?? '');
 }
 
+function addEyeLabels() {
+  for (const s of ALL.filter(s => s.organ === 'eyes'))
+    for (const a of eyes.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
+  for (const n of eyes.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'eyes' }, scene, n.pos, false, n.levels);
+}
+
 function addEndoLabels() {
   for (const s of ALL.filter(s => s.organ === 'endo'))
     for (const a of endo.anchors[s.id] ?? []) makeLabel({ ...s, maxD: ['hypothalamus-gland', 'thyroid', 'thymus', 'adrenal-gland', 'pancreas', 'testis', 'ovary', 'endocrine-system', 'islets', 'alpha-cells', 'beta-cells'].includes(s.id) ? Infinity : 70 }, scene, a.pos, a.left, a.levels ?? s.levels);
@@ -413,8 +432,9 @@ function select(id) {
   // Fly to the structure: heart labels are heart-local; lung labels are world-space.
   // Alveolar structures live in the magnified inset (level 3).
   if (s.organ === 'bone' && s.levels.length) jointsOn = s.levels.includes(2);
-  const lvl = s.organ === 'brain' || s.organ === 'kidney' || s.organ === 'bone' || s.organ === 'endo' || s.organ === 'muscle' || s.organ === 'digestive' || s.organ === 'vessel' ? (s.levels.includes(level) ? level : s.levels[0]) : s.levels.at(-1) === 3 ? 3 : s.levels[0];
+  const lvl = s.organ === 'brain' || s.organ === 'kidney' || s.organ === 'bone' || s.organ === 'endo' || s.organ === 'muscle' || s.organ === 'digestive' || s.organ === 'vessel' || s.organ === 'eyes' ? (s.levels.includes(level) ? level : s.levels[0]) : s.levels.at(-1) === 3 ? 3 : s.levels[0];
   const L = labels.filter(L => L.s.id === id).find(L => L.levels.includes(lvl)) ?? labels.find(L => L.s.id === id);
+  if (id === 'eyes-system') return flyTo(ORGANS.eyes.views[1].target, ORGANS.eyes.views[1].dist, FRONT);
   if (id === 'lungs') return flyTo(ORGANS.lungs.views[1].target, ORGANS.lungs.views[1].dist);
   if (id === 'alveoli') return flyTo(ORGANS.lungs.views[3].target, ORGANS.lungs.views[3].dist);
   if (id === 'kidneys') return flyTo(ORGANS.kidney.views[1].target, ORGANS.kidney.views[1].dist, ORGANS.kidney.views[1].dir);
@@ -425,7 +445,7 @@ function select(id) {
   const dir = s.view ? v(s.view).normalize()
     : s.organ === 'kidney' ? (lvl >= 2 ? FRONT : null)
     : s.organ === 'bone' ? (lvl === 3 ? FRONT : null)
-    : s.organ === 'endo' || s.organ === 'digestive' || s.organ === 'vessel' ? FRONT
+    : s.organ === 'endo' || s.organ === 'digestive' || s.organ === 'vessel' || s.organ === 'eyes' ? FRONT
     : s.organ === 'muscle' ? FRONT
     : s.organ === 'brain' ? (lvl !== level ? ORGANS.brain.views[lvl]?.dir : null)
       : s.organ === 'lungs' && s.levels.includes(4) && level !== 4 ? ORGANS.lungs.views[4].dir : null;
@@ -483,6 +503,11 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (organ === 'vessel') {
     const hit = ray.intersectObjects(vessels.targets, false).find(h => shown(h.object) && unclipped(h) && h.object.material.visible !== false && h.object.material.opacity > 0.2);
     if (hit) select(level === 0 ? 'vascular-system' : hit.object.userData.id);
+    return;
+  }
+  if (organ === 'eyes') {
+    const hit = ray.intersectObjects(eyes.targetsAt[level] ?? [], false).find(h => shown(h.object) && unclipped(h));
+    if (hit) select(level === 0 ? 'eyes-system' : hit.object.userData.id);
     return;
   }
   if (organ === 'digestive') {
@@ -556,7 +581,7 @@ function setOrgan(o, flyThere = true) {
     onclick: () => { cfg.onCrumb?.(i); flyTo(cfg.views[i].target, cfg.views[i].dist, cfg.views[i].dir); },
   }));
   $('crumbs').replaceChildren(...crumbs);
-  for (const id of ['flow', 'breath', 'air', 'graphs', 'cond', 'signal', 'urine', 'kcond', 'regions', 'contract', 'hormone', 'isolate', 'food', 'vflow']) $(id).hidden = !cfg.tools.includes(id);
+  for (const id of ['near-focus', 'flow', 'breath', 'air', 'graphs', 'cond', 'signal', 'urine', 'kcond', 'regions', 'contract', 'hormone', 'isolate', 'food', 'vflow']) $(id).hidden = !cfg.tools.includes(id);
   $('legend').hidden = !(o === 'heart' && flowOn);
   $('air-legend').hidden = !(o === 'lungs' && airOn);
   $('graph-panel').hidden = !(o === 'lungs' && graphsOn);
@@ -690,6 +715,16 @@ renderer.setAnimationLoop(() => {
     for (const m of layer.inner) m.visible = false;
     heart.visible = true;
     lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'eyes') {
+    const section = controls.target.distanceTo(EYE_SECTION) < 35, mt = smooth(d, 80, 110);
+    lv = section ? 2 : d > 90 ? 0 : 1;
+    far = lv === 0 ? mt : 0;
+    bodyCtrl.setOpacityFactor(far, far, lv === 1 ? 0.12 : far, undefined,
+      { bone: lv === 0 ? 1 : lv === 1 ? 0.07 : 0, muscle: lv === 0 ? 0.55 * mt : 0 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
   } else if (organ === 'digestive') {
     // Digestive: body > tract (body hidden, skeleton ghosted) > mouth (face + skull ghosted) > villus inset
     const nearVillus = controls.target.distanceTo(VILLUS_C) < 40, mouthView = !nearVillus && controls.target.y > 14 && d < 60, mt = smooth(d, 165, 215);
@@ -721,6 +756,7 @@ renderer.setAnimationLoop(() => {
   brain.setDisplayState({ organ, level: lv, selected });
   kidney.setDisplayState({ organ, level: lv, farT: far });
   bones.setDisplayState({ organ, level: lv });
+  eyes.setDisplayState({ organ, level: lv });
   endo.setDisplayState({ organ, level: lv });
   muscles.setDisplayState({ organ, level: lv, selected, isolate: isolateOn });
   digestive.setDisplayState({ organ, level: lv });
@@ -743,7 +779,9 @@ renderer.setAnimationLoop(() => {
       const len = pos.length();
       facing = len < 0.1 || pos.divideScalar(len).dot(toCam) > -0.35;
     }
-    const on = L.organ === organ && L.levels.includes(level) && (level === 0 || facing) && d <= (L.s.maxD ?? Infinity);
+    const detailVisible = !L.s.kneeDetail || selected === L.s.id ||
+      (!selected && ['medial-meniscus', 'anterior-cruciate-ligament'].includes(L.s.id));
+    const on = L.organ === organ && L.levels.includes(level) && (level === 0 || facing) && d <= (L.s.maxD ?? Infinity) && detailVisible;
     L.el.classList.toggle('show', on);
     L.obj.visible = on; // CSS2DRenderer skips hidden objects: ~550 labels would otherwise be re-projected every frame
   }
@@ -751,6 +789,7 @@ renderer.setAnimationLoop(() => {
   const phase = updateCycle(t, dt, flowOn && organ === 'heart');
   const kid = kidney.update(dt, { on: urineOn, active: organ === 'kidney' });
   const ves = vessels.update(dt, { on: vflowOn, active: organ === 'vessel', level });
+  const eyePhase = eyes.update(dt, nearFocus);
   const dig = digestive.update(dt, { on: foodOn, active: organ === 'digestive', level });
   const end = endo.update(dt, { on: hormoneOn, active: organ === 'endo', level });
   const bon = bones.update(dt, { on: contractOn, active: organ === 'bone', level, t });
@@ -758,7 +797,9 @@ renderer.setAnimationLoop(() => {
   if (graphsOn && organ === 'lungs') graphs.draw(dt, breath.v, graphMode);
   const cond = $('cond').value === 'healthy' ? '' : `${$('cond').selectedOptions[0].text} · `;
   const kcond = $('kcond').value === 'healthy' ? '' : `${$('kcond').selectedOptions[0].text} · `;
-  const phaseLabel = organ === 'vessel'
+  const phaseLabel = organ === 'eyes'
+    ? (level === 2 ? eyePhase.text : 'Eyes · select a structure or open Eye section')
+    : organ === 'vessel'
     ? ves.text
     : organ === 'digestive'
     ? dig.text

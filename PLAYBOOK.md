@@ -24,19 +24,19 @@ Goal: replace code-made tubes / spheres ("plastic pipes") with real anatomical m
 | Lungs & airways | **Done**: real trachea, bronchial trees, pulmonary vessels; alveolus inset re-sculpted | `anatomy-lungs.js`, `anatomy-alveoli.js`, `anatomy-upper-airway.js`, `assets/lungs-bp3d.glb`, `tools/bp3d/build_lungs.py` |
 | Blood vessels | **Done**: real aorta, IVC, iliacs, carotids, subclavians, portal; leftover procedural tubes made organic | `anatomy-vessels.js`, `tools/vessels/export.py`, `assets/vessels.glb` |
 | Endocrine | **Done**: real pituitary, hypothalamus, pineal, pancreas, adrenals, thymus; islet inset re-sculpted. Thyroid still CT (no BP3D thyroid) | `anatomy-endocrine.js`, `assets/endocrine-bp3d.glb`, `tools/bp3d/build_endocrine.py` |
-| Digestive | **Done (only Body view checked)**: real tract + glands | `anatomy-digestive.js`, `assets/digestive-bp3d.glb`, `tools/bp3d/build_digestive.py` |
-| Heart | **To do** (only got the `grain()` surface upgrade) | `anatomy-heart.js` |
-| Kidneys | **To do** | `anatomy-kidney.js`, `anatomy-kidney-inset.js`, `anatomy-nephron.js` |
-| Brain, cord, nerves | **To do** | `anatomy-brain.js`, `anatomy-neuron.js`, `anatomy-reflex.js` |
-| Bones, joints, muscle inset | **To do** | `anatomy-bones.js`, `anatomy-muscle.js` (`anatomy-muscles.js` meshes are already real) |
+| Digestive | **Done (Body, tract, mouth and villus checked)**: real tract + glands | `anatomy-digestive.js`, `assets/digestive-bp3d.glb`, `tools/bp3d/build_digestive.py` |
+| Heart | **Done**: source valve leaflets, papillary muscles and adjacent vessels; coronary arteries selectable | `anatomy-heart.js`, `tools/bp3d/build_heart.py` |
+| Kidneys | **Upgraded**: source urinary meshes and coronal outline; schematic nephron now has branching glomerular capillary loops | `anatomy-kidney.js`, `anatomy-kidney-inset.js`, `anatomy-nephron.js` |
+| Brain, cord, nerves | **Upgraded**: source cortex, cerebellum, stem and hippocampi; fitted cord, distinct procedural dorsal/ventral rootlets and selectable schematic transverse section | `anatomy-brain.js`, `anatomy-spinal-section.js`, `anatomy-neuron.js`, `anatomy-reflex.js` |
+| Bones, joints, muscle inset | **Upgraded**: fitted SPL MRI knee cartilage, menisci and ligaments; other joints schematic; expanded muscle fibre and sarcomere details | `anatomy-bones.js`, `anatomy-muscle.js` (`anatomy-muscles.js` meshes are already real) |
 
-Token cost seen per organ with one Sonnet agent: **115k–175k**. Remaining four ≈ 650k–850k (≈ 400–500k if insets are skipped). Doing one organ at a time is safest.
+Earlier token estimates were 115k–175k per organ with Sonnet. Actual usage varies.
 
-### What each remaining organ needs
-- **Heart**: BP3D has real aortic/pulmonary cusps, mitral/tricuspid leaflets, papillary muscles (grep `names.txt`). Heart is in *heart-local* coords (origin, scale `HEART_SCALE` 0.91), **not** the body fit: align BP3D heart parts to `assets/heart_organui.glb` with one ICP/affine on the whole-heart parts. Keep beat cycle, valve open/close, blood-flow cells, Inside clip plane.
+### Implementation notes
+- **Heart**: completed using the source coordinate transform recovered from matching atrium vertices in `assets/heart_organui.glb`. Valve leaflets and papillary muscles use source meshes, adjacent vessels replace procedural stubs, and coronary arteries, papillary muscles and chordae have selectable cards. Valve motion and chordae remain approximations. Keep the beat cycle, blood-flow cells and Inside clip plane.
 - **Kidneys**: real kidneys, ureters, bladder, urethra, renal artery/vein (aorta/IVC are now real in `vessels.glb`: don't duplicate). Sectioned inset: slice the real BP3D kidney, organic pyramids/calyces. Nephron: tubules of varying diameter, glomerular tuft in a cup-shaped capsule. Last attempt crashed in `anatomy-kidney-inset.js` (`buildTaperedTube` got a curve with too few points): guard every tube against < 2 points.
-- **Brain**: BP3D has every gyrus (L/R), cerebellum, midbrain, pons, medulla, thalamus, hypothalamus, hippocampus, ventricles, corpus callosum, spinal cord, nerves. Keep meninges steps, mid-sagittal Inside cut, `zCanal(y)` (used by reflex), levels 0–5. Neuron inset: sculpted soma, branching dendrites, myelin segments + nodes of Ranvier.
-- **Bones**: replace joint marker spheres with real menisci / ligaments / articular cartilage (BP3D), shown at the Joints level. Muscle inset: fascicle + perimysium, myofibrils, SR network, T-tubules, mitochondria, helical myosin heads, double-helix actin. Keep InstancedMesh for performance.
+- **Brain**: fitted BodyParts3D cortex, cerebellum, brainstem and hippocampi. The cord follows the CT canal and uses procedural rootlets and a transverse section. Meninges, Inside cut, neuron and reflex views remain available.
+- **Bones**: the right knee uses fitted, mirrored SPL atlas tissues. Other joint surfaces remain schematic. The muscle inset includes fascicle coverings, myofibrils, SR, T-tubules, mitochondria, myosin heads, actin, troponin and tropomyosin.
 
 ---
 
@@ -116,3 +116,6 @@ GitHub Pages rebuilds in ~1 min → https://touseeb.github.io/human-anatomy/
 - Keep each GLB small (GitHub limit 100 MB per file; for phones aim ≤ 2 MB per organ).
 - `video/`, `node_modules/` and `.claude/` are git-ignored on purpose.
 - Alternatives if Pages is ever not enough: Vercel or Netlify (drop-in for a static folder, no build command, output dir `/`).
+
+## Eyes
+The optional eye organ uses the head fit in `tools/bp3d/build_eyes.py`. Simplify with `gltf-transform simplify`, then `gltf-transform meshopt`. The ×8 section adds schematic retina, optic nerve and focus rays.

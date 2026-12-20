@@ -28,7 +28,7 @@ export function createNephron() {
     group.add(mesh);
     return mesh;
   };
-  const tube = (id, pts, r, m, tub = 40) => reg(id, new THREE.Mesh(buildTaperedTube(pts, () => r, tub, 10), m));
+  const tube = (id, pts, r, m, tub = 40) => reg(id, new THREE.Mesh(buildTaperedTube(pts, u => r * (1 + 0.055 * Math.sin(19 * u) + 0.025 * Math.sin(43 * u)), tub, 12), m));
 
   // ---------- background: cortex / medulla with the osmolarity gradient ----------
   const bg = new THREE.Group();
@@ -94,12 +94,23 @@ export function createNephron() {
     reg('bowmans-capsule', outer); reg('bowmans-capsule', inner);
     const tuft = new THREE.Group();
     tuft.position.copy(out.G);
-    [[2, 3, 0, 0], [3, 4, 1.1, 0.6], [2, 5, 2.2, 1.4]].forEach(([p, q, a, b]) => {
-      const k = new THREE.Mesh(new THREE.TorusKnotGeometry(1.2 * S, 0.34 * S, 90, 8, p, q), M.glom);
-      k.rotation.set(a, b, a * 0.5);
+    // Capillary loops branch from a common vascular pole and return to it.
+    // The paths are local to the renal corpuscle and scale with each nephron.
+    for (let j = 0; j < 7; j++) {
+      const a = j * Math.PI * 2 / 7, pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16, spread = Math.sin(Math.PI * u);
+        const theta = a + 0.65 * Math.sin(2 * Math.PI * u);
+        pts.push(new THREE.Vector3(
+          S * (1.65 * spread * Math.cos(theta)),
+          S * (1.9 - 3.6 * spread + 0.22 * spread * Math.sin(4 * Math.PI * u)),
+          S * (1.55 * spread * Math.sin(theta))
+        ));
+      }
+      const k = new THREE.Mesh(buildTaperedTube(pts, u => S * (0.21 + 0.035 * Math.sin(Math.PI * u)), 72, 10), M.glom);
       reg('glomerulus', k);
-      tuft.add(k); group.remove(k);
-    });
+      tuft.add(k);
+    }
     group.add(tuft);
     out.tuft = tuft;
     // arterioles

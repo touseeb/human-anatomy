@@ -351,3 +351,14 @@ export const BRAIN_STRUCTURES = [
     related: ['efferent-neuron', 'reflex-arc'],
   },
 ];
+
+for (const [id, name, func, how] of [
+  ['cord-grey-matter', 'Spinal grey matter', 'Integrates local sensory and motor signals.', 'The central butterfly-shaped region contains neuronal cell bodies and synapses.'],
+  ['cord-white-matter', 'Spinal white matter', 'Carries signals along the cord.', 'Myelinated ascending and descending tracts surround the grey matter.'],
+  ['cord-central-canal', 'Central canal', 'Contains cerebrospinal fluid.', 'A narrow ependymal-lined canal runs through the centre of the cord.'],
+  ['cord-dorsal-root', 'Dorsal root', 'Carries sensory signals into the cord.', 'Sensory fibres enter the posterior side of the spinal cord.'],
+  ['cord-ventral-root', 'Ventral root', 'Carries motor signals out of the cord.', 'Motor axons leave the anterior side and join the dorsal root.'],
+  ['cord-dorsal-ganglion', 'Dorsal root ganglion', 'Contains sensory neuron cell bodies.', 'The ganglion lies on the dorsal root before it joins the ventral root.'],
+]) BRAIN_STRUCTURES.push({ id, name, kind: 'Spinal cord', levels: [3], dist: 24,
+  specs: 'Spinal cord transverse section · schematic ×5', func, how,
+  points: [how], related: ['spinal-cord', 'spinal-nerves'] });
