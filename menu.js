@@ -11,7 +11,7 @@ const cssKind = k => `k-${k.toLowerCase().replace(/ /g, '-')}`;
 export function createMenu({ ORGANS, ALL, byId, onOrgan, onBody, onSelect }) {
   const root = document.getElementById('menu'), btn = document.getElementById('menu-btn'), pop = document.getElementById('menu-pop');
   const cur = document.getElementById('menu-cur'), orgs = document.getElementById('organs'), subs = document.getElementById('m-subs'), prev = document.getElementById('m-prev');
-  const touch = () => matchMedia('(hover: none), (max-width: 720px)').matches; // no hover: tap to preview, then Open
+  const touch = () => matchMedia('(hover: none), (max-width: 720px)').matches; // no hover: structures are browsed step by step via each organ's Parts button
   let current = 'heart', shownOrgan = null, step = 0;
   const setStep = n => (pop.dataset.step = step = n);
   const levelName = s => (s.levels.length ? ORGANS[s.organ].crumbs[s.levels[0]] : 'Notes'); // where to zoom to see it
@@ -27,8 +27,13 @@ export function createMenu({ ORGANS, ALL, byId, onOrgan, onBody, onSelect }) {
     b.dataset.organ = o;
     b.append(h('b', '', NAMES[o][0]), h('small', '', `${NAMES[o][1]} · ${n} parts`), h('i', 'm-chev', '›'));
     b.onmouseenter = b.onfocus = () => !touch() && showSubs(o);
-    b.onclick = () => (touch() ? (showSubs(o), setStep(1)) : (onOrgan(o), close()));
-    return li(b);
+    b.onclick = () => (onOrgan(o), close()); // tap an organ = open it; on touch the "Parts" button lists its structures
+    const more = h('button', 'm-more', 'Parts ›');
+    more.setAttribute('aria-label', `Browse parts of ${NAMES[o][0]}`);
+    more.onclick = () => (showSubs(o), setStep(1));
+    const l = li(b);
+    l.append(more);
+    return l;
   }));
 
   // ---- column 2: structures of the hovered organ, grouped by kind ----
