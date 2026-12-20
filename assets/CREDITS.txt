@@ -3,3 +3,5 @@ https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html  (partof_BP3D_4.0_obj
 body.glb: Z-Anatomy, CC BY-SA 4.0
 
 assets/extras.glb (intervertebral discs, cornea positions): BodyParts3D, DBCLS, CC BY 4.0.
+
+lungs-bp3d.glb, digestive-bp3d.glb, endocrine-bp3d.glb (airways, pulmonary vessels, digestive tract, glands): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_*.py with tools/bp3d/bp3dlib.py.

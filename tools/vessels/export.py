@@ -3,7 +3,18 @@ rows=json.load(open('bp3d/index.json')); fits={k:np.array(v) for k,v in json.loa
 # (regex on lowercase name, group id, kind A/V) ; first match wins
 R=[
  (r'pulmonary|lobar|segmental|lingular|venule|arteriole|ventricle|marginal vein|conus|choroidal|splenial|thalamo|pontine|occipital artery|hepatovenous|coronary|cardiac|sinus|branch of (right|left) (portal|hepatic)|caudate|middle hepatic|tributary',None,None),
- (r'aorta|vena cava|brachiocephalic|common carotid|common iliac|external iliac|^(right|left) subclavian artery|renal artery|pre-hepatic|^hepatic portal|trunk of (right|left) portal|ureteric',None,None),
+ (r'ascending aorta|arch of aorta|superior vena cava|renal artery|ureteric',None,None),
+ (r'^descending aorta$','descending-aorta','A'),   # BP3D 'Descending aorta' = thoracic + abdominal (the other two are duplicates)
+ (r'^(descending thoracic|abdominal) aorta$',None,None),
+ (r'^pre-hepatic portal vein$','hepatic-portal-vein','V'),
+ (r'^brachiocephalic artery$','brachiocephalic-trunk','A'),
+ (r'common carotid','common-carotid-artery','A'),
+ (r'^(right|left) subclavian artery','subclavian-artery','A'),
+ (r'common iliac artery|external iliac artery','iliac-artery','A'),
+ (r'^inferior vena cava$','v-ivc','V'),
+ (r'brachiocephalic vein','brachiocephalic-vein','V'),
+ (r'common iliac vein|external iliac vein','iliac-vein','V'),
+ (r'^hepatic portal vein$',None,None),   # duplicate of the pre-hepatic portal vein
  (r'celiac artery|left gastric',  'celiac-trunk','A'),
  (r'hepatic artery|gastroduodenal|right gastric|pancreaticoduodenal','hepatic-artery','A'),
  (r'splenic artery','splenic-artery','A'),

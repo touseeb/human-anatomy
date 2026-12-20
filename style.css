@@ -214,23 +214,17 @@ html, body { overscroll-behavior: none; }
   .m-more { display: block; flex: none; border: 1px solid #dadce0; background: #fff; border-radius: 10px; padding: 0 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
 }
 
-/* Phone loading intro: 2D body, scan line, then the view dives into the heart */
+/* Phone loading intro: loader on the studio backdrop; once loaded it fades while the 3D camera dives into the heart (main.js) */
 .intro { display: none; }
 @media (max-width: 720px), (pointer: coarse) {
   .intro { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: #e9ecf0; transition: opacity .6s .55s ease-in; }
-  .intro-svg { height: min(68vh, 520px); width: auto; transform-origin: 52% 33%; transition: transform 1.3s cubic-bezier(.65, 0, .95, .5); overflow: visible; }
-  .intro-heart { transform-box: fill-box; transform-origin: center; animation: intro-beat .8s ease-in-out infinite; }
-  .intro-scan { animation: intro-scan 1.8s ease-in-out infinite alternate; }
+    background: radial-gradient(circle at 50% 43%, #f5f6f8 0, #e6e9ed 40%, #c7cdd4 100%); transition: opacity .9s ease-out; }
   .intro-txt { margin: 0; font-size: 14px; font-weight: 600; color: #3c4043; letter-spacing: .02em; transition: opacity .3s; }
   .intro-bar { width: 140px; height: 4px; border-radius: 2px; background: #d3d8de; overflow: hidden; transition: opacity .3s; }
   .intro-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #b3261e; animation: intro-bar 1.1s ease-in-out infinite; }
   .intro.enter { opacity: 0; pointer-events: none; }
-  .intro.enter .intro-svg { transform: scale(38); }
   .intro.enter .intro-txt, .intro.enter .intro-bar { opacity: 0; }
   .loading { display: none; }
 }
-@keyframes intro-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.18); } 40% { transform: scale(1); } 55% { transform: scale(1.1); } }
-@keyframes intro-scan { from { transform: translateY(0); } to { transform: translateY(394px); } }
 @keyframes intro-bar { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
-@media (prefers-reduced-motion: reduce) { .intro-svg, .intro { transition-duration: .01s; transition-delay: 0s; } .intro-heart, .intro-scan { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .intro { transition-duration: .2s; } .intro-bar i { animation: none; } }

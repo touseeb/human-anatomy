@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
 import { makeLungTexture } from './textures.js';
@@ -32,6 +34,8 @@ export function createHumanLungs() {
   let upper = null, control = null, condition = 'healthy';
   const lobeMeshes = [], asthmaMeshes = [];
   const lungTex = makeLungTexture();
+  // Real BodyParts3D airway/vessel meshes (CC BY 4.0, DBCLS) replace the procedural tubes once loaded; tools/bp3d/build_lungs.py
+  const realP = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./assets/lungs-bp3d.glb').catch(e => (console.warn('lungs-bp3d.glb not loaded, keeping procedural airways', e), null));
 
   const reg = (id, mesh, parent = group) => {
     mesh.userData.id = id;
@@ -381,7 +385,18 @@ export function createHumanLungs() {
       const tb = new THREE.Box3().setFromObject(thy);
       const tc = tb.getCenter(new THREE.Vector3());
       anchor('larynx', new THREE.Vector3(tc.x, tc.y, tb.max.z + 0.3), false);
-      const epi = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(0xe8b9ae, { side: THREE.DoubleSide, roughness: 0.4 }));
+      // Leaf-shaped, curled epiglottis: narrow stalk, broad rounded tip, folded about its midline
+      const NU = 14, NV = 12, ep = [], ei = [];
+      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) {
+        const t = i / NU, v = (j / NV) * 2 - 1;
+        let w = 0.28 + 0.72 * Math.sin(Math.min(t * 1.05, 1) * Math.PI * 0.62);
+        if (t > 0.72) w *= Math.sqrt(Math.max(0, 1 - ((t - 0.72) / 0.28) ** 2)) * 0.92 + 0.08;
+        ep.push(v * w, -0.35 + 1.35 * t, -0.55 * v * v * w + 0.25 * t * t + 0.03 * Math.sin(t * 9 + v * 4));
+      }
+      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; ei.push(a, b, a + 1, b, b + 1, a + 1); }
+      const epiG = new THREE.BufferGeometry();
+      epiG.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3)); epiG.setIndex(ei); epiG.computeVertexNormals();
+      const epi = new THREE.Mesh(epiG, mat(0xe8b9ae, { side: THREE.DoubleSide, roughness: 0.4 }));
       epi.scale.set(1.1, 1.9, 0.35);
       epi.rotation.x = -0.35;
       epi.position.set(tc.x, tb.max.y + 0.2, tc.z - 0.6);
@@ -428,9 +443,106 @@ export function createHumanLungs() {
     airDots.frustumCulled = false;
     airDots.userData.state = Array.from({ length: N }, () => ({ path: Math.floor(Math.random() * leafPaths.length), u: Math.random(), jit: Math.random() }));
     group.add(airDots);
+
+    realP.then(gltf => gltf && applyReal(gltf, { carina, tracheaTop, trachLine, trees })).catch(e => console.error('applyReal (lungs) failed:', e));
   }
 
   // ---------- breathing + display ----------
+  // ---------- swap the procedural tubes for the real BodyParts3D meshes, fitted to the CT lungs ----------
+  function applyReal(gltf, { carina, tracheaTop, trachLine, trees }) {
+    gltf.scene.updateMatrixWorld(true);
+    const G = n => { const m = gltf.scene.getObjectByName(n); return m ? bake(m) : null; };
+    const trachG = G('trachea-M');
+    if (!trachG) return;
+    // Fit: BP3D trachea (carina → top) onto the CT carina → cricoid; y stretched ~1.2 above the carina (CT lungs are taller), ~1.03 below
+    trachG.computeBoundingBox();
+    const tb = trachG.boundingBox, ends = pred => centroid(verts(trachG).filter(pred));
+    const bot = ends(p => p.y < tb.min.y + 0.4), top = ends(p => p.y > tb.max.y - 0.4);
+    const yUp = (tracheaTop.y - carina.y) / (top.y - bot.y), yDn = 1.03, span = top.y - bot.y;
+    const o0 = carina.clone().sub(bot), o1 = tracheaTop.clone().sub(top);
+    const vessel = new Set(['art-L', 'art-R', 'vein-L', 'vein-R', 'trunk-M']);
+    const fit = (g, soft) => {
+      const a = g.attributes.position, v = new THREE.Vector3();
+      for (let i = 0; i < a.count; i++) {
+        v.fromBufferAttribute(a, i);
+        const dy = v.y - bot.y, t = THREE.MathUtils.clamp(dy / span, 0, 1);
+        // Vessels keep the heart-side end where it was (blend by distance from the midline)
+        const w = soft ? THREE.MathUtils.smoothstep(Math.abs(v.x - MIDLINE_X), 1, 4) : 1;
+        const y = carina.y + dy * (dy > 0 ? yUp : yDn);
+        a.setXYZ(i, v.x + THREE.MathUtils.lerp(o0.x, o1.x, t) * w, THREE.MathUtils.lerp(v.y, y, w), v.z + THREE.MathUtils.lerp(o0.z, o1.z, t) * w);
+      }
+      g.computeVertexNormals();
+      return g;
+    };
+    const swap = (mesh, g) => { if (!mesh) return; mesh.geometry.dispose(); mesh.geometry = g; };
+    const subset = (g, keep) => {
+      const idx = g.index.array, a = g.attributes.position, out = [], c = new THREE.Vector3(), t = new THREE.Vector3();
+      for (let i = 0; i < idx.length; i += 3) {
+        c.set(0, 0, 0);
+        for (let k = 0; k < 3; k++) c.add(t.fromBufferAttribute(a, idx[i + k]));
+        if (keep(c.divideScalar(3))) out.push(idx[i], idx[i + 1], idx[i + 2]);
+      }
+      const r = g.clone(); r.setIndex(out);
+      return r;
+    };
+    const on = (id, side) => parts[id]?.find(m => m.parent === (side ? lungGroups[side] : group));
+
+    // Trachea (the real mesh carries the ring relief) and primary bronchi
+    swap(on('trachea'), fit(trachG));
+    for (const m of parts.trachea) if (m.isInstancedMesh) m.count = 0; // procedural C-rings no longer needed
+    const mains = ['main-R', 'main-L'].map(G).filter(Boolean).map(g => fit(g));
+    if (mains.length) swap(on('primary-bronchi'), mergeGeometries(mains.map(g => { g.deleteAttribute('uv'); return g; }), false));
+
+    const airLeaves = [];
+    for (const [side, S] of [['right', 'R'], ['left', 'L']]) {
+      const piv = lungGroups[side], h = piv.position, local = g => g.translate(-h.x, -h.y, -h.z);
+      const seg = G('seg-' + S), rest = ['branch-' + S, 'twig-' + S].map(G).filter(Boolean);
+      if (seg) swap(on('secondary-bronchi', side), local(fit(seg)));
+      if (rest.length) {
+        const all = rest.map(g => fit(g)), merged = mergeGeometries(all, false);
+        // proximal half of the finer branches = segmental/subsegmental (tertiary), the rest = bronchioles
+        const d = p => p.distanceTo(h), ds = [];
+        const a = merged.attributes.position, tmp = new THREE.Vector3();
+        for (let i = 0; i < a.count; i += 5) ds.push(d(tmp.fromBufferAttribute(a, i)));
+        ds.sort((x, y) => x - y);
+        const cut = ds[Math.floor(ds.length * 0.5)];
+        // leaf targets for the air particles: far ends of the distal branches, grouped spatially
+        const far = verts(merged).filter(p => d(p) > ds[Math.floor(ds.length * 0.85)]);
+        let clusters = [far];
+        while (clusters.length < 14) clusters = clusters.flatMap(c => (c.length > 8 ? split2(c) : [c]));
+        for (const c of clusters) airLeaves.push({ h, leaf: c.reduce((m, p) => (d(p) > d(m) ? p : m)) });
+        swap(on('tertiary-bronchi', side), local(subset(merged, p => d(p) < cut)));
+        const distal = subset(merged, p => d(p) >= cut);
+        swap(on('bronchioles', side), local(distal.clone()));
+        // Asthma: same distal tree, walls pushed inward so the lumen is narrower
+        const tight = merged.clone(), ta = tight.attributes.position, tn = tight.attributes.normal;
+        for (let i = 0; i < ta.count; i++) ta.setXYZ(i, ta.getX(i) - tn.getX(i) * 0.05, ta.getY(i) - tn.getY(i) * 0.05, ta.getZ(i) - tn.getZ(i) * 0.05);
+        swap(on('asthma', side), local(subset(tight, p => d(p) >= cut)));
+      }
+      swap(on('lung-arteries', side), local(fit(G('art-' + S), true)));
+      swap(on('lung-veins', side), local(fit(G('vein-' + S), true)));
+    }
+    swap(on('lung-arteries'), fit(G('trunk-M'), true));
+    // The old trunk-to-atrium vein stubs are gone: the real veins now sit in each lung's own group
+    const stub = on('lung-veins');
+    if (stub) {
+      stub.parent?.remove(stub);
+      for (const arr of [parts['lung-veins'], targets, treeMeshes]) arr.splice(arr.indexOf(stub), 1);
+    }
+
+    // Air particles follow the real tree: nose → trachea → hilum → mid-branch → leaf
+    const paths = [];
+    airLeaves.forEach(({ h, leaf }, i) => {
+      const mid = h.clone().lerp(leaf, 0.5).add(new THREE.Vector3(Math.sin(i * 7) * 0.4, Math.cos(i * 5) * 0.4, 0));
+      const pts = [...upper.airPaths[i % 2], ...trachLine.slice(1), carina, h, mid, leaf];
+      paths.push(new THREE.CatmullRomCurve3(pts).getSpacedPoints(150));
+    });
+    if (paths.length) {
+      airPaths = paths;
+      airDots.userData.state.forEach(s => (s.path = Math.floor(Math.random() * paths.length)));
+    }
+  }
+
   const BREATH = 5; // s per breath → 12/min (NCERT: 12–16/min); inspiration ~1/3, expiration ~2/3
   const AMP = { healthy: 1, asthma: 0.8, emphysema: 0.6, fibrosis: 0.45 };
   let breathT = 0, lastV = 0;

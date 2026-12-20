@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildParametricSurface, buildTaperedTube, v3 } from './geom-helpers.js';
 import { makeTissueTextures, makeValveTexture } from './textures.js';
+import { grain } from './realism.js';
 
 /**
  * Builds an anatomically proportioned real-scale adult human heart (1 unit = 1 cm).
@@ -126,13 +127,14 @@ export function createHumanHeart(onLoaded) {
           tex = null;
         }
 
-        const mat = makeMat(color, {
+        // grain: world-space mottling + micro bump + rim subsurface, like the other organs (realism.js)
+        const mat = grain(makeMat(color, {
           tex,
           roughness: name.includes('coronary') ? 0.3 : 0.36,
           clearcoat: 0.45,
           bumpScale: 0.08,
           clip: shouldClip,
-        });
+        }), { bump: 0.22, scale: 1.8, mottle: 0.1, sss: 0.32 });
         obj.material = mat;
         if (shouldClip) clippableMats.push(mat);
         if (name.includes('coronary')) coronaryMats.push(mat);

@@ -37,7 +37,15 @@ const v = a => new THREE.Vector3(...a);
 
 // ---------- scene (1 unit = 1 cm) ----------
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe9ecf0);
+// Studio backdrop: soft radial vignette (same colours as the phone loader in style.css, so the handoff is seamless)
+{
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(128, 110, 10, 128, 128, 190);
+  grd.addColorStop(0, '#f5f6f8'); grd.addColorStop(0.55, '#e6e9ed'); grd.addColorStop(1, '#c7cdd4');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  scene.background = new THREE.CanvasTexture(c);
+  scene.background.colorSpace = THREE.SRGBColorSpace;
+}
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.5, 900);
 // Full 170 cm human body (crown ~+45.5, soles ~-124.5), heart at (0,0,0)
 const BODY_VIEW = { target: v([-2.2, -34.5, 0]), dist: 265 };
@@ -72,7 +80,7 @@ controls.maxDistance = 340;
 // Small screens: dragging/zooming the model folds the header + bottom buttons into one small button (#ui-fab); tap it to bring them back
 const narrow = matchMedia('(max-width: 720px)');
 let dragging = false;
-controls.addEventListener('start', () => (dragging = true));
+controls.addEventListener('start', () => ((dragging = true), (fly = null))); // grabbing the camera cancels a fly-in (incl. the intro dive)
 controls.addEventListener('end', () => (dragging = false));
 controls.addEventListener('change', () => {
   if (dragging && narrow.matches && $('menu-btn').getAttribute('aria-expanded') !== 'true' && $('tour-box')?.hidden !== false) document.body.classList.add('ui-min');
@@ -85,6 +93,18 @@ keyLight.position.set(35, 55, 75);
 const rimLight = new THREE.DirectionalLight(0xffdfd2, 1.1);
 rimLight.position.set(-55, 20, -55);
 scene.add(keyLight, rimLight);
+// Soft contact shadow under the feet (soles ≈ y −124.5): grounds the body instead of floating it
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(40,44,52,0.55)'); grd.addColorStop(0.45, 'rgba(40,44,52,0.22)'); grd.addColorStop(1, 'rgba(40,44,52,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(64, 34), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(-2.2, -124.9, -1.5);
+  shadow.renderOrder = -1;
+  scene.add(shadow);
+}
 
 // ---------- organs ----------
 // Per-organ zoom levels: crumbs, the views they fly to, and select() fly distances by level
@@ -162,13 +182,20 @@ const onAssetLoaded = () => {
   loadingLeft -= 1;
   if (loadingLeft > 0) return;
   $('loading').hidden = true;
-  // Phones: the 2D body "dives" into the chest, then the app shows; the tutorial starts after the dive
+  // Phones: the loader fades away while the camera dives from a wide 3/4 view of the real 3D body into the beating heart
+  // (skin and muscle fade on the way in); the tutorial starts after the dive
   const intro = $('intro');
   if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) intro.remove(), tour.startIfNew();
   else setTimeout(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hv = ORGANS.heart.views[1];
+    if (!still) {
+      controls.target.copy(BODY_VIEW.target);
+      camera.position.copy(BODY_VIEW.target).addScaledVector(v([0.62, 0.22, 0.75]).normalize(), 300 * Math.max(1, 0.75 / camera.aspect));
+      flyTo(hv.target, hv.dist, v([0.18, 0.06, 1]).normalize(), 3.6);
+    }
     intro.classList.add('enter');
-    setTimeout(() => (intro.remove(), tour.startIfNew()), 1300);
-  }, Math.max(0, 2000 - performance.now())); // let the animation play at least once even when cached
+    setTimeout(() => (intro.remove(), tour.startIfNew()), still ? 600 : 3700);
+  }, Math.max(0, 1200 - performance.now())); // let the loader show briefly even when cached
   // Self-check once models are in: every structure has geometry, a label and valid related links
   for (const s of ALL) {
     console.assert(s.id === 'heart' || s.card || partsOf(s.id).length, 'no mesh for', s.id);
@@ -504,12 +531,13 @@ renderer.domElement.addEventListener('pointerup', e => {
 
 // ---------- camera fly-to, organ switch + zoom-level breadcrumbs ----------
 let fly = null;
-function flyTo(target, dist, viewDir) {
+function flyTo(target, dist, viewDir, dur = 0.9) {
   const dir = viewDir?.clone() ?? camera.position.clone().sub(controls.target).normalize();
   // Head-on views for the alveolus inset: approach from the front
   if (target.distanceTo(INSET) < 25) dir.set(0, 0.08, 1).normalize();
   fly = {
     t: 0,
+    dur,
     fromT: controls.target.clone(),
     toT: target.clone(),
     fromP: camera.position.clone(),
@@ -573,7 +601,7 @@ renderer.setAnimationLoop(() => {
   const t = clock.elapsedTime;
 
   if (fly) {
-    fly.t = Math.min(1, fly.t + dt / 0.9);
+    fly.t = Math.min(1, fly.t + dt / fly.dur);
     const e = ease(fly.t);
     controls.target.lerpVectors(fly.fromT, fly.toT, e);
     camera.position.lerpVectors(fly.fromP, fly.toP, e);

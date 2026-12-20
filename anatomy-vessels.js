@@ -74,15 +74,12 @@ export function createVessels() {
       if (!o.isMesh) return;
       const hit = CT_IDS.find(([rx]) => rx.test(o.name));
       if (!hit) return;
-      tag(hit[1], o); ctv[o.name] = worldVerts(o);
+      o.visible = false; ctv[o.name] = worldVerts(o); // low-detail CT tube: kept only for its ends/labels; the real BodyParts3D vessel (same id) replaces it
     });
     for (const [name, vs] of Object.entries(ctv)) {
       const id = CT_IDS.find(([rx]) => rx.test(name))[1], c = mean(vs), s = name.endsWith('_left') ? 1 : name.endsWith('_right') ? -1 : 0;
       if (s <= 0) at(id, c.clone().add(id === 'iliac-vein' ? V3(0, -5, 0) : id === 'subclavian-artery' ? V3(-4, 1, 0) : V3()), c.x < cx + 1);
     }
-    const ctFlow = (name, art, r) => ctv[name] && paths.push({ pts: smoothPath(centre(ctv[name], 10), 24), art, r, id: name });
-    ctFlow('aorta', true, 0.7); ctFlow('inferior_vena_cava', false, 0.6);
-    for (const s of ['left', 'right']) { ctFlow(`common_carotid_artery_${s}`, true, 0.3); ctFlow(`iliac_artery_${s}`, true, 0.45); ctFlow(`iliac_vena_${s}`, false, 0.5); ctFlow(`subclavian_artery_${s}`, true, 0.4); ctFlow(`brachiocephalic_vein_${s}`, false, 0.45); }
     const E = {};
     for (const [S, side, sx] of [['R', 'right', -1], ['L', 'left', 1]]) {
       const g = n => ctv[`${n}_${side}`], en = (n, key, band) => g(n) && endOf(g(n), key, band);
@@ -92,11 +89,11 @@ export function createVessels() {
     // ---- tube helper (procedural pieces) ----
     const wob = (pts, amp, seed = 1) => pts.map((p, i) => { if (i === 0 || i === pts.length - 1) return p; const f = Math.sin(i * 1.7 + seed) * amp; return p.clone().add(V3(Math.sin(i * 2.3 + seed * 3) * amp * 0.6, f * 0.5, Math.cos(i * 1.3 + seed) * amp * 0.6)); });
     const tube = (id, pts, r0, r1, art, o = {}) => {
-      pts = dedupe(pts);
+      pts = dedupe(pts); if (!o.still) pts = wob(pts, Math.min(0.12, 0.05 + r0 * 0.25), id.length + pts.length);
       if (pts.length < 2 || pts.some(p => !isFinite(p.x + p.y + p.z))) return console.warn('vessels: bad path', id);
       const sm = smoothPath(pts, Math.max(8, Math.round(pts.reduce((s, p, i) => s + (i ? p.distanceTo(pts[i - 1]) : 0), 0) * 1.2)));
       const tp = u => (o.cap && u > 0.93 ? 0.3 + (0.7 * (1 - u)) / 0.07 : 1) * (o.cap === 'both' && u < 0.07 ? 0.3 + (0.7 * u) / 0.07 : 1); // blind ends taper instead of showing an open tube
-      const g = buildTaperedTube(sm, u => Math.max(0.04, THREE.MathUtils.lerp(r0, r1, u) * tp(u)), sm.length * 2, 8);
+      const g = buildTaperedTube(sm, u => Math.max(0.04, THREE.MathUtils.lerp(r0, r1, u) * tp(u) * (1 + 0.07 * Math.sin(u * 17 + id.length) + 0.04 * Math.sin(u * 41 + pts.length))), sm.length * 2, 8);
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial());
       parent.add(m); register(m, { ...(art ? ART : VEIN), baseOpacity: 0.42, vessel: true }); tag(id, m);
       if (o.flow !== false) paths.push({ pts: sm, art, r: (r0 + r1) / 2, id });
@@ -121,7 +118,7 @@ export function createVessels() {
       });
       for (const [id, list] of Object.entries(G)) {
         const art = list[0].kind === 'A', m = new THREE.Mesh(mergeGeometries(list.map(l => l.geo), false), new THREE.MeshStandardMaterial());
-        parent.add(m); register(m, { ...(art ? ART : VEIN), baseOpacity: 0.42, vessel: true }); tag(id, m);
+        parent.add(m); register(m, { ...(art ? ART : VEIN), baseOpacity: 0.42, vessel: true, ...(id === 'descending-aorta' && { clip: [new THREE.Plane(V3(0, -1, 0), -7.5)] }) }); tag(id, m); // the heart model draws the aorta above y -7.5
       }
       // longest mesh of a group on a side = its main trunk
       const trunk = (id, S) => (G[id] ?? []).filter(l => l.side === S).sort((a, b) => b.len - a.len)[0];
@@ -131,6 +128,20 @@ export function createVessels() {
         ['posterior-tibial-artery', true, 0.2], ['dorsalis-pedis-artery', true, 0.12], ['internal-carotid-artery', true, 0.25], ['vertebral-artery', true, 0.17], ['internal-iliac-artery', true, 0.3], ['celiac-trunk', true, 0.3],
         ['superior-mesenteric-artery', true, 0.35], ['inferior-mesenteric-artery', true, 0.2], ['splenic-artery', true, 0.22], ['hepatic-artery', true, 0.2], ['cephalic-vein', false, 0.2], ['basilic-vein', false, 0.2],
         ['brachial-vein', false, 0.22], ['internal-jugular-vein', false, 0.5], ['subclavian-vein', false, 0.45], ['azygos-vein', false, 0.3], ['hepatic-veins', false, 0.45], ['iliac-vein', false, 0.4]]) flowReal(id, art, r);
+
+      // trunk ends from the real meshes (so the procedural continuations start exactly on them); CT ends remain the fallback
+      for (const [S, sx] of [['R', -1], ['L', 1]]) {
+        const tv = id => trunk(id, S)?.verts, all = id => (G[id] ?? []).filter(l => l.side === S).flatMap(l => l.verts), e = E[S];
+        if (tv('common-carotid-artery')) e.Ec = endOf(tv('common-carotid-artery'), p => p.y);
+        if (all('iliac-artery').length) e.Ea = endOf(all('iliac-artery'), p => -p.y, 1);
+        if (all('iliac-vein').length) e.Ev = endOf(all('iliac-vein'), p => -p.y, 1);
+        if (tv('subclavian-artery')) e.Es = endOf(tv('subclavian-artery'), p => sx * p.x, 1);
+        if (tv('brachiocephalic-vein')) e.Ebv = endOf(tv('brachiocephalic-vein'), p => sx * p.x, 1);
+      }
+      // trunk vessels: flow along the real mesh (all pieces of a side merged: common + external iliac etc.)
+      const lineAll = (id, S, n) => { const vs = (G[id] ?? []).filter(l => l.side === S).flatMap(l => l.verts); return vs.length > 20 ? centre(vs, n) : null; };
+      for (const [id, art, r] of [['descending-aorta', true, 0.7], ['v-ivc', false, 0.6], ['common-carotid-artery', true, 0.3], ['iliac-artery', true, 0.45], ['subclavian-artery', true, 0.4], ['brachiocephalic-vein', false, 0.45], ['iliac-vein', false, 0.5], ['hepatic-portal-vein', false, 0.3]])
+        for (const S of ['R', 'L']) { const l = lineAll(id, S, 12); if (l && l.length > 2) paths.push({ pts: smoothPath(l, 30), art, r, id }); }
 
       // ---- anchors on the patient's right side (or the midline vessel) ----
       for (const id of Object.keys(G)) {

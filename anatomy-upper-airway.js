@@ -28,6 +28,18 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
     g.computeVertexNormals();
     return g;
   };
+  // Irregular, living surface: displace along the normals by layered sine noise (mucosal folds, turbinate-like swellings)
+  const organic = (g, amp, freq, s0 = 0, ridge = 0) => {
+    g.computeVertexNormals();
+    const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) * freq, y = p.getY(i) * freq, z = p.getZ(i) * freq;
+      const k = amp * (0.5 * Math.sin(x * 2.3 + s0) * Math.sin(y * 2.9 + 1) + 0.35 * Math.sin(y * 3.7 + z * 3.1 + s0) + 0.3 * Math.sin(z * 4.9 + x * 4.3 + 2)) + ridge * Math.sin(z * freq * 5 + s0) * Math.sin(x * 9);
+      p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
   const mucosa = color => mat(color, { opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, clearcoat: 0.6 });
   const cartilage = () => mat(0xe6ddd0, { roughness: 0.45, clearcoat: 0.5 });
   const bakeInto = (id, names, material) => {
@@ -45,7 +57,7 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
   for (const s of [-1, 1]) { // -1 = patient's right
     const x = MX + 0.78 * s, xc = MX + 0.62 * s;
     const vest = [V(x, 23.85, 9.0), V(x, 24.4, 8.45), V(x, 25.2, 7.7)];
-    R('nostrils', new THREE.Mesh(tubeGeo(vest, 0.42, 0.55, 10, 14), nostrilMat));
+    R('nostrils', new THREE.Mesh(organic(tubeGeo(vest, 0.42, 0.55, 14, 18), 0.03, 6, s), nostrilMat));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.07, 6, 20), rimMat);
     rim.position.copy(vest[0]);
     rim.quaternion.setFromUnitVectors(V(0, 0, 1), vest[0].clone().sub(vest[1]).normalize());
@@ -57,7 +69,7 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
       const t = smooth(7.9 - c.z, 0, 2.2) * (1 - 0.35 * smooth(2.2 - c.z, 0, 1.5));
       return [1 + 0.05 * t, 1 + 1.9 * t, 1];
     });
-    R('nasal-chamber', new THREE.Mesh(cg, chamberMat));
+    R('nasal-chamber', new THREE.Mesh(organic(cg, 0.1, 2.4, s * 2, 0.05), chamberMat));
     airPaths[s] = [V(x, 23.4, 9.4), ...vest, V(x, 25.9, 6.3), V(x, 26.2, 4.2), V(x, 26.0, 2.2), V(xc, 25.7, 0.7)];
   }
   bakeInto('nostrils', ['Major_alar_cartilage', 'Major_alar_cartilage001', 'Lateral_process_of_nasal_septal_cartilage', 'Lateral_process_of_nasal_septal_cartilage001'], cartilage());
@@ -72,7 +84,7 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
     const t = smooth(c.y, 15.3, 22);
     return [1.15 + 0.35 * t, 1, 0.42 + 0.33 * t];
   });
-  R('pharynx', new THREE.Mesh(pg, mucosa(0xd98b8b)));
+  R('pharynx', new THREE.Mesh(organic(pg, 0.09, 1.7, 1, 0.04), mucosa(0xd98b8b)));
   anchor('pharynx', V(MX - 1.7, 22.2, -0.7), true);
 
   // Shared lower path: nasopharynx → oropharynx → laryngeal inlet → glottis → trachea
