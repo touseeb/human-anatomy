@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart, Lungs, Brain, Kidney &amp; Skeleton Explorer · Real-Scale Human Anatomy</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<header class="bar">
+  <div class="title"><strong id="title-organ">Heart</strong><span>Class 11 · Real 1:1 cm Scale (170 cm Body)</span></div>
+  <div class="menu" id="menu">
+    <button class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop">
+      <small>Organ</small><strong id="menu-cur">Heart</strong><i aria-hidden="true">▾</i>
+    </button>
+    <div class="menu-pop" id="menu-pop" hidden data-step="0">
+      <ul class="m-col m-organs" id="organs"></ul>
+      <div class="m-col m-subs" id="m-subs"></div>
+      <div class="m-col m-prev" id="m-prev"></div>
+    </div>
+  </div>
+  <nav class="crumbs" id="crumbs" aria-label="Zoom level"></nav>
+  <button class="help-btn" id="help" aria-label="Show tutorial" title="Tutorial">?</button>
+</header>
+
+
+
+<div class="hud" id="hud">
+<p class="hint" id="hint">Scroll or pinch to zoom · drag to rotate · tap a structure</p>
+<aside class="graphs" id="graph-panel" hidden>
+  <nav class="crumbs" aria-label="Graph">
+    <button data-g="spiro" class="active">Lung volumes</button>
+    <button data-g="odc">O₂ dissociation curve</button>
+  </nav>
+  <canvas id="graph" aria-label="Graph"></canvas>
+  <p id="graph-cap"></p>
+</aside>
+<div class="status">
+  <div class="legend" id="air-legend" hidden>
+    <span><i class="dot air-in"></i>Inhaled air (O₂-rich)</span>
+    <span><i class="dot air-out"></i>Exhaled air (CO₂-rich)</span>
+  </div>
+  <div class="legend" id="legend" hidden>
+    <span><i class="dot blue"></i>Deoxygenated</span>
+    <span><i class="dot red"></i>Oxygenated</span>
+  </div>
+  <div class="phase" id="phase" aria-live="off">72 bpm · Joint diastole</div>
+</div>
+<div class="tools">
+  <button class="tool" id="flow" aria-pressed="false">Blood flow</button>
+  <button class="tool" id="breath" aria-pressed="true" hidden>Breathing</button>
+  <button class="tool" id="air" aria-pressed="false" hidden>Air flow</button>
+  <button class="tool" id="graphs" aria-pressed="false" hidden>Graphs</button>
+  <button class="tool" id="signal" aria-pressed="true" hidden>Impulses</button>
+  <button class="tool" id="isolate" aria-pressed="true" hidden>Isolate muscle</button>
+  <button class="tool" id="vflow" aria-pressed="true" hidden>Blood flow</button>
+  <button class="tool" id="food" aria-pressed="true" hidden>Food path</button>
+  <button class="tool" id="hormone" aria-pressed="true" hidden>Hormone flow</button>
+  <button class="tool" id="urine" aria-pressed="true" hidden>Urine flow</button>
+  <button class="tool" id="regions" aria-pressed="false" hidden>Regions</button>
+  <button class="tool" id="contract" aria-pressed="true" hidden>Contraction</button>
+  <select class="tool" id="kcond" aria-label="Kidney condition" hidden>
+    <option value="healthy">Healthy kidneys</option>
+    <option value="renal-calculi">Renal calculi (stones)</option>
+    <option value="glomerulonephritis">Glomerulonephritis</option>
+  </select>
+  <select class="tool" id="cond" aria-label="Lung condition" hidden>
+    <option value="healthy">Healthy lungs</option>
+    <option value="asthma">Asthma</option>
+    <option value="emphysema">Emphysema</option>
+    <option value="fibrosis">Occupational fibrosis</option>
+  </select>
+</div>
+</div>
+<div class="loading" id="loading">Loading 3D human anatomy…</div>
+
+<aside class="card" id="card" hidden>
+  <button class="close" id="close" aria-label="Close">×</button>
+  <p class="kind" id="c-kind"></p>
+  <h2 id="c-name"></h2>
+  <p class="specs" id="c-specs"></p>
+  <h3>Function</h3>
+  <p id="c-func"></p>
+  <h3>How it works</h3>
+  <p id="c-how"></p>
+  <h3>NCERT key points</h3>
+  <ul id="c-points"></ul>
+  <div class="related" id="c-related"></div>
+</aside>
+
+<script type="module" src="main.js?v=20"></script>
+</body>
+</html>

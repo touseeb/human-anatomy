@@ -1,0 +1,5 @@
+vessels.glb: arteries and veins from BodyParts3D (c) The Database Center for Life Science, CC BY 4.0
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html  (partof_BP3D_4.0_obj_99, fitted to this skeleton, decimated, meshopt-compressed)
+body.glb: Z-Anatomy, CC BY-SA 4.0
+
+assets/extras.glb (intervertebral discs, cornea positions): BodyParts3D, DBCLS, CC BY 4.0.

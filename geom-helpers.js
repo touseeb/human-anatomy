@@ -1,0 +1,228 @@
+import * as THREE from 'three';
+
+export const v3 = a => new THREE.Vector3(...a);
+
+/**
+ * Builds a smooth closed or capped parametric surface mesh from pointFn(u, theta).
+ * u goes 0 -> 1 (bottom to top), theta goes 0 -> 2*PI (x = r cos theta, z = r sin theta).
+ */
+export function buildParametricSurface(uSegs, vSegs, pointFn, { capBottom = true, capTop = true, weldSeam = true } = {}) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let i = 0; i <= uSegs; i++) {
+    const u = i / uSegs;
+    for (let j = 0; j <= vSegs; j++) {
+      const v = j / vSegs;
+      const theta = v * Math.PI * 2;
+      const [x, y, z] = pointFn(u, theta);
+      positions.push(x, y, z);
+      uvs.push(v, u);
+    }
+  }
+
+  const stride = vSegs + 1;
+  for (let i = 0; i < uSegs; i++) {
+    for (let j = 0; j < vSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = i * stride + (j + 1);
+      const d = (i + 1) * stride + (j + 1);
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const addCap = (ringStart, uVal, flip) => {
+    let cx = 0, cy = 0, cz = 0;
+    for (let j = 0; j < vSegs; j++) {
+      const idx = (ringStart + j) * 3;
+      cx += positions[idx];
+      cy += positions[idx + 1];
+      cz += positions[idx + 2];
+    }
+    const centerIdx = positions.length / 3;
+    positions.push(cx / vSegs, cy / vSegs, cz / vSegs);
+    uvs.push(0.5, uVal);
+    for (let j = 0; j < vSegs; j++) {
+      const p1 = ringStart + j;
+      const p2 = ringStart + j + 1;
+      if (flip) indices.push(centerIdx, p2, p1);
+      else indices.push(centerIdx, p1, p2);
+    }
+  };
+
+  if (capBottom) addCap(0, 0, false);
+  if (capTop) addCap(uSegs * stride, 1, true);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  if (weldSeam) weldSeamNormals(geo, uSegs, vSegs);
+  return geo;
+}
+
+/** Averages normals across the theta = 0 / 2*PI seam for seamless shading. */
+function weldSeamNormals(geo, uSegs, vSegs) {
+  const nAttr = geo.getAttribute('normal');
+  const stride = vSegs + 1;
+  const n0 = new THREE.Vector3();
+  const n1 = new THREE.Vector3();
+  for (let i = 0; i <= uSegs; i++) {
+    const a = i * stride;
+    const b = i * stride + vSegs;
+    n0.fromBufferAttribute(nAttr, a);
+    n1.fromBufferAttribute(nAttr, b);
+    n0.add(n1).normalize();
+    nAttr.setXYZ(a, n0.x, n0.y, n0.z);
+    nAttr.setXYZ(b, n0.x, n0.y, n0.z);
+  }
+  nAttr.needsUpdate = true;
+}
+
+/**
+ * Builds a thick-walled cutaway chamber geometry over theta in [thetaStart, thetaEnd].
+ * Returns { wallGeo, cutGeo } so the outer/inner epicardial/endocardial surface and
+ * the sliced myocardial cross-section rim can use distinct materials.
+ */
+export function buildCutawayChamber(uSegs, vSegs, thetaStart, thetaEnd, outerFn, innerFn) {
+  const wallPos = [];
+  const wallUv = [];
+  const wallIdx = [];
+  const stride = vSegs + 1;
+
+  const pushSurface = (fn, invert) => {
+    const base = wallPos.length / 3;
+    for (let i = 0; i <= uSegs; i++) {
+      const u = i / uSegs;
+      for (let j = 0; j <= vSegs; j++) {
+        const v = j / vSegs;
+        const theta = thetaStart + v * (thetaEnd - thetaStart);
+        const [x, y, z] = fn(u, theta);
+        wallPos.push(x, y, z);
+        wallUv.push(v, u);
+      }
+    }
+    for (let i = 0; i < uSegs; i++) {
+      for (let j = 0; j < vSegs; j++) {
+        const a = base + i * stride + j;
+        const b = base + (i + 1) * stride + j;
+        const c = base + i * stride + (j + 1);
+        const d = base + (i + 1) * stride + (j + 1);
+        if (invert) wallIdx.push(a, c, b, b, c, d);
+        else wallIdx.push(a, b, c, b, d, c);
+      }
+    }
+  };
+
+  pushSurface(outerFn, false);
+  pushSurface(innerFn, true);
+
+  const wallGeo = new THREE.BufferGeometry();
+  wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(wallPos, 3));
+  wallGeo.setAttribute('uv', new THREE.Float32BufferAttribute(wallUv, 2));
+  wallGeo.setIndex(wallIdx);
+  wallGeo.computeVertexNormals();
+
+  // Cross-section cut faces along thetaStart, thetaEnd, and top/bottom rims
+  const cutPos = [];
+  const cutUv = [];
+  const cutIdx = [];
+
+  const addBridgeStrip = (steps, sampleA, sampleB, flip) => {
+    const base = cutPos.length / 3;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const pA = sampleA(t);
+      const pB = sampleB(t);
+      cutPos.push(pA[0], pA[1], pA[2], pB[0], pB[1], pB[2]);
+      cutUv.push(t, 0, t, 1);
+    }
+    for (let i = 0; i < steps; i++) {
+      const a = base + i * 2;
+      const b = base + i * 2 + 1;
+      const c = base + (i + 1) * 2;
+      const d = base + (i + 1) * 2 + 1;
+      if (flip) cutIdx.push(a, c, b, b, c, d);
+      else cutIdx.push(a, b, c, b, d, c);
+    }
+  };
+
+  // Cut edge at thetaStart (u from 0 to 1)
+  addBridgeStrip(uSegs, u => outerFn(u, thetaStart), u => innerFn(u, thetaStart), true);
+  // Cut edge at thetaEnd (u from 0 to 1)
+  addBridgeStrip(uSegs, u => outerFn(u, thetaEnd), u => innerFn(u, thetaEnd), false);
+  // Top rim at u = 1 (v from 0 to 1)
+  addBridgeStrip(
+    vSegs,
+    v => outerFn(1, thetaStart + v * (thetaEnd - thetaStart)),
+    v => innerFn(1, thetaStart + v * (thetaEnd - thetaStart)),
+    true,
+  );
+  // Bottom rim at u = 0 (v from 0 to 1)
+  addBridgeStrip(
+    vSegs,
+    v => outerFn(0, thetaStart + v * (thetaEnd - thetaStart)),
+    v => innerFn(0, thetaStart + v * (thetaEnd - thetaStart)),
+    false,
+  );
+
+  const cutGeo = new THREE.BufferGeometry();
+  cutGeo.setAttribute('position', new THREE.Float32BufferAttribute(cutPos, 3));
+  cutGeo.setAttribute('uv', new THREE.Float32BufferAttribute(cutUv, 2));
+  cutGeo.setIndex(cutIdx);
+  cutGeo.computeVertexNormals();
+
+  return { wallGeo, cutGeo };
+}
+
+/**
+ * Builds a tapered organic tube along a CatmullRomCurve3 with variable radius.
+ */
+export function buildTaperedTube(pts, radiusFn, tubularSegs = 48, radialSegs = 18) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(v3));
+  const frames = curve.computeFrenetFrames(tubularSegs, false);
+  const pos = [];
+  const uv = [];
+  const idx = [];
+  const p = new THREE.Vector3();
+  const n = new THREE.Vector3();
+
+  for (let i = 0; i <= tubularSegs; i++) {
+    const u = i / tubularSegs;
+    curve.getPointAt(u, p);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    const r = radiusFn(u);
+    for (let j = 0; j <= radialSegs; j++) {
+      const v = j / radialSegs;
+      const th = v * Math.PI * 2;
+      const c = Math.cos(th);
+      const s = Math.sin(th);
+      n.copy(N).multiplyScalar(c).addScaledVector(B, s);
+      pos.push(p.x + r * n.x, p.y + r * n.y, p.z + r * n.z);
+      uv.push(v, u);
+    }
+  }
+
+  const stride = radialSegs + 1;
+  for (let i = 0; i < tubularSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = i * stride + (j + 1);
+      const d = (i + 1) * stride + (j + 1);
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  weldSeamNormals(geo, tubularSegs, radialSegs);
+  return geo;
+}
