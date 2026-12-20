@@ -14,6 +14,7 @@ export function createTour() {
   const box = document.createElement('div');
   box.className = 'tour-box';
   box.hidden = true;
+  box.id = 'tour-box';
   box.setAttribute('role', 'dialog');
   box.innerHTML = '<h3></h3><p></p><div class="tour-nav"><button class="tour-skip">Skip</button><span></span><button class="tour-next"></button></div>';
   document.body.append(ring, box);
@@ -40,7 +41,7 @@ export function createTour() {
   $('.tour-skip').onclick = end;
   addEventListener('resize', () => !box.hidden && show());
 
-  const start = () => { i = 0; box.hidden = false; show(); };
+  const start = () => { document.body.classList.remove('ui-min'); i = 0; box.hidden = false; show(); };
   let seen = false;
   try { seen = !!localStorage.getItem(KEY); } catch {}
   return { start, startIfNew: () => seen || start() };

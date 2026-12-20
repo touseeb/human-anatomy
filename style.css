@@ -195,3 +195,12 @@ select.tool { appearance: none; padding-right: 28px;
 .tour-nav .tour-next { background: #b3261e; color: #fff; }
 html, body { overscroll-behavior: none; }
 @media (pointer: coarse) { .label span { text-shadow: 0 0 3px #fff, 0 0 3px #fff; } .bar, .tool, .legend, .phase, .graphs, .card { backdrop-filter: none; } }
+
+/* Small screens: header + bottom buttons fold away while exploring; #ui-fab brings them back */
+#ui-fab { display: none; }
+@media (max-width: 720px) {
+  body.ui-min .bar, body.ui-min .hud { display: none; }
+  body.ui-min #ui-fab { display: flex; }
+  #ui-fab { position: fixed; z-index: 20; top: calc(12px + env(safe-area-inset-top)); left: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    align-items: center; justify-content: center; font-size: 20px; background: rgba(255,255,255,.94); box-shadow: 0 1px 6px rgba(0,0,0,.25); cursor: pointer; }
+}

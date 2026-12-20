@@ -69,6 +69,16 @@ controls.enableDamping = true;
 controls.minDistance = 7;
 controls.maxDistance = 340;
 
+// Small screens: dragging/zooming the model folds the header + bottom buttons into one small button (#ui-fab); tap it to bring them back
+const narrow = matchMedia('(max-width: 720px)');
+let dragging = false;
+controls.addEventListener('start', () => (dragging = true));
+controls.addEventListener('end', () => (dragging = false));
+controls.addEventListener('change', () => {
+  if (dragging && narrow.matches && $('menu-btn').getAttribute('aria-expanded') !== 'true' && $('tour-box')?.hidden !== false) document.body.classList.add('ui-min');
+});
+$('ui-fab').onclick = () => document.body.classList.remove('ui-min');
+
 scene.add(new THREE.HemisphereLight(0xfff6ee, 0x6d6a72, 0.75));
 const keyLight = new THREE.DirectionalLight(0xfff4ea, 2.4);
 keyLight.position.set(35, 55, 75);
