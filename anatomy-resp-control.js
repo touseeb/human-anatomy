@@ -96,7 +96,6 @@ export function buildRespControl({ bodyRoot, reg, anchor, mat, tubeGeo, group, p
     // Keep the body's own material (its opacity follows the thorax fade); register for labels/glow only
     const id = isCage ? 'rib-cage' : !o.name.startsWith('Innermost') ? 'intercostals' : null;
     if (!id) return;
-    o.userData.id = id;
     o.userData.baseEmissive = 0;
     (parts[id] ??= []).push(o);
   });

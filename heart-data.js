@@ -17,10 +17,10 @@ export const STRUCTURES = [
       'Normal heart rate: 70–75 beats per minute (average 72); one cardiac cycle takes 0.8 s',
       'A special coronary system of blood vessels supplies the heart muscle itself',
     ],
-    related: ['right-atrium', 'left-ventricle', 'sa-node'],
+    related: ['right-atrium', 'left-ventricle', 'sa-node', 'pericardium', 'ecg'],
   },
   {
-    id: 'right-atrium', name: 'Right atrium', kind: 'Chamber', levels: [1], anchor: [-4.4, -0.4, 1.8],
+    id: 'right-atrium', name: 'Right atrium', kind: 'Chamber', levels: [1], anchor: [-4.88, -0.13, 3.22],
     specs: 'Volume: ~58 mL · Wall: ~2 mm · Mean pressure: 2–6 mmHg',
     func: 'Receives deoxygenated blood from the whole body through the superior and inferior vena cava.',
     how: 'While the heart is relaxed (joint diastole), blood flows from the vena cava into the right atrium and straight on into the right ventricle through the open tricuspid valve. Then the SA node fires and both atria contract together (atrial systole), pushing about 30% more blood into the ventricles.',
@@ -33,7 +33,7 @@ export const STRUCTURES = [
     related: ['tricuspid-valve', 'sa-node', 'superior-vena-cava'],
   },
   {
-    id: 'right-ventricle', name: 'Right ventricle', kind: 'Chamber', levels: [1], anchor: [-0.8, -2.6, 5.2],
+    id: 'right-ventricle', name: 'Right ventricle', kind: 'Chamber', levels: [1], anchor: [-0.78, -2.59, 6.37],
     specs: 'EDV: ~125 mL · Stroke vol: ~70 mL · Wall: ~3–5 mm · Pressure: 25/4 mmHg',
     func: 'Pumps deoxygenated blood into the pulmonary artery, which carries it to the lungs.',
     how: 'When the ventricles contract (ventricular systole), pressure rises to ~25 mmHg, the tricuspid valve closes so blood cannot go back into the atrium, and the pulmonary semilunar valve opens. Blood is forced into the pulmonary artery and goes to the lungs to pick up oxygen.',
@@ -58,7 +58,7 @@ export const STRUCTURES = [
     related: ['pulmonary-veins', 'bicuspid-valve', 'left-ventricle'],
   },
   {
-    id: 'left-ventricle', name: 'Left ventricle', kind: 'Chamber', levels: [1], anchor: [4.2, -3.2, 2.2],
+    id: 'left-ventricle', name: 'Left ventricle', kind: 'Chamber', levels: [1], anchor: [4.89, -3.06, 3.29],
     specs: 'EDV: ~125 mL · Stroke vol: ~70 mL · Wall: ~10–14 mm · Pressure: 120/8 mmHg',
     func: 'Pumps oxygenated blood into the aorta, which distributes it to every tissue of the body.',
     how: 'In ventricular systole the bicuspid valve shuts and the aortic semilunar valve opens at ~120 mmHg, forcing ~70 mL of blood (stroke volume) into the aorta. Stroke volume × heart rate = cardiac output, about 5000 mL (5 litres) per minute in a healthy person.',
@@ -70,7 +70,7 @@ export const STRUCTURES = [
     related: ['aorta', 'aortic-semilunar', 'bicuspid-valve'],
   },
   {
-    id: 'superior-vena-cava', name: 'Superior vena cava', kind: 'Vessel', levels: [1], anchor: [-4.0, 5.4, 0.2],
+    id: 'superior-vena-cava', name: 'Superior vena cava', kind: 'Vessel', levels: [1], anchor: [-3.86, 5.68, 1.47],
     specs: 'Diameter: ~2.1 cm · Length: ~7 cm · Venous pressure: 2–6 mmHg',
     func: 'Brings deoxygenated blood from the upper part of the body into the right atrium.',
     how: 'Blood from the head, neck, and upper limbs is collected by the right and left brachiocephalic veins, which merge into the superior vena cava and empty into the right atrium.',
@@ -130,7 +130,7 @@ export const STRUCTURES = [
     related: ['bicuspid-valve', 'right-atrium', 'right-ventricle'],
   },
   {
-    id: 'bicuspid-valve', name: 'Bicuspid (mitral) valve', short: 'Bicuspid (mitral)', kind: 'Valve', levels: [2], anchor: [0.55, -1.4, -0.55],
+    id: 'bicuspid-valve', name: 'Bicuspid (mitral) valve', short: 'Bicuspid (mitral)', kind: 'Valve', levels: [2], anchor: [0.34, -1.07, 0.52],
     specs: 'Orifice diameter: ~2.6 cm · Area: ~4–6 cm² · 2 cusps + chordae tendineae',
     func: 'Guards the opening between the left atrium and the left ventricle. Has two cusps.',
     how: 'Opens to let oxygenated blood fill the left ventricle and closes firmly against high systolic pressure (~120 mmHg) via papillary muscles and chordae tendineae, preventing backflow. Its closure is part of the first heart sound, "lub".',
@@ -233,7 +233,7 @@ export const STRUCTURES = [
     related: ['aorta', 'left-ventricle'],
   },
   {
-    id: 'right-coronary', name: 'Right coronary artery', kind: 'Vessel', levels: [1], anchor: [-4.2, -2.1, 2.8],
+    id: 'right-coronary', name: 'Right coronary artery', kind: 'Vessel', levels: [1], anchor: [-4.3, -3.56, 4.23],
     specs: 'Origin: right aortic sinus · Course: right atrioventricular groove',
     func: 'Supplies much of the right heart and, in many people, parts of the conduction system.',
     how: 'The artery runs between the right atrium and ventricle. Its branches supply the myocardium and often the SA and AV nodes.',
@@ -249,11 +249,27 @@ export const STRUCTURES = [
     related: ['chordae-tendineae', 'bicuspid-valve', 'tricuspid-valve'],
   },
   {
-    id: 'chordae-tendineae', name: 'Chordae tendineae', kind: 'Structure', levels: [2], anchor: [0.8, -3.4, 1.1],
+    id: 'chordae-tendineae', name: 'Chordae tendineae', kind: 'Structure', levels: [2], anchor: [0.97, -3.41, 0.9],
     specs: 'Fibrous cords connecting AV leaflets to papillary muscles',
     func: 'Help prevent the AV valve leaflets from prolapsing during ventricular systole.',
     how: 'The cords transmit tension from the papillary muscles to the valve leaflets as pressure rises in the ventricles.',
     points: ['Present in the mitral and tricuspid valves', 'Semilunar valves do not have chordae'],
     related: ['papillary-muscles', 'bicuspid-valve', 'tricuspid-valve'],
+  },
+  {
+    id: 'pericardium', name: 'Pericardium', kind: 'Membrane', levels: [1], anchor: [4.6, -5.4, 2.2],
+    specs: 'Double-walled bag of membrane with a thin film of pericardial fluid between its walls',
+    func: 'Protects the heart and lets it beat without rubbing.',
+    how: 'The outer wall holds the heart in its place in the chest and the inner wall lies on the heart itself. The fluid between them works like oil at every beat.',
+    points: ['The heart is protected by a double-walled membranous bag, the pericardium, enclosing the pericardial fluid', 'Drawn from the shape of the heart and opened at the front here'],
+    related: ['heart', 'left-ventricle'],
+  },
+  {
+    id: 'ecg', name: 'Electrocardiogram (ECG)', kind: 'Process', levels: [], card: true,
+    specs: 'P wave → QRS complex → T wave · one set for every heartbeat',
+    func: 'Shows the electrical activity of the heart during a cardiac cycle.',
+    how: 'P wave: the atria are excited (depolarised) and then contract. QRS complex: the ventricles are depolarised and start to contract just after Q, which marks the beginning of systole. T wave: the ventricles return from the excited to the normal state (repolarisation); its end marks the end of systole.',
+    points: ['A standard ECG uses three leads: one to each wrist and one to the left ankle', 'Counting the QRS complexes in a given time gives the heart rate', 'A change from the normal shape points to a possible disease', 'The trace above runs in step with the beating model'],
+    related: ['sa-node', 'av-node', 'purkinje-fibres', 'heart'],
   },
 ];

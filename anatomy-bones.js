@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createMuscle, MUSCLE_C } from './anatomy-muscle.js';
 import { loadBP3D } from './load-bp3d.js';
 import { SPL_PATELLA_SIZE, SPL_KNEE_CENTERS } from './spl-knee-meta.js';
@@ -7,8 +6,8 @@ import { SPL_PATELLA_SIZE, SPL_KNEE_CENTERS } from './spl-knee-meta.js';
 export { MUSCLE_C };
 
 // Bones organ: the Z-Anatomy skeleton in body.glb already has a material per mesh (anatomy-body.js), so this
-// module only groups the meshes into NCERT structures (parts/targets/anchors), adds joint markers (level 2)
-// and hosts the muscle inset (level 3).
+// module only groups the meshes into NCERT structures (parts/targets/anchors), adds the soft tissue of the
+// joints (level 2, assets/joints.glb built by tools/atlas/joints.mjs) and hosts the muscle inset (level 3).
 const RIBS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 const RULES = [
   [/^(parietal|frontal|occipital|sphenoid|temporal|ethmoid)/, 'cranium'],
@@ -36,11 +35,11 @@ export function createBones() {
   const group = new THREE.Group(), muscle = createMuscle();
   group.add(muscle.group);
   const parts = { ...muscle.parts }, anchors = { ...muscle.anchors }, notes = [...muscle.notes];
-  const bone = {}, markers = [];
-  const knee = new THREE.Group();
-  knee.visible = false;
-  group.add(knee);
-  let ready = false, regions = false, showJoints = false, kneeReady = false, kneeMarker;
+  const bone = {};
+  const knee = new THREE.Group(), tissues = new THREE.Group();
+  knee.visible = tissues.visible = false;
+  group.add(knee, tissues);
+  let ready = false, regions = false, showJoints = false, kneeReady = false, kneeLoad = Promise.resolve();
   const targetsAt = [[], [], [], muscle.targets];
 
   function build(bodyRoot) {
@@ -59,7 +58,6 @@ export function createBones() {
     });
     const side = (id, s) => (bone[id] ?? []).filter(e => (s === 'R' ? e.c.x < midX - 1 : e.c.x > midX + 1));
     const union = es => es.reduce((b, e) => b.union(e.box), new THREE.Box3());
-    const find = (id, re, s) => side(id, s).find(e => re.test(e.name))?.c;
 
     // Level 1 labels: lateral bones sit on the patient's right (screen left) with the label outside the body
     for (const id of Object.keys(bone)) {
@@ -69,50 +67,12 @@ export function createBones() {
     }
     anchors.skeleton = [{ pos: new THREE.Vector3(midX + 26, 4, 0), left: false, levels: [0] }];
 
-    // Level 2: joint markers (right side), found from bone landmarks
-    const top = (id, dx) => { const b = union(side(id, 'R')), c = b.getCenter(new THREE.Vector3()); return new THREE.Vector3(b.max.x - dx, b.max.y - 3, c.z); };
-    const mid2 = (a, b) => a && b && a.clone().add(b).multiplyScalar(0.5);
-    const sk = union(bone.cranium), sc = sk.getCenter(new THREE.Vector3());
-    const J = {
-      'fibrous-joint': [[new THREE.Vector3(sc.x, sk.max.y - 1.5, sc.z + 0.1 * (sk.max.z - sk.min.z)), 0xb0b4bb, false]],
-      'cartilaginous-joint': [[mid2(bone['lumbar-vertebrae'].find(e => e.name.endsWith('l3'))?.c, bone['lumbar-vertebrae'].find(e => e.name.endsWith('l4'))?.c), 0x2aa198, false]],
-      'ball-socket-joint': [[top('humerus', 2.2), 0xe8793a, true], [top('femur', 2.5), 0xe8793a, true]],
-      'hinge-joint': [[union(side('patella', 'R')).getCenter(new THREE.Vector3()), 0xd9a400, true], [top('ulna', 0), 0xd9a400, true]],
-      'pivot-joint': [[bone['cervical-vertebrae'].find(e => e.name.startsWith('atlas'))?.c, 0x8a5cd6, false]],
-      'gliding-joint': [[union(side('carpals', 'R')).getCenter(new THREE.Vector3()), 0x3b9ae1, false]],
-      'saddle-joint': [[find('carpals', /^trapezium/, 'R'), 0xd6457d, true]],
-    };
-    // Schematic joint surfaces, scaled around the fitted bone landmarks.
-    const jointShape = id => {
-      const tor = (r, t, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 12, 40, arc).rotateX(Math.PI / 2);
-      if (id === 'hinge-joint') return mergeGeometries([
-        tor(0.85, 0.24, Math.PI * 1.6).translate(-0.7, 0, 0),
-        tor(0.85, 0.24, Math.PI * 1.6).translate(0.7, 0, 0),
-        new THREE.SphereGeometry(1, 18, 12).scale(0.2, 1.3, 0.25).rotateZ(0.45),
-        new THREE.SphereGeometry(1, 18, 12).scale(0.2, 1.3, 0.25).rotateZ(-0.45),
-      ]);
-      if (id === 'pivot-joint') return mergeGeometries([tor(1.15, 0.25), new THREE.SphereGeometry(1, 16, 12).scale(0.45, 1.3, 0.45)]);
-      if (id === 'ball-socket-joint') return mergeGeometries([new THREE.SphereGeometry(1.25, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.7), tor(1.35, 0.2)]);
-      if (id === 'fibrous-joint') return new THREE.SphereGeometry(1, 20, 12).scale(1.8, 0.23, 0.7);
-      if (id === 'cartilaginous-joint') return new THREE.CylinderGeometry(1.5, 1.5, 0.55, 32).scale(1, 1, 0.8);
-      return mergeGeometries([new THREE.SphereGeometry(1, 20, 12).scale(1.5, 0.28, 1.1).translate(0, 0.3, 0),
-        new THREE.SphereGeometry(1, 20, 12).scale(1.5, 0.28, 1.1).translate(0, -0.3, 0)]);
-    };
-    for (const [id, list] of Object.entries(J)) for (const [pos, color, left] of list) {
-      console.assert(pos, 'no landmark for joint', id);
-      if (!pos) continue;
-      const m = new THREE.Mesh(jointShape(id), new THREE.MeshStandardMaterial({ color, emissive: 0, roughness: 0.4, transparent: true, opacity: 0.92, depthTest: true }));
-      m.position.copy(pos); m.renderOrder = 5; m.userData.id = id; m.visible = false;
-      group.add(m); markers.push(m);
-      if (id === 'hinge-joint' && !kneeMarker) kneeMarker = m;
-      (parts[id] ??= []).push(m);
-      targetsAt[2].push(m);
-      (anchors[id] ??= []).push({ pos: pos.clone().add(new THREE.Vector3(left ? -2.2 : 2.2, 0, 0)), left, levels: [2] });
-    }
+    // Level 2: the right knee is the scan, so its hinge label sits on the front of the patella
+    const kneecap = side('patella', 'R');
+    if (kneecap.length) anchors['hinge-joint'] = [{ pos: best(kneecap.map(e => e.mesh), v => v.z), left: true, levels: [2] }];
     const hs = union(side('humerus', 'L'));
     anchors['synovial-joint'] = [{ pos: new THREE.Vector3(hs.min.x + 2.2, hs.max.y - 3, 0), left: false, levels: [2] }];
-    // Fit the mirrored MRI atlas to the right patella. Other joints retain
-    // their schematic surfaces because the atlas contains only the knee.
+    // Fit the mirrored MRI atlas to the right patella.
     const patella = union(side('patella', 'R'));
     if (!patella.isEmpty()) {
       knee.position.copy(patella.getCenter(new THREE.Vector3()));
@@ -123,7 +83,7 @@ export function createBones() {
         p.z += 0.7;
         anchors[id] = [{ pos: p, left: p.x < knee.position.x, levels: [2] }];
       }
-      loadBP3D('./assets/knee-spl.glb').then(records => {
+      kneeLoad = loadBP3D('./assets/knee-spl.glb').then(records => {
         for (const { name, geometry } of records) {
           const color = name.includes('cartilage') ? 0x9ccbd4 : name.includes('meniscus') ? 0x77aaa8 : 0xe3bf83;
           const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.48, side: THREE.DoubleSide }));
@@ -134,10 +94,51 @@ export function createBones() {
         }
         kneeReady = records.length > 0;
         knee.visible = kneeReady && showJoints;
-        if (kneeReady && kneeMarker) kneeMarker.visible = false;
-      }).catch(err => console.warn('Knee atlas unavailable, using joint schematic', err));
+      }).catch(err => console.warn('Knee atlas unavailable', err));
     }
     ready = true;
+    // the skeleton works without this file, so a failure only loses the joint tissue
+    return loadBP3D('./assets/joints.glb').then(addJoints).catch(err => console.warn('Joint tissue unavailable', err));
+  }
+
+  function addJoints(records) {
+    const LOOK = {
+      ligament: { color: 0xf1ecdc }, cartilage: { color: 0xb9d5f0 }, suture: { color: 0xc98a3a }, bones: { color: 0x9fc3e8 },
+      capsule: { color: 0xcfe0e6, transparent: true, opacity: 0.32, depthWrite: false },
+    };
+    const spots = new Map();
+    for (const { name, geometry } of records) {
+      const [id, kind, spot, s] = name.split('|');
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ ...LOOK[kind], roughness: 0.45, side: THREE.DoubleSide }));
+      mesh.userData.id = id;
+      tissues.add(mesh);
+      (parts[id] ??= []).push(mesh);
+      targetsAt[2].push(mesh);
+      if (s === 'l' && spot !== 'pubic') continue; // labels go on the right side and the midline
+      if (spot === 'spine' || spot === 'knee') continue;
+      const key = `${id}|${spot}`;
+      (spots.get(key) ?? spots.set(key, { id, spot, right: s === 'r', meshes: [] }).get(key)).meshes.push(mesh);
+    }
+    for (const { id, spot, right, meshes } of spots.values()) {
+      const score = spot === 'suture' ? v => v.y + 0.5 * v.z : spot === 'atlas' || spot === 'thumb' ? v => v.y + v.z : right ? v => v.z - 0.5 * v.x : v => v.z;
+      (anchors[id] ??= []).push({ pos: best(meshes, score), left: right, levels: [2] });
+    }
+    tissues.visible = showJoints;
+  }
+
+  // the vertex of these meshes that scores highest, in world space: labels sit on the part itself
+  function best(meshes, score) {
+    const v = new THREE.Vector3(), out = new THREE.Vector3();
+    let top = -Infinity;
+    for (const m of meshes) {
+      m.updateWorldMatrix(true, false);
+      const p = m.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+        if (score(v) > top) { top = score(v); out.copy(v); }
+      }
+    }
+    return out;
   }
 
   const setRegions = on => {
@@ -148,15 +149,14 @@ export function createBones() {
   function setDisplayState({ organ, level }) {
     const mine = organ === 'bone';
     showJoints = mine && level === 2;
-    markers.forEach(m => (m.visible = showJoints && !(m === kneeMarker && kneeReady)));
+    tissues.visible = showJoints;
     knee.visible = showJoints && kneeReady;
     muscle.group.visible = mine && level === 3;
   }
 
-  function update(dt, { on, active, level, t }) {
-    markers.forEach((m, i) => m.scale.setScalar(1 + 0.18 * Math.sin(t * 3 + i)));
+  function update(dt, { on, active, level }) {
     return muscle.update(dt, { on, active: active && level === 3 });
   }
 
-  return { group, parts, targetsAt, anchors, notes, build, setRegions, setDisplayState, update, get ready() { return ready; }, get regions() { return regions; } };
+  return { group, parts, targetsAt, anchors, notes, build, setRegions, setDisplayState, update, get ready() { return ready; }, get kneeLoaded() { return kneeLoad; }, get regions() { return regions; } };
 }

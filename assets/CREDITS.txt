@@ -18,3 +18,25 @@ Source: https://www.openanatomy.org/atlases/nac/knee-2016-09.zip
 3D Slicer License, Part B. See SPL-KNEE-LICENSE.txt.
 Converted from VTK, spatially clustered, mirrored and fitted to the viewer's
 right patella. The atlas represents a different individual.
+
+assets/reproductive-bp3d.glb: selected male reproductive structures from Z-Anatomy (derived from BodyParts3D), CC BY-SA 4.0; female uterus, cervix, ovaries, uterine tubes, vagina, ligaments, mammary ducts, pelvis and urinary bladder from the HuBMAP Human Reference Atlas / Visible Human Female, CC BY 4.0. Meshes were fitted to this viewer's body coordinates, selected, simplified and Meshopt-compressed.
+Source references: https://github.com/LluisV/Z-Anatomy and https://github.com/pernelluvsya/atlas-proto/blob/master/ATTRIBUTION.md
+Female pelvis (v1.3) and bladder (v1.2): https://cdn.humanatlas.io/digital-objects/ref-organ/
+
+organs.glb (lungs, airway, abdominal and neck organs, trunk and renal vessels, thymus, pineal, pituitary, parathyroids, pancreatic duct, ureters, urethra, renal pelvis): Z-Anatomy, CC BY-SA 4.0, from the GLB conversion at https://github.com/pernelluvsya/atlas-proto; selected, merged, placed in scene cm and meshopt-compressed by tools/atlas/pull.mjs. Its brain and spinal_cord meshes are the earlier CT ones (ct_body.glb), unchanged. Its hypothalamus is from brain-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0.
+
+Built by tools/atlas/*.mjs. Sources: Z-Anatomy (https://www.z-anatomy.com), CC BY-SA 4.0; HuBMAP Human Reference Atlas 3D reference objects (https://humanatlas.io, https://cdn.humanatlas.io/digital-objects/ref-organ/), CC BY 4.0; NIH 3D entry 3DPX-002432, "Cochlea and vestibular system" by nevitdilmen (https://3d.nih.gov/entries/3DPX-002432), CC BY 4.0. All selected, cut or merged, simplified and Meshopt-compressed.
+kidney-section.glb: HuBMAP, Visible Human male left kidney and ureter, cut open.
+airways.glb: Z-Anatomy trachea, bronchi, pleura, epiglottis; HuBMAP Visible Human male larynx and trachea cartilages, scaled and refitted. (lungs-bp3d.glb now gives only the pulmonary vessels, and its trachea as the fit reference.)
+digestive-extras.glb: Z-Anatomy salivary glands and ducts, colon, taeniae coli, appendix, omenta.
+brain-inside.glb: Z-Anatomy ventricles, choroid plexus, falx, tentorium, spinal dura, corpus callosum, septum, thalamus, fornix, hippocampus, amygdala, spinal cord, roots, ganglia, cauda equina; cut faces computed.
+nerves.glb: Z-Anatomy peripheral nerves, brain stem and spinal cord; thinnest nerves thickened.
+lymph.glb: Z-Anatomy spleen, tonsils, thymus, lymph nodes; HuBMAP / NIH female lymph node, cut open.
+ear.glb: Z-Anatomy eardrum, ossicles, Eustachian tube, auditory nerve; NIH 3D inner ear, "Cochlea and vestibular system" by nevitdilmen.
+eye-section.glb: HuBMAP Visible Human male left eye, cut open.
+joints.glb: Z-Anatomy joints and skeleton.
+reproductive-inside.glb: HuBMAP uterus, uterine tubes, prostate, left mammary gland and full-term placenta, cut open.
+heart-joins.glb: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0 (vessel meshes); joined ends computed to meet Z-Anatomy vessels (CC BY-SA 4.0).
+topics.glb: Z-Anatomy left adrenal gland; HuBMAP Visible Human female left ovary; Z-Anatomy testis, epididymis and vas deferens (derived from BodyParts3D); cut faces computed, layers and foetus modelled for this app.
+vessels.glb, digestive-bp3d.glb, digestive-extras.glb, organs.glb, lymph.glb: soft organs shifted slightly by tools/atlas/press.mjs so that they do not sit inside each other.
+neuron-tree.js: NeuroMorpho.Org (https://neuromorpho.org), neuron 02b_pyramidal1aFI, Allman lab, CC BY 4.0; simplified.

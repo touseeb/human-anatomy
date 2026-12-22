@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildParametricSurface, buildTaperedTube, v3 } from './geom-helpers.js';
 import { makeTissueTextures, makeValveTexture } from './textures.js';
-import { grain } from './realism.js';
+import { grain, LOOK, tissue } from './realism.js';
+import { loadBP3D, loadShaded } from './load-bp3d.js';
 
 /**
  * Builds an anatomically proportioned real-scale adult human heart (1 unit = 1 cm).
@@ -14,7 +15,8 @@ import { grain } from './realism.js';
 // the aortic arch tops out ~2.5 cm below the jugular notch, and it fits between sternum and spine.
 export const HEART_SCALE = 0.91;
 
-export function createHumanHeart(onLoaded) {
+export function createHumanHeart() {
+  const loads = []; // the three model files, fetched by build()
   const heart = new THREE.Group();
   heart.scale.setScalar(HEART_SCALE);
   const parts = {};
@@ -39,9 +41,10 @@ export function createHumanHeart(onLoaded) {
   // Unclipped when constant >= 9 cm; sliced open when constant ~ 2.2 cm.
   const cutPlane = new THREE.Plane(new THREE.Vector3(0.08, -0.04, -1).normalize(), 9.0);
 
-  const redTex = makeTissueTextures('#9b2727', '#4d0b0f', 7);
-  const blueTex = makeTissueTextures('#752c3e', '#3a0e1b', 13);
-  const cutTex = makeTissueTextures('#7a1b1f', '#38070b', 21);
+  // light maps: the material colour decides the hue, these only add fibres
+  const redTex = makeTissueTextures('#f4dfdb', '#a85c58', 7);
+  const blueTex = makeTissueTextures('#e6e8f2', '#8389a8', 13);
+  const cutTex = makeTissueTextures('#efd2cd', '#96504c', 21);
   const valveMap = makeValveTexture();
 
   const makeMat = (color, { tex = null, roughness = 0.36, clearcoat = 0.42, bumpScale = 0.1, emissive = 0, clip = false } = {}) =>
@@ -70,12 +73,13 @@ export function createHumanHeart(onLoaded) {
     return mesh;
   }
 
+  const OPEN_ANGLE = 0.48; // how far a real leaflet swings, radians
+
   // ---------- 1. Load Real BodyParts3D Segmented Heart (assets/heart_organui.glb) ----------
   const SCALE = 5.4; // Converts BodyParts3D normalized units -> real cm (~12 cm heart body)
   let organLoaded = false;
 
-  new GLTFLoader().load(
-    './assets/heart_organui.glb',
+  loads.push(() => loadShaded(new GLTFLoader(), './assets/heart_organui.glb').then(
     gltf => {
       const model = gltf.scene;
       model.scale.setScalar(SCALE);
@@ -108,7 +112,7 @@ export function createHumanHeart(onLoaded) {
           shouldClip = true;
         } else if (name === 'ventricular-wall') {
           id = 'left-ventricle'; // Raycaster splits RV vs LV dynamically by IV septum X!
-          color = 0x9c2b29;
+          color = LOOK.heart.color;
           tex = cutTex;
           shouldClip = true;
         } else if (name === 'ascending-aorta' || name === 'aortic-arch') {
@@ -136,7 +140,7 @@ export function createHumanHeart(onLoaded) {
           clearcoat: 0.45,
           bumpScale: 0.08,
           clip: shouldClip,
-        }), { bump: 0.22, scale: 1.8, mottle: 0.1, sss: 0.32 });
+        }), { bump: 0.22, scale: 1.8, mottle: 0.1, sss: 0.32, ...(/atrium|wall/.test(name) && { pattern: LOOK.heart.pattern, second: LOOK.heart.second }) });
         obj.material = mat;
         if (shouldClip) clippableMats.push(mat);
         if (name.includes('coronary')) coronaryMats.push(mat);
@@ -154,14 +158,8 @@ export function createHumanHeart(onLoaded) {
 
       realHeartGroup.add(model);
       organLoaded = true;
-      onLoaded?.();
     },
-    undefined,
-    err => {
-      console.error('Failed to load assets/heart_organui.glb:', err);
-      onLoaded?.();
-    },
-  );
+  ).catch(err => console.error('Failed to load assets/heart_organui.glb:', err)));
 
   // ---------- 2. Complementary Vessels omitted in BodyParts3D subset (IVC, Pulmonary Veins, Arch Branches) ----------
   const vesselFallback = [];
@@ -190,27 +188,64 @@ export function createHumanHeart(onLoaded) {
   addVessel('pulmonary-artery', 0x4568a8, [[0.9, 4.4, 1.6], [3.2, 4.3, 0.4], [5.8, 3.8, -0.8]], 0.88, 0.82);
   addVessel('pulmonary-artery', 0x4568a8, [[0.9, 4.4, 1.6], [-1.5, 4.2, 0.1], [-4.2, 4.0, -1.0], [-6.2, 3.7, -1.4]], 0.88, 0.82);
 
-  // Replace the adjacent vessel stubs with source anatomy when available.
-  new GLTFLoader().load('./assets/heart-vessels-bp3d.glb', gltf => {
-    const meshes = [];
-    gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-    const ids = new Set(meshes.map(o => o.name.split('|')[0]));
-    if (!['inferior-vena-cava', 'pulmonary-veins', 'aorta', 'pulmonary-artery'].every(id => ids.has(id))) {
-      console.warn('Incomplete heart vessel asset; keeping vessel stubs');
-      return;
-    }
-    for (const obj of meshes) {
-      const id = obj.name.split('|')[0];
-      obj.geometry.computeVertexNormals();
-      const blue = id === 'inferior-vena-cava' || id === 'pulmonary-artery';
-      const color = id === 'inferior-vena-cava' ? 0x40619e
-        : id === 'pulmonary-artery' ? 0x4568a8 : 0xc63a32;
-      const mat = grain(makeMat(color, { tex: blue ? blueTex : redTex }),
-        { bump: 0.14, scale: 1.8, mottle: 0.09, sss: 0.3 });
-      reg(id, new THREE.Mesh(obj.geometry, mat), 'outer', rootGroup);
+  // Real great vessels with their ends joined to the body's (tools/atlas/heart-joins.mjs). They sit in the still
+  // `heart` group, not a beating one, so no join to the body opens during the cycle.
+  const VESSEL_COLORS = { aorta: 0xc63a32, 'pulmonary-veins': 0xc63a32, 'pulmonary-artery': 0x4568a8, 'superior-vena-cava': 0x40619e, 'inferior-vena-cava': 0x40619e };
+  const replaced = ['ascending-aorta', 'aortic-arch', 'superior-vena-cava']; // organ meshes the joined file contains, cut and re-ended
+  let joined = false;
+  loads.push(() => loadBP3D('./assets/heart-joins.glb').then(records => {
+    for (const { name, geometry } of records) {
+      const id = name.split('|')[0], color = VESSEL_COLORS[id];
+      const mat = grain(makeMat(color, { tex: color === 0xc63a32 ? redTex : blueTex }), { bump: 0.14, scale: 1.8, mottle: 0.09, sss: 0.3 });
+      reg(id, new THREE.Mesh(geometry, mat), 'outer', heart);
     }
     for (const mesh of vesselFallback) mesh.visible = false;
-  }, undefined, err => console.warn('Using sculpted heart vessels', err));
+    joined = true;
+  }).catch(err => console.warn('Using sculpted heart vessels', err)));
+
+  function dropReplaced() {
+    if (!joined) return;
+    for (const mesh of layer.outer.filter(m => replaced.includes(m.userData.meshKey))) {
+      mesh.removeFromParent();
+      for (const list of [layer.outer, parts[mesh.userData.id]]) list.splice(list.indexOf(mesh), 1);
+    }
+  }
+
+  // ---------- Pericardium: a sac that follows the real chambers at a small gap, opened at the front to show the heart ----------
+  const sac = new THREE.Group();
+  sac.visible = false; // main.js shows it in the Heart view only
+  heart.add(sac);
+  function addPericardium() {
+    const p = new THREE.Vector3(), pts = [], box = new THREE.Box3(), toHeart = new THREE.Matrix4();
+    heart.updateWorldMatrix(true, true);
+    for (const m of layer.outer.filter(m => /atrium|wall/.test(m.userData.meshKey ?? ''))) {
+      const a = m.geometry.attributes.position; toHeart.copy(heart.matrixWorld).invert().multiply(m.matrixWorld);
+      for (let i = 0; i < a.count; i += 2) { pts.push(p.fromBufferAttribute(a, i).applyMatrix4(toHeart).clone()); box.expandByPoint(p); }
+    }
+    if (!pts.length) return;
+    // reach of the heart by direction: rows = angle away from the front, columns = around that axis
+    const c = box.getCenter(new THREE.Vector3()), R = 36, C = 72, row = u => (u * Math.PI) / R, idx = (i, j) => i * C + ((j + C) % C);
+    let r = new Float32Array((R + 1) * C);
+    for (const q of pts) {
+      q.sub(c); const l = q.length(), i = Math.round(Math.acos(q.z / l) / Math.PI * R), j = Math.round((Math.atan2(q.y, q.x) / (2 * Math.PI)) * C);
+      for (let y = Math.max(0, i - 1); y <= Math.min(R, i + 1); y++) for (let x = -1; x <= 1; x++) { const k = idx(y, j + x + C); r[k] = Math.max(r[k], l); }
+    }
+    for (const y of [0, R]) r.fill(Math.max(...r.subarray(y * C, y * C + C)), y * C, y * C + C);
+    const need = r.slice();
+    for (let n = 0; n < 14; n++) { // smooth, but never into the heart
+      const s = new Float32Array(r.length);
+      for (let i = 0; i <= R; i++) for (let j = 0; j < C; j++) s[idx(i, j)] = Math.max(need[idx(i, j)], (r[idx(i, j)] * 2 + r[idx(i, j - 1)] + r[idx(i, j + 1)] + r[idx(Math.max(0, i - 1), j)] + r[idx(Math.min(R, i + 1), j)]) / 6);
+      r = s;
+    }
+    const at = (i, j) => { const th = row(i), ph = (j / C) * 2 * Math.PI, l = r[idx(i, j)] + 0.25; return [c.x + Math.sin(th) * Math.cos(ph) * l, c.y + Math.sin(th) * Math.sin(ph) * l, c.z + Math.cos(th) * l]; };
+    const open = 14, pos = [], tri = [];
+    for (let i = open; i <= R; i++) for (let j = 0; j < C; j++) pos.push(...at(i, j));
+    for (let i = 0; i < R - open; i++) for (let j = 0; j < C; j++) { const a = idx(i, j), b = idx(i, j + 1), d = idx(i + 1, j), e = idx(i + 1, j + 1); tri.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(tri); g.computeVertexNormals();
+    const shell = new THREE.Mesh(g, tissue(0xe6c9a8, { opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, bump: 0.15 })); shell.renderOrder = 3;
+    const rim = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: C }, (_, j) => new THREE.Vector3(...at(open, j))), true), 200, 0.09, 8, true), tissue(0xe9cfae));
+    for (const m of [shell, rim]) { m.userData.id = 'pericardium'; m.userData.baseEmissive = 0; (parts.pericardium ??= []).push(m); sac.add(m); }
+  }
 
   // ---------- 3. Sculpted Organic Internal Anatomy (Level 2 "Inside") ----------
 
@@ -377,6 +412,46 @@ export function createHumanHeart(onLoaded) {
     }
   }
 
+  // The BodyParts3D AV leaflet meshes carry their own branching chordae tendineae. CORD_START = depth along the
+  // valve normal (cm) where each leaflet sheet ends and only strands are left (measured by slicing the file).
+  const CORD_START = { 2421: 2.47, 2433: 2.23, 2436: 1.89, 2420: 2.66, 2432: 2.93 };
+  const cords = [];
+  // Splits a leaflet into sheet and cords. The cords are morphed (valve shut / open) so their top stays on the
+  // swinging leaflet and their ends stay in the beating papillary muscle.
+  function splitCords(geo, start, normal, papillary, anchor, axis) {
+    const pos = geo.getAttribute('position'), index = geo.index.array, sheet = [], strands = [];
+    const P = i => new THREE.Vector3().fromBufferAttribute(pos, i);
+    const muscle = papillary.flatMap(g => {
+      const a = g.getAttribute('position');
+      return Array.from({ length: a.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(a, i));
+    });
+    const nearest = (p, list) => Math.sqrt(list.reduce((best, m) => Math.min(best, m.distanceToSquared(p)), Infinity));
+    const gaps = Array.from({ length: pos.count }, (_, i) => nearest(P(i), muscle)); // to the papillary muscles
+    for (let i = 0; i < index.length; i += 3) {
+      const tri = [index[i], index[i + 1], index[i + 2]];
+      // the second test catches the strands that reach a muscle sitting higher than the others
+      const leaf = tri.reduce((sum, v) => sum + P(v).dot(normal), 0) / 3 < start && tri.every(v => gaps[v] > 0.8);
+      (leaf ? sheet : strands).push(...tri);
+    }
+    const onSheet = new Set(sheet), used = [...new Set(strands)], at = new Map(used.map((v, i) => [v, i]));
+    const junction = used.filter(v => onSheet.has(v)).map(P);
+    const q = new THREE.Quaternion().setFromAxisAngle(axis, OPEN_ANGLE), shut = [], open = [];
+    for (const v of used) {
+      const p = P(v), up = nearest(p, junction);
+      const w = onSheet.has(v) ? 1 : gaps[v] / (gaps[v] + up || 1); // 1 = moves with the leaflet, 0 = with the muscle
+      shut.push(...p.clone().multiplyScalar(THREE.MathUtils.lerp(0.955, 1.013, w)).toArray()); // the two groups' scales in systole
+      open.push(...p.clone().lerp(p.clone().sub(anchor).applyQuaternion(q).add(anchor), w).toArray());
+    }
+    const cordGeo = new THREE.BufferGeometry();
+    cordGeo.setAttribute('position', new THREE.Float32BufferAttribute(shut, 3));
+    cordGeo.setIndex(strands.map(v => at.get(v)));
+    cordGeo.computeVertexNormals();
+    cordGeo.morphAttributes.position = [new THREE.Float32BufferAttribute(open, 3)];
+    const sheetGeo = geo.clone().setIndex(sheet);
+    console.assert(sheet.length && strands.length, 'heart: a leaflet was not split into sheet and chordae');
+    return { sheetGeo, cordGeo };
+  }
+
   // Source leaflets and papillary muscles share the exact coordinate system of
   // heart_organui.glb. Keep the sculpted version available if the asset fails.
   const valveNormals = {
@@ -385,19 +460,20 @@ export function createHumanHeart(onLoaded) {
     'pulmonary-semilunar': [0.1, 1.0, -0.45],
     'aortic-semilunar': [-0.25, 1.0, 0.15],
   };
-  new GLTFLoader().load('./assets/heart-interior-bp3d.glb', gltf => {
+  loads.push(() => loadShaded(new GLTFLoader(), './assets/heart-interior-bp3d.glb').then(gltf => {
     const meshes = [];
     gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
     const groups = {};
     for (const o of meshes) {
       const key = o.name.split('|')[0];
+      o.geometry.name = o.name.split('|')[1];
       (groups[key] ??= []).push(o.geometry);
     }
     if (!Object.keys(valveNormals).every(id => groups[id]?.length)) {
       console.warn('Incomplete heart interior asset; keeping sculpted anatomy');
       return;
     }
-    const centres = {};
+    const papillaries = { 'tricuspid-valve': groups['papillary-r'] ?? [], 'bicuspid-valve': groups['papillary-l'] ?? [] };
     for (const [id, direction] of Object.entries(valveNormals)) {
       const geometries = groups[id];
       const centre = new THREE.Vector3();
@@ -409,7 +485,6 @@ export function createHumanHeart(onLoaded) {
         return c;
       });
       centre.multiplyScalar(1 / boxes.length);
-      centres[id] = centre;
       const normal = new THREE.Vector3(...direction).normalize();
       geometries.forEach((geo, i) => {
         const radial = boxes[i].clone().sub(centre);
@@ -420,11 +495,18 @@ export function createHumanHeart(onLoaded) {
         const anchor = boxes[i].clone().addScaledVector(radial, 0.45);
         pivot.position.copy(anchor);
         rootGroup.add(pivot);
-        const mesh = new THREE.Mesh(geo, makeMat(0xf2e6cf, { roughness: 0.32, clearcoat: 0.45 }));
+        const av = id === 'tricuspid-valve' || id === 'bicuspid-valve';
+        let sheet = geo;
+        if (av) {
+          const { sheetGeo, cordGeo } = splitCords(geo, CORD_START[geo.name], normal, papillaries[id], anchor, axis);
+          sheet = sheetGeo;
+          cords.push(reg('chordae-tendineae', new THREE.Mesh(cordGeo, chordMat.clone()), 'inner', heart));
+        }
+        const mesh = new THREE.Mesh(sheet, makeMat(0xf2e6cf, { roughness: 0.32, clearcoat: 0.45 }));
         mesh.material.map = valveMap;
         mesh.position.copy(anchor).multiplyScalar(-1);
         reg(id, mesh, 'inner', pivot);
-        realLeaflets.push({ pivot, axis, av: id === 'tricuspid-valve' || id === 'bicuspid-valve' });
+        realLeaflets.push({ pivot, axis, av });
       });
     }
     for (const side of ['r', 'l']) {
@@ -433,37 +515,10 @@ export function createHumanHeart(onLoaded) {
         geo.computeVertexNormals();
         reg('papillary-muscles', new THREE.Mesh(geo, grain(makeMat(0x882427, { tex: cutTex }),
           { bump: 0.14, scale: 2, mottle: 0.08, sss: 0.3 })), 'inner', ventGroup);
-        // Attach thin chordae from the papillary tip to the corresponding valve.
-        const positions = geo.getAttribute('position');
-        let tip = new THREE.Vector3(), best = Infinity;
-        for (let i = 0; i < positions.count; i++) {
-          const p = new THREE.Vector3().fromBufferAttribute(positions, i);
-          const d = p.distanceToSquared(centres[id]);
-          if (d < best) { best = d; tip = p; }
-        }
-        for (let j = -1; j <= 1; j++) {
-          const desired = centres[id].clone();
-          desired.x += j * 0.24;
-          let end = null, distance = Infinity;
-          for (const leaflet of groups[id]) {
-            const vertices = leaflet.getAttribute('position');
-            for (let i = 0; i < vertices.count; i++) {
-              const p = new THREE.Vector3().fromBufferAttribute(vertices, i);
-              const d = p.distanceToSquared(desired);
-              if (d < distance) { distance = d; end = p; }
-            }
-          }
-          if (!end) continue;
-          const mid = tip.clone().lerp(end, 0.5);
-          mid.z += 0.035;
-          if (tip.distanceTo(end) < 0.05) continue;
-          const tube = buildTaperedTube([tip, mid, end], u => 0.026 * (1 - u * 0.2), 10, 6);
-          reg('chordae-tendineae', new THREE.Mesh(tube, chordMat.clone()), 'inner', ventGroup);
-        }
       }
     }
     for (const mesh of originalInterior) mesh.visible = false;
-  }, undefined, err => console.warn('Using sculpted heart interior', err));
+  }).catch(err => console.warn('Using sculpted heart interior', err)));
 
   // Trabeculae carneae (organic muscular ridges inside RV & LV cavities)
   const trabeculae = [
@@ -557,9 +612,9 @@ export function createHumanHeart(onLoaded) {
   // radii: lumen radius (cm) of the inflow vessel, the chambers, the outflow vessel
   const FLOWS = [
     { oxy: false, radii: [0.75, 1.0, 0.6], av: TRICUSPID, sl: PULMONARY, pts: [[-3.9, 6.2, 0.2], [-3.85, 2.8, 0.3], [-3.7, -0.8, 1.1], ...RIGHT_PATH, [3.2, 4.3, 0.4], [5.8, 3.8, -0.8]] },
-    { oxy: false, radii: [0.8, 1.0, 0.6], av: TRICUSPID, sl: PULMONARY, pts: [[-3.8, -9.0, -1.2], [-3.8, -4.8, -0.6], [-3.7, -1.4, 0.9], ...RIGHT_PATH, [-1.5, 4.2, 0.1], [-6.2, 3.7, -1.4]] },
-    { oxy: true, radii: [0.38, 1.0, 0.75], av: MITRAL, sl: AORTIC, pts: [[5.0, 0.8, -1.8], [2.4, -0.1, -2.0], [0.4, -0.7, -1.5], MITRAL, [2.3, -4.2, 0.6], [2.6, -5.2, 1.1], [1.1, -2.6, 0.6], AORTIC, [-1.1, 2.4, 0.9], [-0.9, 5.2, -0.4], [-0.3, 5.4, -2.8], [0.4, 0.5, -5.4], [0.5, -5.8, -5.1], [1.0, -9.6, -4.8]] },
-    { oxy: true, radii: [0.38, 1.0, 0.4], av: MITRAL, sl: AORTIC, pts: [[-4.8, 0.6, -2.1], [-1.5, 0.0, -2.0], [0.2, -0.7, -1.5], MITRAL, [2.0, -4.1, 0.5], [0.9, -2.3, 0.6], AORTIC, [-1.1, 2.4, 0.9], [-1.0, 5.8, -0.4], [-2.0, 8.6, -0.6], [-2.7, 10.6, -0.7]] },
+    { oxy: false, radii: [0.8, 1.0, 0.6], av: TRICUSPID, sl: PULMONARY, pts: [[-4.0, -8.6, -0.1], [-4.0, -6.6, 0.2], [-3.7, -1.4, 0.9], ...RIGHT_PATH, [-1.5, 4.2, 0.1], [-6.2, 3.7, -1.4]] },
+    { oxy: true, radii: [0.38, 1.0, 0.75], av: MITRAL, sl: AORTIC, pts: [[5.0, 0.8, -1.8], [2.4, -0.1, -2.0], [0.4, -0.7, -1.5], MITRAL, [2.3, -4.2, 0.6], [2.6, -5.2, 1.1], [1.1, -2.6, 0.6], AORTIC, [-1.1, 2.4, 0.9], [-0.9, 5.2, -0.4], [-0.3, 5.4, -2.8], [-0.2, 0.5, -5.6], [-0.8, -6.9, -3.9], [-1.2, -8.9, -2.9]] },
+    { oxy: true, radii: [0.38, 1.0, 0.4], av: MITRAL, sl: AORTIC, pts: [[-4.8, 0.6, -2.1], [-1.5, 0.0, -2.0], [0.2, -0.7, -1.5], MITRAL, [2.0, -4.1, 0.5], [0.9, -2.3, 0.6], AORTIC, [-1.1, 2.4, 0.9], [-1.0, 5.8, -0.4], [-1.3, 7.8, -0.2], [-1.8, 9.5, -0.1]] },
   ];
   const SAMPLES = 240;
   const flows = FLOWS.map(f => {
@@ -670,8 +725,9 @@ export function createHumanHeart(onLoaded) {
     for (const { pivot } of slLeaflets) pivot.rotation.y = -0.1 + 0.52 * slOpen;
 
     for (const { pivot, axis, av } of realLeaflets) {
-      pivot.quaternion.setFromAxisAngle(axis, (av ? avOpen : slOpen) * 0.48);
+      pivot.quaternion.setFromAxisAngle(axis, (av ? avOpen : slOpen) * OPEN_ANGLE);
     }
+    for (const m of cords) m.morphTargetInfluences[0] = avOpen;
 
     // Conducting wave glow
     const saGlow = phase < 0.12 ? 0.5 + 0.5 * Math.sin((phase / 0.12) * Math.PI) : 0;
@@ -725,5 +781,5 @@ export function createHumanHeart(onLoaded) {
     }
   }
 
-  return { heart, parts, layer, dots, updateCycle, setDisplayState };
+  return { heart, parts, layer, dots, sac, build: () => Promise.all(loads.map(load => load())).then(dropReplaced).then(addPericardium), updateCycle, setDisplayState };
 }

@@ -11,7 +11,7 @@ Code map lives in `ORGAN_GUIDE.md` (read it before touching any organ). This fil
 - Work only in `~/Desktop/human anatomy`. The `human anatomy antigravity` folder is the user's experiment copy: copy from it, never edit it.
 - Local preview: `python3 serve.py 5173` (no-cache server). In Claude Code use `preview_start {name:"heart"}` (port 5173) or `anatomy-5174` (port 5174), from `.claude/launch.json`.
 - Live site: **https://touseeb.github.io/human-anatomy/** (GitHub Pages, branch `main`, folder `/`). Repo: `github.com/touseeb/human-anatomy`.
-- Models: `assets/body.glb` (Z-Anatomy skeleton + muscles, CC BY-SA 4.0), `assets/ct_body.glb` (CT organs), `assets/*-bp3d.glb` and `vessels.glb` / `extras.glb` (BodyParts3D, CC BY 4.0). Credits in `assets/CREDITS.txt`.
+- Models: `assets/body.glb` (Z-Anatomy skeleton + muscles, CC BY-SA 4.0), `assets/organs.glb` (Z-Anatomy organs, CC BY-SA 4.0; `ct_body.glb` only still supplies its brain and cord, `brain-bp3d.glb` its hypothalamus), `assets/*-bp3d.glb` and `vessels.glb` / `extras.glb` (BodyParts3D, CC BY 4.0). Credits in `assets/CREDITS.txt`.
 
 ---
 
@@ -23,7 +23,7 @@ Goal: replace code-made tubes / spheres ("plastic pipes") with real anatomical m
 |---|---|---|
 | Lungs & airways | **Done**: real trachea, bronchial trees, pulmonary vessels; alveolus inset re-sculpted | `anatomy-lungs.js`, `anatomy-alveoli.js`, `anatomy-upper-airway.js`, `assets/lungs-bp3d.glb`, `tools/bp3d/build_lungs.py` |
 | Blood vessels | **Done**: real aorta, IVC, iliacs, carotids, subclavians, portal; leftover procedural tubes made organic | `anatomy-vessels.js`, `tools/vessels/export.py`, `assets/vessels.glb` |
-| Endocrine | **Done**: real pituitary, hypothalamus, pineal, pancreas, adrenals, thymus; islet inset re-sculpted. Thyroid still CT (no BP3D thyroid) | `anatomy-endocrine.js`, `assets/endocrine-bp3d.glb`, `tools/bp3d/build_endocrine.py` |
+| Endocrine | **Done**: real pituitary, hypothalamus, pineal, pancreas, adrenals, thymus; parathyroids, thyroid, gonads; islet inset re-sculpted. All from `organs.glb` + `reproductive-bp3d.glb` (`endocrine-bp3d.glb` is no longer used) | `anatomy-endocrine.js`, `tools/atlas/pull.mjs` |
 | Digestive | **Done (Body, tract, mouth and villus checked)**: real tract + glands | `anatomy-digestive.js`, `assets/digestive-bp3d.glb`, `tools/bp3d/build_digestive.py` |
 | Heart | **Done**: source valve leaflets, papillary muscles and adjacent vessels; coronary arteries selectable | `anatomy-heart.js`, `tools/bp3d/build_heart.py` |
 | Kidneys | **Upgraded**: source urinary meshes and coronal outline; schematic nephron now has branching glomerular capillary loops | `anatomy-kidney.js`, `anatomy-kidney-inset.js`, `anatomy-nephron.js` |
@@ -34,7 +34,7 @@ Earlier token estimates were 115k–175k per organ with Sonnet. Actual usage var
 
 ### Implementation notes
 - **Heart**: completed using the source coordinate transform recovered from matching atrium vertices in `assets/heart_organui.glb`. Valve leaflets and papillary muscles use source meshes, adjacent vessels replace procedural stubs, and coronary arteries, papillary muscles and chordae have selectable cards. Valve motion and chordae remain approximations. Keep the beat cycle, blood-flow cells and Inside clip plane.
-- **Kidneys**: real kidneys, ureters, bladder, urethra, renal artery/vein (aorta/IVC are now real in `vessels.glb`: don't duplicate). Sectioned inset: slice the real BP3D kidney, organic pyramids/calyces. Nephron: tubules of varying diameter, glomerular tuft in a cup-shaped capsule. Last attempt crashed in `anatomy-kidney-inset.js` (`buildTaperedTube` got a curve with too few points): guard every tube against < 2 points.
+- **Kidneys**: real kidneys, ureters, bladder, urethra, renal artery/vein, done from `organs.glb` (`kidneys-bp3d.glb` is no longer used; aorta/IVC come from `vessels.glb`: don't duplicate). Sectioned inset: slice the real BP3D kidney, organic pyramids/calyces. Nephron: tubules of varying diameter, glomerular tuft in a cup-shaped capsule. Last attempt crashed in `anatomy-kidney-inset.js` (`buildTaperedTube` got a curve with too few points): guard every tube against < 2 points.
 - **Brain**: fitted BodyParts3D cortex, cerebellum, brainstem and hippocampi. The cord follows the CT canal and uses procedural rootlets and a transverse section. Meninges, Inside cut, neuron and reflex views remain available.
 - **Bones**: the right knee uses fitted, mirrored SPL atlas tissues. Other joint surfaces remain schematic. The muscle inset includes fascicle coverings, myofibrils, SR, T-tubules, mitochondria, myosin heads, actin, troponin and tropomyosin.
 
@@ -84,10 +84,10 @@ Earlier token estimates were 115k–175k per organ with Sonnet. Actual usage var
 Follow `ORGAN_GUIDE.md` ("How the heart was built" + "Multi-organ wiring"). Checklist:
 1. `xxx-data.js`: `XXX_STRUCTURES[]` cards `{id, name, kind, levels, anchor?, specs, func, how, points, related, short?}`. Ids must not clash with other data files.
 2. `anatomy-xxx.js`: `createXxx()` returning `{ group, parts, targets, anchors, notes, build?, update, setDisplayState }`. Use real BP3D meshes from the start (section 2).
-3. `main.js`: import, add to `ALL`, add an `ORGANS.xxx` entry (title, crumbs, views, dist, tools), call `build` in the `createHumanBody` callback, add the render-loop branch (level + fades), raycast targets.
+3. `main.js`: import, add to `ALL`, add an `ORGANS.xxx` entry (title, crumbs, views, dist, tools), add its build and labels to `BUILD` and its module to `MODS` (it then loads when opened), add the render-loop branch (level + fades), raycast targets.
 4. `menu.js`: add to `NAMES`. `index.html`: any new tool buttons. `style.css`: label colour `.k-<kind>`.
 5. Bump `main.js?v=N` in `index.html` (cache bust for the live site).
-6. Verify at every zoom level, plus phone size (`resize_window` preset mobile, reload), console clean.
+6. Verify at every zoom level, plus phone size (`resize_window` preset mobile, reload), console clean, and `?check` in the URL prints `[check] done` with no assertion.
 7. Update `ORGAN_GUIDE.md` and `ORGAN_LIST.md`; credits if new assets.
 
 ---

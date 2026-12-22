@@ -6,7 +6,7 @@ import * as THREE from 'three';
  * vocal cords. Landmarks (cm, world) were measured from the Z-Anatomy head/neck meshes.
  * Returns the air paths (nostril → trachea top) so the air-flow particles start at the nose.
  */
-export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX, tracheaTop, larynxMeshes }) {
+export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX, tracheaTop, larynx, larynxMeshes }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const g = new THREE.Group(); // shown in lungs mode only
   const R = (id, mesh, parent = g) => reg(id, mesh, parent);
@@ -92,26 +92,31 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
   for (const s of [-1, 1]) airPaths[s].push(...lower);
 
   // ---------- Glottis: two vocal cords from the thyroid angle (front) to the arytenoids (back) ----------
-  const A = V(MX, 16.6, 1.1), L = 1.65; // cord length ~1.7 cm (adult male 1.7–2.4)
+  const points = geo => Array.from({ length: geo.attributes.position.count }, (_, i) => V(0, 0, 0).fromBufferAttribute(geo.attributes.position, i));
+  // vocal process = the arytenoid's front-most point; the cords meet on the inner face of the thyroid at the same height
+  const [vr, vl] = ['R', 'L'].map(s => points(larynx['arytenoid-' + s]).reduce((m, p) => (p.z > m.z ? p : m)));
+  const y = (vr.y + vl.y) / 2;
+  const A = points(larynx.thyroid).filter(p => Math.abs(p.x - MX) < 0.4 && Math.abs(p.y - y) < 0.5 && p.z > vr.z).reduce((m, p) => (p.z < m.z ? p : m), V(MX, y, 1e9));
+  A.x = MX;
   const cordMat = mat(0xf3eee6, { roughness: 0.25, clearcoat: 0.8 });
-  const cords = [-1, 1].map(s => {
+  // the fitted vocal processes sit only ~0.5 cm behind the thyroid, so each cord runs on 0.35 cm along the arytenoid's inner face
+  const cords = [vr, vl].map(tip => {
+    const end = tip.clone().add(V(0, 0, -0.35));
     const pivot = new THREE.Group();
     pivot.position.copy(A);
-    const cord = new THREE.Mesh(tubeGeo([V(0, 0, 0), V(0, 0, -L / 2), V(0, 0, -L)], 0.13, 0.17, 10, 12), cordMat);
-    cord.scale.set(0.9, 1.7, 1);
-    cord.position.x = 0.12 * s;
+    const cord = new THREE.Mesh(tubeGeo([V(0, 0, 0), V(0, 0, -0.5), V(0, 0, -1)], 0.11, 0.13, 10, 12), cordMat); // unit length, stretched in update()
+    cord.scale.set(0.9, 1.5, 1);
     pivot.add(cord);
     R('glottis', cord, null);
-    pivot.userData.s = s;
-    return pivot;
+    return { pivot, end };
   });
   const gap = new THREE.BufferGeometry();
   gap.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
   const gapMesh = new THREE.Mesh(gap, mat(0x2a1015, { opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }));
   gapMesh.frustumCulled = false;
   R('glottis', gapMesh);
-  g.add(...cords);
-  anchor('glottis', V(MX + 0.5, 16.6, 0.6), false);
+  g.add(...cords.map(c => c.pivot));
+  anchor('glottis', A.clone().lerp(vl, 0.5), false);
 
   // At the Nose & throat level the front half of the thyroid/cricoid is cut away to show the cords
   const larynxCut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e3);
@@ -119,12 +124,15 @@ export function buildUpperAirway({ bodyRoot, reg, anchor, bake, mat, tubeGeo, MX
 
   const p = gap.attributes.position;
   function update(v) {
-    const w = THREE.MathUtils.lerp(0.28, 0.5, v); // glottis widens on inspiration (abduction)
-    const th = Math.atan2(w, L);
-    for (const c of cords) c.rotation.y = -c.userData.s * th;
+    const k = THREE.MathUtils.lerp(0.7, 1.2, v); // glottis widens on inspiration (abduction)
     p.setXYZ(0, A.x, A.y + 0.02, A.z);
-    p.setXYZ(1, A.x - w + 0.05, A.y + 0.02, A.z - L);
-    p.setXYZ(2, A.x + w - 0.05, A.y + 0.02, A.z - L);
+    cords.forEach(({ pivot, end }, i) => {
+      const d = V(MX + (end.x - MX) * k, end.y, end.z).sub(A);
+      pivot.scale.z = d.length();
+      pivot.quaternion.setFromUnitVectors(V(0, 0, -1), d.normalize());
+      const q = V(MX + (end.x - MX) * k * 0.85, end.y + 0.02, end.z);
+      p.setXYZ(i + 1, q.x, q.y, q.z);
+    });
     p.needsUpdate = true;
   }
   update(0);

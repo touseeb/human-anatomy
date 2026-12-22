@@ -1,35 +1,32 @@
-import { tissue } from './realism.js';
-import { loadBP3D } from './load-bp3d.js';
+import { LOOK, tissue } from './realism.js';
+import { bake, loadBP3D } from './load-bp3d.js';
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildTaperedTube } from './geom-helpers.js';
 import { createKidneyInset, KIDNEY_INSET } from './anatomy-kidney-inset.js';
 import { createNephron, NEPHRON_C } from './anatomy-nephron.js';
 
 export { KIDNEY_INSET, NEPHRON_C };
 
 /**
- * Real-scale urinary system (1 unit = 1 cm): the real CT kidneys, adrenals and bladder from ct_body.glb (already fitted
- * to the skeleton), plus procedural renal arteries/veins, ureters, urethra and abdominal aorta/IVC segments.
+ * Real-scale urinary system (1 unit = 1 cm), all real meshes in place: kidneys, adrenals, renal vessels and pelvis, ureters,
+ * bladder and urethra from organs.glb; abdominal aorta and inferior vena cava from the Blood vessels organ (vessels.glb).
  * Zoom levels: 0 Body · 1 Kidneys + urinary tract · 2 Inside (sectioned kidney inset) · 3 Nephron inset.
- * Call build(ctRoot) once the CT is aligned. Bladder fills and empties (micturition); urine drops run down the ureters.
+ * Call build(ctRoot) once organs.glb is in place. Bladder fills and empties (micturition); urine drops run down the ureters.
  */
 export function createKidney() {
   const group = new THREE.Group();
   const inset = createKidneyInset(), neph = createNephron();
   group.add(inset.group, neph.group);
-  const parts = {}, anchors = {}, notes = [...inset.notes, ...neph.notes];
+  const parts = {}, anchors = {}, notes = [...neph.notes];
   const organTargets = [];
   const MID_X = -2.2;
   const add = (src, to) => { for (const [id, arr] of Object.entries(src)) (to[id] ??= []).push(...arr); };
-  add(inset.parts, parts); add(neph.parts, parts);
-  for (const m of [inset.anchors, neph.anchors]) for (const [id, a] of Object.entries(m)) (anchors[id] ??= []).push(...a);
+  add(neph.parts, parts); add(neph.anchors, anchors);
   const targetsAt = [organTargets, organTargets, inset.targets, neph.targets];
 
   const organ = new THREE.Group(); // the real-scale part: shown at levels 0 and 1
   group.add(organ);
   let built = false, cond = 'healthy';
-  const kidneyMats = [], ctxMeshes = [], detail = []; // detail: ureters, vessels, hila (levels ≥ 1 of the kidney organ only)
+  const ctxMeshes = [], detail = []; // detail: ureters, vessels, hila (levels ≥ 1 of the kidney organ only)
   const reg = (id, mesh, parent = organ) => {
     mesh.userData.id = id;
     mesh.userData.baseEmissive = mesh.material.emissive?.getHex() ?? 0;
@@ -40,122 +37,83 @@ export function createKidney() {
   };
   const anchor = (id, p, left = p.x < MID_X, levels = [1]) => (anchors[id] ??= []).push({ pos: p.clone(), left, levels });
   const mat = (color, o = {}) => tissue(color, o);
-  const bake = mesh => {
-    mesh.updateWorldMatrix(true, false);
-    const src = mesh.geometry.attributes.position, pos = new Float32Array(src.count * 3), q = new THREE.Vector3();
-    for (let i = 0; i < src.count; i++) q.fromBufferAttribute(src, i).applyMatrix4(mesh.matrixWorld).toArray(pos, i * 3);
-    let g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    if (mesh.geometry.index) g.setIndex([...mesh.geometry.index.array]);
-    g = mergeVertices(g, 1e-3);
-    g.computeVertexNormals();
+  const centre = g => g.boundingBox.getCenter(new THREE.Vector3());
+  const verts = g => Array.from({ length: g.attributes.position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(g.attributes.position, i));
+  const mean = a => a.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(a.length);
+  // Centre line of a tube-shaped mesh from its top end: the mean of each ring of vertices, ring by ring along the mesh edges
+  const traceTube = g => {
+    const v = verts(g), ix = g.index.array, next = v.map(() => new Set()), rings = [];
+    for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { next[ix[i + a]].add(ix[i + b]); next[ix[i + b]].add(ix[i + a]); }
+    let ring = [v.reduce((b, p, i) => (p.y > v[b].y ? i : b), 0)];
+    for (const seen = new Set(ring); ring.length;) {
+      rings.push(mean(ring.map(i => v[i])));
+      ring = [...new Set(ring.flatMap(i => [...next[i]]))].filter(i => !seen.has(i));
+      ring.forEach(i => seen.add(i));
+    }
+    console.assert(rings.length > 20, 'kidney: tube mesh is in pieces', rings.length);
+    return new THREE.CatmullRomCurve3(rings.filter((_, i) => i % 3 === 0 || i === rings.length - 1));
+  };
+  // Only the part of a vessel below y (the abdomen)
+  const below = (g, y) => {
+    const p = g.attributes.position, ix = g.index.array, keep = [];
+    for (let i = 0; i < ix.length; i += 3) if (Math.max(p.getY(ix[i]), p.getY(ix[i + 1]), p.getY(ix[i + 2])) < y) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+    g.setIndex(keep);
     return g;
   };
-  const verts = g => Array.from({ length: g.attributes.position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(g.attributes.position, i));
-  const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
-  // Centre line + radius of a vessel mesh from horizontal slices (the CT aorta / IVC)
-  const centreLine = (verts_, y0, y1, step) => {
-    const out = [];
-    for (let y = y0; y >= y1; y -= step) {
-      const s = verts_.filter(p => Math.abs(p.y - y) < 0.7);
-      if (s.length < 6) continue;
-      const c = s.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(s.length);
-      out.push({ c: new THREE.Vector3(c.x, y, c.z), r: median(s.map(p => Math.hypot(p.x - c.x, p.z - c.z))) });
-    }
-    return out;
-  };
-  const tubeMesh = (pts, r0, r1, tub = 32, rad = 12) => new THREE.Mesh(buildTaperedTube(pts.map(p => [p.x, p.y, p.z]), u => THREE.MathUtils.lerp(r0, r1, u), tub, rad));
 
   // ---- state for the animation ----
-  let bladderPivot = null, ureters = [], dropsU, urethraCurve, dropsE, stones, time = 0, clock = 0, rightKidney = null;
+  let bladder = null, ureters = [], dropsU, urethraCurve, dropsE, stones, time = 0, clock = 0, rightKidney = null;
   const dummy = new THREE.Object3D(), tmp = new THREE.Vector3();
 
-  function build(ctRoot) {
-    const ct = n => ctRoot.getObjectByName(n);
-    const need = ['kidney_left', 'kidney_right', 'urinary_bladder', 'aorta', 'inferior_vena_cava'];
-    if (need.some(n => !ct(n))) return console.error('kidney: CT meshes missing', need.filter(n => !ct(n)));
-
-    // kidneys
-    const kinfo = {}, sourceTargets = [];
-    for (const [name, id, side] of [['kidney_right', 'right-kidney', 'right'], ['kidney_left', 'left-kidney', 'left']]) {
-      const g = bake(ct(name)), v = verts(g), box = new THREE.Box3().setFromBufferAttribute(g.attributes.position), c = box.getCenter(new THREE.Vector3());
-      const m = mat(0xa5483b, { roughness: 0.5 });
-      kidneyMats.push(m);
-      const mesh = reg(id, new THREE.Mesh(g, m));
-      ctxMeshes.push(mesh);
-      kinfo[side] = { v, box, c, mesh };
-      sourceTargets.push([side + '-kidney', mesh]);
-      if (side === 'right') rightKidney = mesh;
-    }
-    // adrenals
-    for (const side of ['right', 'left']) {
-      const mesh = reg('adrenal', new THREE.Mesh(bake(ct(`adrenal_gland_${side}`)), mat(0xe2bb52, { roughness: 0.6 })));
-      ctxMeshes.push(mesh);
-      kinfo[side].adrenal = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
-    }
-    // abdominal aorta + IVC rebuilt as tubes between the diaphragm and the bifurcation
-    const aoV = verts(bake(ct('aorta'))), ivV = verts(bake(ct('inferior_vena_cava')));
-    const ao = centreLine(aoV, -9, -27, 1.5), iv = centreLine(ivV, -9, -27, 1.5);
-    const mk = (line, id, color) => {
-      const m = reg(id, tubeMesh(line.map(s => s.c), median(line.map(s => s.r)), median(line.map(s => s.r)), 40, 16));
-      m.material = mat(color, { roughness: 0.4, opacity: 0.9 });
-      detail.push(m);
+  async function build(ctRoot) {
+    const [trunks] = await Promise.all([loadBP3D('./assets/vessels.glb', /FJ(3427|3441|3659)$/), inset.build()]); // aorta; upper and lower vena cava
+    add(inset.parts, parts); add(inset.anchors, anchors); notes.push(...inset.notes);
+    const G = n => bake(ctRoot.getObjectByName(n));
+    const need = ['left', 'right'].flatMap(s => ['kidney_', 'adrenal_gland_', 'ureter_', 'renal_pelvis_', 'renal_artery_', 'renal_vein_'].map(n => n + s)).concat('urinary_bladder', 'urethra').filter(n => !ctRoot.getObjectByName(n));
+    if (need.length) return console.error('kidney: meshes missing in organs.glb', need);
+    for (const n of ['kidney_left', 'kidney_right', 'urinary_bladder', 'adrenal_gland_left', 'adrenal_gland_right']) ctRoot.getObjectByName(n).visible = false; // the body's plain ghosts
+    const part = (id, g, color, o, list) => {
+      const m = reg(id, new THREE.Mesh(g, mat(color, o)));
+      list.push(m);
+      return m;
     };
-    mk(ao, 'abdominal-aorta', 0xb83530); mk(iv, 'ivc-abd', 0x3b5e96);
-    const at = (line, y) => line.reduce((b, s) => (Math.abs(s.c.y - y) < Math.abs(b.c.y - y) ? s : b));
-
-    // hilum = kidney vertex nearest the great vessel at kidney height; vessels, ureters from there
-    const bg = bake(ct('urinary_bladder')), bBox = new THREE.Box3().setFromBufferAttribute(bg.attributes.position), bCen = bBox.getCenter(new THREE.Vector3());
-    for (const side of ['right', 'left']) {
-      const k = kinfo[side], sgn = side === 'left' ? 1 : -1;
-      const target = (side === 'left' ? at(ao, k.c.y) : at(iv, k.c.y)).c;
-      const H = k.v.filter(p => Math.abs(p.y - k.c.y) < 2.2).reduce((b, p) => (p.distanceToSquared(target) < b.distanceToSquared(target) ? p : b));
-      k.H = H;
-      const mk2 = (id, pts, r0, r1, color) => {
-        const m = reg(id, tubeMesh(pts, r0, r1, 30, 10));
-        m.material = mat(color, { roughness: 0.45, opacity: 0.95 });
-        detail.push(m);
-        if (id === 'ureter') sourceTargets.push([side + '-ureter', m]);
-        if (id === 'renal-artery') sourceTargets.push([side + '-renal-artery', m]);
-        return m;
-      };
-      // renal artery (behind) and vein (in front)
-      const aSrc = at(ao, H.y + 0.7), vSrc = at(iv, H.y - 0.6);
-      const toward = (s, to) => s.c.clone().add(new THREE.Vector3(to.x - s.c.x, 0, to.z - s.c.z).setLength(s.r * 0.8));
-      const A = toward(aSrc, H), Vn = toward(vSrc, H);
-      const Ha = H.clone().add(new THREE.Vector3(0, 0.5, -0.5)), Hv = H.clone().add(new THREE.Vector3(0, -0.6, 0.7));
-      mk2('renal-artery', [A, A.clone().lerp(Ha, 0.5).add(new THREE.Vector3(0, 0.3, -0.5)), Ha], 0.3, 0.26, 0xc0392b);
-      mk2('renal-vein', [Vn, Vn.clone().lerp(Hv, 0.5).add(new THREE.Vector3(0, -0.2, 0.5)), Hv], 0.42, 0.36, 0x3b5e96);
-      const hil = reg('hilum', new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 12), mat(0xfff0c0, { opacity: 0.55, depthWrite: false })));
-      hil.position.copy(H);
-      detail.push(hil);
-      // ureter: pelvis exit → down the psoas → bladder base
-      const B = bCen.clone().add(new THREE.Vector3(sgn * 3.4, -2.3, -2.6));
-      const P0 = H.clone().add(new THREE.Vector3(0, -0.9, -0.7));
-      const mid = (t, dx, dz) => P0.clone().lerp(B, t).add(new THREE.Vector3(dx, 0, dz));
-      const upts = [P0, mid(0.22, sgn * 0.9, -0.9), mid(0.5, sgn * 1.2, -1.2), mid(0.78, sgn * 0.6, -0.3), B];
-      const um = mk2('ureter', upts, 0.3, 0.27, 0xe9cf93);
-      const curve = new THREE.CatmullRomCurve3(upts);
-      ureters.push(curve);
-      k.ureterCurve = curve;
+    const DUCT = { roughness: 0.45 }, trunkV = {};
+    for (const { name, geometry } of trunks) {
+      const art = name.startsWith('descending-aorta');
+      const m = part(art ? 'abdominal-aorta' : 'ivc-abd', below(geometry, -9), art ? 0xb83530 : 0x3b5e96, { roughness: 0.4, side: THREE.DoubleSide }, detail);
+      (trunkV[m.userData.id] ??= []).push(...verts(geometry));
     }
-    // bladder: pivot at its base so it can fill and empty
-    const pivot = new THREE.Vector3(bCen.x, bBox.min.y, bCen.z);
-    bladderPivot = new THREE.Group();
-    bladderPivot.position.copy(pivot);
-    organ.add(bladderPivot);
-    bg.translate(-pivot.x, -pivot.y, -pivot.z);
-    const bm = reg('bladder', new THREE.Mesh(bg, mat(0xe7a894, { roughness: 0.55 })), bladderPivot);
-    ctxMeshes.push(bm);
-    sourceTargets.push(['bladder', bm]);
-    // urethra stub from the bladder neck
-    const U0 = new THREE.Vector3(bCen.x, bBox.min.y + 0.8, bCen.z + 0.4);
-    const upt = [U0, U0.clone().add(new THREE.Vector3(0, -2.3, 0.9)), U0.clone().add(new THREE.Vector3(0, -4.6, 2.6)), U0.clone().add(new THREE.Vector3(0, -6.4, 4.8))];
-    urethraCurve = new THREE.CatmullRomCurve3(upt);
-    const um2 = reg('urethra', tubeMesh(upt, 0.42, 0.38, 24, 12));
-    um2.material = mat(0xe9cf93, { roughness: 0.45 });
-    detail.push(um2);
-    sourceTargets.push(['urethra', um2]);
+    const trunkAt = (id, y) => mean(trunkV[id].filter(p => Math.abs(p.y - y) < 1));
+
+    const kinfo = {}, ureterEnds = [];
+    for (const side of ['right', 'left']) {
+      const g = G('kidney_' + side), adrenal = G('adrenal_gland_' + side), ug = G('ureter_' + side), artery = G('renal_artery_' + side), vein = G('renal_vein_' + side);
+      const mesh = part(side + '-kidney', g, LOOK.kidney.color, { ...LOOK.kidney }, ctxMeshes);
+      if (side === 'right') rightKidney = mesh;
+      part('adrenal', adrenal, 0xe2bb52, { roughness: 0.6 }, ctxMeshes);
+      part('renal-artery', artery, 0xc0392b, DUCT, detail);
+      part('renal-vein', vein, 0x3b5e96, DUCT, detail);
+      part('renal-pelvis', G('renal_pelvis_' + side), 0xe9cf93, DUCT, detail);
+      part('ureter', ug, 0xe9cf93, DUCT, detail);
+      const curve = traceTube(ug), top = curve.getPoint(0);
+      ureters.push(curve);
+      ureterEnds.push(curve.getPoint(1));
+      // hilum = the kidney's surface where the ureter leaves it
+      const H = verts(g).reduce((b, p) => (p.distanceToSquared(top) < b.distanceToSquared(top) ? p : b));
+      const hil = part('hilum', new THREE.SphereGeometry(0.85, 16, 12), 0xfff0c0, { opacity: 0.55, depthWrite: false }, detail);
+      hil.position.copy(H);
+      kinfo[side] = { box: g.boundingBox, c: centre(g), H, adrenal: centre(adrenal), artery: centre(artery), vein: centre(vein), ureterCurve: curve };
+    }
+    const urethra = G('urethra');
+    part('urethra', urethra, 0xe9cf93, DUCT, detail);
+    urethraCurve = traceTube(urethra);
+
+    // bladder: the mesh is the full one; morph target 0 is the empty one. The wall at the ureters and the neck stays put, the dome sinks
+    const bg = G('urinary_bladder'), bBox = bg.boundingBox.clone(), bCen = centre(bg), fixed = [...ureterEnds, urethraCurve.getPoint(0)], base = mean(fixed);
+    const empty = new Float32Array(bg.attributes.position.count * 3);
+    verts(bg).forEach((p, i) => p.lerp(base, 0.45 * THREE.MathUtils.smoothstep(Math.min(...fixed.map(f => f.distanceTo(p))), 0.5, 4)).toArray(empty, i * 3));
+    bg.morphAttributes.position = [new THREE.BufferAttribute(empty, 3)];
+    bladder = part('bladder', bg, 0xe7a894, { roughness: 0.55 }, ctxMeshes);
 
     // urine drops: down each ureter (stall behind a stone), out of the urethra when voiding
     const sph = new THREE.SphereGeometry(1, 8, 6);
@@ -167,7 +125,7 @@ export function createKidney() {
     stones = new THREE.Group();
     stones.visible = false;
     const sm = mat(0xcdbb86, { roughness: 0.95, opacity: 1 });
-    for (const [pos, r] of [[kinfo.right.ureterCurve.getPointAt(0.34), 0.5], [kinfo.right.H.clone().add(new THREE.Vector3(1.0, -0.6, -0.9)), 0.42]]) {
+    for (const [pos, r] of [[kinfo.right.ureterCurve.getPointAt(0.34), 0.5], [kinfo.right.ureterCurve.getPointAt(0.03), 0.42]]) {
       const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), sm);
       m.position.copy(pos);
       stones.add(m);
@@ -178,31 +136,16 @@ export function createKidney() {
     const L = kinfo.left, R = kinfo.right, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
     anchor('kidneys', v3((L.c.x + R.c.x) / 2, L.c.y, 5), false, [0]);
     anchor('right-kidney', v3(R.box.min.x - 0.2, R.c.y + 1.2, R.c.z + 3.8), true);
-    anchor('left-kidney', v3(L.box.max.x + 0.2, L.c.y + 1.2, L.c.z + 3.8), false);
+    anchor('left-kidney', v3(L.box.max.x + 0.2, L.c.y + 3, L.c.z + 3.8), false);
     anchor('adrenal', kinfo.right.adrenal.clone().add(v3(-1.0, 1.4, 1)), true);
-    anchor('abdominal-aorta', at(ao, -27).c.clone().add(v3(1.6, 0, 1.2)), false);
-    anchor('ivc-abd', at(iv, -12).c.clone().add(v3(-1.7, 0, 1.2)), true);
-    anchor('renal-artery', L.H.clone().lerp(at(ao, L.H.y).c, 0.5).add(v3(0, 1.8, -1)), false);
-    anchor('renal-vein', R.H.clone().lerp(at(iv, R.H.y).c, 0.5).add(v3(0, -1.6, 1)), true);
+    anchor('abdominal-aorta', trunkAt('abdominal-aorta', -27).add(v3(1.2, 0, 1.2)), false);
+    anchor('ivc-abd', trunkAt('ivc-abd', -12).add(v3(-1.4, 0, 1.2)), true);
+    anchor('renal-artery', L.artery.clone().add(v3(0, 0.8, 1)), false);
+    anchor('renal-vein', R.vein.clone().add(v3(0, -0.8, 1.5)), true);
     anchor('hilum', L.H.clone().add(v3(0.6, -0.4, 1.5)), false);
     anchor('ureter', R.ureterCurve.getPointAt(0.6).add(v3(0, 0, 1)), true);
     anchor('bladder', v3(bCen.x + bBox.getSize(v3(0, 0, 0)).x / 2 + 0.3, bCen.y, bCen.z + 2), false);
-    anchor('urethra', upt[2].clone().add(v3(0.4, 0, 1.4)), false);
-    // Fit the atlas surfaces to the existing CT landmarks, retaining the
-    // original animation pivots and selectable meshes.
-    loadBP3D('./assets/kidneys-bp3d.glb').then(records => {
-      for (const [name, mesh] of sourceTargets) {
-        const source = records.find(r => r.name === name)?.geometry;
-        if (!source) continue;
-        mesh.geometry.computeBoundingBox();
-        const dst = mesh.geometry.boundingBox, src = source.boundingBox;
-        const size = dst.getSize(new THREE.Vector3()), ss = src.getSize(new THREE.Vector3());
-        const g = source.clone().translate(-src.min.x, -src.min.y, -src.min.z)
-          .scale(size.x / ss.x, size.y / ss.y, size.z / ss.z)
-          .translate(dst.min.x, dst.min.y, dst.min.z);
-        mesh.geometry = g;
-      }
-    }).catch(e => console.warn('Using CT and sculpted urinary structures', e));
+    anchor('urethra', urethraCurve.getPointAt(0.6).add(v3(0.3, 0, 0.6)), false);
     built = true;
   }
 
@@ -218,8 +161,7 @@ export function createKidney() {
     if (!built) return { text: '', fill: 0 };
     voiding = clock > FILL;
     fill = voiding ? 1 - (clock - FILL) / VOID : clock / FILL;
-    const s = THREE.MathUtils.lerp(0.74, 1.12, fill);
-    bladderPivot.scale.set(s, s * (0.92 + 0.12 * fill), s);
+    bladder.morphTargetInfluences[0] = 1 - fill;
     const calculi = cond === 'calculi';
     let i = 0;
     ureters.forEach((c, ci) => {
@@ -251,7 +193,10 @@ export function createKidney() {
     cond = c;
     inset.setCondition(c);
     neph.setCondition(c);
-    if (rightKidney) rightKidney.scale.setScalar(c === 'calculi' ? 1.05 : 1);
+    if (!rightKidney) return;
+    const k = c === 'calculi' ? 1.05 : 1; // swollen: grow about its own centre, so the ureter stays attached
+    rightKidney.scale.setScalar(k);
+    rightKidney.position.copy(centre(rightKidney.geometry)).multiplyScalar(1 - k);
   }
 
   function setDisplayState({ organ: o, level, farT }) {

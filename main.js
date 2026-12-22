@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTour } from './tour.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STRUCTURES } from './heart-data.js';
 import { LUNG_STRUCTURES } from './lungs-data.js';
 import { createHumanBody } from './anatomy-body.js';
@@ -23,16 +22,29 @@ import { createEndocrine, ISLET_C } from './anatomy-endocrine.js';
 import { DIGESTIVE_STRUCTURES } from './digestive-data.js';
 import { VESSEL_STRUCTURES } from './vessels-data.js';
 import { createVessels } from './anatomy-vessels.js';
+import { BLOOD_STRUCTURES } from './blood-data.js';
+import { BLOOD_C, createBlood } from './anatomy-blood.js';
+import { createLabelLayout } from './label-layout.js';
 import { createDigestive, VILLUS_C } from './anatomy-digestive.js';
 import { MUSCLE_STRUCTURES } from './muscles-data.js';
 import { createMuscles } from './anatomy-muscles.js';
 import { EYE_STRUCTURES } from './eyes-data.js';
 import { createEyes, EYE_SECTION } from './anatomy-eyes.js';
+import { EAR_STRUCTURES } from './ear-data.js';
+import { createEar, EAR_C } from './anatomy-ear.js';
+import { NERVE_STRUCTURES } from './nerves-data.js';
+import { createNerves, nerveLevel } from './anatomy-nerves.js';
+import { LYMPH_STRUCTURES } from './lymph-data.js';
+import { createLymph, NODE_C } from './anatomy-lymph.js';
+import { REPRODUCTIVE_STRUCTURES } from './reproductive-data.js';
+import { TOPIC_STRUCTURES } from './topics-data.js';
+import { createTopics, topicSources } from './anatomy-topics.js';
+import { createReproductive, REPRODUCTIVE_VIEWS } from './anatomy-reproductive.js?v=46';
 
-const ALL = [...EYE_STRUCTURES.map(s => ({ ...s, organ: 'eyes' })), ...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
+const ALL = [...EYE_STRUCTURES.map(s => ({ ...s, organ: 'eyes' })), ...EAR_STRUCTURES.map(s => ({ ...s, organ: 'ear' })), ...LYMPH_STRUCTURES.map(s => ({ ...s, organ: 'lymph' })), ...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
   ...BRAIN_STRUCTURES.map(s => ({ ...s, organ: 'brain' })), ...KIDNEY_STRUCTURES.map(s => ({ ...s, organ: 'kidney' })),
-  ...BONE_STRUCTURES.map(s => ({ ...s, organ: 'bone' })), ...ENDO_STRUCTURES.map(s => ({ ...s, organ: 'endo' })), ...DIGESTIVE_STRUCTURES.map(s => ({ ...s, organ: 'digestive' })), ...VESSEL_STRUCTURES.map(s => ({ ...s, organ: 'vessel' })),
-  ...MUSCLE_STRUCTURES.map(s => ({ ...s, organ: 'muscle' }))];
+  ...BONE_STRUCTURES.map(s => ({ ...s, organ: 'bone' })), ...ENDO_STRUCTURES.map(s => ({ ...s, organ: 'endo' })), ...DIGESTIVE_STRUCTURES.map(s => ({ ...s, organ: 'digestive' })), ...[...VESSEL_STRUCTURES, ...BLOOD_STRUCTURES].map(s => ({ ...s, organ: 'vessel' })),
+  ...MUSCLE_STRUCTURES.map(s => ({ ...s, organ: 'muscle' })), ...REPRODUCTIVE_STRUCTURES, ...TOPIC_STRUCTURES, ...NERVE_STRUCTURES.map(s => ({ ...s, organ: 'nerves' }))];
 const byId = Object.fromEntries(ALL.map(s => [s.id, s]));
 const $ = id => document.getElementById(id);
 const v = a => new THREE.Vector3(...a);
@@ -65,13 +77,21 @@ renderer.localClippingEnabled = true;
 $('app').appendChild(renderer.domElement);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// Soft studio light: a warm dome, one big light above, a weaker one on each side and a dim floor
+{
+  const room = new THREE.Scene(), panel = (w, h, light, pos) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.97, 0.93).multiplyScalar(light), side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(0, 0, 0); room.add(m); };
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying float h; void main(){ gl_FragColor = vec4(mix(vec3(0.30, 0.27, 0.27), vec3(0.95, 0.93, 0.92), smoothstep(-0.7, 0.8, h)), 1.0); }' }));
+  room.add(dome);
+  panel(14, 10, 5, [2, 13, 6]); panel(6, 12, 3, [-14, 3, 5]); panel(5, 10, 2, [14, 2, 2]); panel(10, 4, 1.6, [0, 4, -15]);
+  scene.environment = pmrem.fromScene(room, 0.03).texture;
+}
 scene.environmentIntensity = 0.8;
 
 const labelRenderer = new CSS2DRenderer();
 labelRenderer.setSize(innerWidth, innerHeight);
 labelRenderer.domElement.className = 'labels';
 $('app').appendChild(labelRenderer.domElement);
+const layoutLabels = createLabelLayout(camera);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(BODY_VIEW.target);
@@ -105,6 +125,7 @@ scene.add(keyLight, rimLight);
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(-2.2, -124.9, -1.5);
   shadow.renderOrder = -1;
+  shadow.name = 'floor-shadow';
   scene.add(shadow);
 }
 
@@ -134,7 +155,7 @@ const ORGANS = {
     views: [BODY_VIEW,
       { target: v([-2.2, 31.5, -2]), dist: 50, dir: v([0.55, 0.28, 0.79]).normalize() },
       { target: v([-2.2, 31, -2.2]), dist: 31, dir: v([1, 0.1, 0.06]).normalize() },
-      { target: v([-2.2, -2, -6]), dist: 105, dir: v([0.85, 0.05, 0.52]).normalize() },
+      { target: v(innerWidth / innerHeight < 0.7 ? [2.3, -2, -13.4] : [-2.2, -2, -6]), dist: 105, dir: v([0.85, 0.05, 0.52]).normalize() },
       { target: NEURON_CENTER.clone(), get dist() { return 70 * Math.max(1, 1.3 / camera.aspect); }, // wide inset: back off on portrait screens
         dir: v([0, 0.06, 1]).normalize() },
       REFLEX_VIEW],
@@ -143,7 +164,7 @@ const ORGANS = {
   kidney: {
     title: 'Kidneys & urinary system', crumbs: ['Body', 'Kidneys', 'Inside', 'Nephron'], dist: [80, 30, 26, 28],
     views: [BODY_VIEW, { target: v([-2.2, -31, -1]), dist: 74, dir: v([0, 0.04, 1]).normalize() },
-      { target: KIDNEY_INSET.clone(), dist: 58, dir: v([0, 0.04, 1]).normalize() },
+      { target: KIDNEY_INSET.clone(), get dist() { return 38 * Math.max(1, 0.64 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() },
       { target: NEPHRON_C.clone(), get dist() { return 92 * Math.max(1, 1.9 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() }],
     tools: ['urine', 'kcond'],
   },
@@ -167,51 +188,60 @@ const ORGANS = {
     tools: ['hormone'],
   },
   vessel: {
-    title: 'Blood vessels', crumbs: ['Body', 'Vessels', 'Head & neck', 'Arm', 'Trunk', 'Leg'], dist: [80, 40, 30, 30, 30, 30],
+    title: 'Blood vessels', crumbs: ['Body', 'Vessels', 'Head & neck', 'Arm', 'Trunk', 'Leg', 'Blood cells'], tabs: [0, 1, 6], dist: [80, 40, 17], // tabs: level -> its button
     views: [BODY_VIEW, { target: v([-2.2, -40, 0]), dist: 232, dir: FRONT_DIR }, { target: v([-2.2, 16, 0]), dist: 64, dir: FRONT_DIR },
-      { target: v([-26, -18, 0]), dist: 92, dir: FRONT_DIR }, { target: v([-2.2, -14, 0]), dist: 104, dir: FRONT_DIR }, { target: v([-12, -86, 0]), dist: 128, dir: FRONT_DIR }],
+      { target: v([-26, -18, 0]), dist: 92, dir: FRONT_DIR }, { target: v([-2.2, -14, 0]), dist: 104, dir: FRONT_DIR }, { target: v([-12, -86, 0]), dist: 128, dir: FRONT_DIR },
+      { target: BLOOD_C.clone(), get dist() { return 48 * Math.max(1, 0.86 / camera.aspect); }, dir: FRONT_DIR }],
     tools: ['vflow'],
+  },
+  nerves: {
+    title: 'Nerves (PNS)', crumbs: ['Body', 'Nerves', 'Head & neck', 'Arm', 'Trunk', 'Leg'], dist: [80, 90, 40, 45, 50, 60],
+    views: [BODY_VIEW, { target: v([-2.2, -36, 0]), dist: 232, dir: FRONT_DIR }, { target: v([-2.2, 20, 0]), dist: 64, dir: FRONT_DIR },
+      { target: v([-24, -18, 0]), dist: 92, dir: FRONT_DIR }, { target: v([-2.2, -10, 0]), dist: 104, dir: FRONT_DIR }, { target: v([-9, -82, 0]), dist: 128, dir: FRONT_DIR }],
+    tools: [],
+  },
+  lymph: {
+    title: 'Lymphatic system', crumbs: ['Body', 'Lymph organs', 'Lymph node'], dist: [80, 40, 30],
+    views: [BODY_VIEW, { target: v([-2.2, -14, 0]), get dist() { return 135 * Math.max(1, 0.5 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() },
+      { target: NODE_C.clone(), get dist() { return 42 * Math.max(1, 1.75 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() }],
+    tools: [],
+  },
+  ear: {
+    title: 'Ear', crumbs: ['Body', 'Ear in place', 'Close-up'], dist: [80, 16, 45],
+    views: [BODY_VIEW, { target: v([-2.2, 27, -1.5]), get dist() { return 28 * Math.max(1, 0.9 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() },
+      { target: EAR_C.clone(), get dist() { return 68 * Math.max(1, 0.78 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() }],
+    tools: [],
   },
   digestive: {
     title: 'Digestive system', crumbs: ['Body', 'Digestive tract', 'Mouth', 'Villus'], dist: [80, 34, 22, 40],
     views: [BODY_VIEW, { target: v([-2.2, -14, 0]), dist: 150, dir: v([0, 0.04, 1]).normalize() },
       { target: v([-2.2, 22, 4]), dist: 34, dir: v([0.35, 0.08, 1]).normalize() },
       { target: VILLUS_C.clone(), get dist() { return 58 * Math.max(1, 1.3 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() }],
-    tools: ['food'],
+    tools: ['food', 'omentum'],
+  },
+  reproductive: {
+    title: 'Reproductive system', crumbs: ['Body', 'Male system', 'Female system', 'Inside'], dist: [80, 58, 48, 60],
+    views: [BODY_VIEW, { target: REPRODUCTIVE_VIEWS[1].clone(), dist: 58, dir: FRONT_DIR },
+      { target: REPRODUCTIVE_VIEWS[2].clone(), get dist() { return 48 * Math.max(1, 0.58 / camera.aspect); }, dir: FRONT_DIR },
+      { target: REPRODUCTIVE_VIEWS[3].clone(), get dist() { return 82 * Math.max(1, 1.07 / camera.aspect); }, dir: FRONT_DIR }],
+    onCrumb: i => { if (i === 1 || i === 2) femaleView = i === 2; },
+    tools: [],
   },
 };
 const FRONT = v([0, 0.05, 1]).normalize();
+// Extra teaching views beside the body: each is one more tab of its organ
+const topics = createTopics();
+for (const T of topics) {
+  const o = ORGANS[T.organ], n = o.crumbs.push(T.name) - 1;
+  if (n !== T.level) (o.tabs ??= [...o.crumbs.keys()].slice(0, T.level))[T.level] = n;
+  (o.dist ??= [])[T.level] ??= 40;
+  o.views.push({ target: T.center.clone(), get dist() { return Math.max(T.size[1], T.size[0] / camera.aspect) * 1.55; }, dir: FRONT }); // the whole view fits
+}
 let organ = 'heart';
+let femaleView = false; // Reproductive: the two pelvises overlap, so the camera target cannot tell which view is open
 
 const tour = createTour();
 $('help').onclick = tour.start;
-let loadingLeft = 4; // body, CT organs, vessel meshes
-const onAssetLoaded = () => {
-  loadingLeft -= 1;
-  if (loadingLeft > 0) return;
-  $('loading').hidden = true;
-  // Phones: the loader fades away while the camera dives from a wide 3/4 view of the real 3D body into the beating heart
-  // (skin and muscle fade on the way in); the tutorial starts after the dive
-  const intro = $('intro');
-  if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) intro.remove(), tour.startIfNew();
-  else setTimeout(() => {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hv = ORGANS.heart.views[1];
-    if (!still) {
-      controls.target.copy(BODY_VIEW.target);
-      camera.position.copy(BODY_VIEW.target).addScaledVector(v([0.62, 0.22, 0.75]).normalize(), 300 * Math.max(1, 0.75 / camera.aspect));
-      flyTo(hv.target, hv.dist, v([0.18, 0.06, 1]).normalize(), 3.6);
-    }
-    intro.classList.add('enter');
-    setTimeout(() => (intro.remove(), tour.startIfNew()), still ? 600 : 3700);
-  }, Math.max(0, 1200 - performance.now())); // let the loader show briefly even when cached
-  // Self-check once models are in: every structure has geometry, a label and valid related links
-  for (const s of ALL) {
-    console.assert(s.id === 'heart' || s.card || partsOf(s.id).length, 'no mesh for', s.id);
-    console.assert(!s.levels.length || labels.some(L => L.s.id === s.id), 'no label for', s.id); // disorders: no label
-    for (const r of s.related ?? []) console.assert(byId[r], 'bad related link', s.id, '->', r);
-  }
-};
-
 const lungs = createHumanLungs();
 scene.add(lungs.group);
 const INSET = lungs.insetCenter;
@@ -230,34 +260,142 @@ const eyes = createEyes();
 scene.add(eyes.group);
 const digestive = createDigestive();
 scene.add(digestive.group);
-const vessels = createVessels();
-scene.add(vessels.group);
+ORGANS.digestive.views[2].target = digestive.mouthView.target;
+const vessels = createVessels(), blood = createBlood();
+scene.add(vessels.group, blood.group);
+const nerves = createNerves();
+scene.add(nerves.group);
+const reproductive = createReproductive();
+scene.add(reproductive.group);
+const ear = createEar();
+scene.add(ear.group);
+const lymph = createLymph();
+scene.add(lymph.group);
+for (const T of topics) scene.add(T.group);
+const { heart, parts, layer, dots, sac, build: buildHeart, updateCycle, setDisplayState } = createHumanHeart();
+scene.add(heart);
 
-const bodyCtrl = createHumanBody(onAssetLoaded, (ctRoot, bodyRoot) => {
-  lungs.build(ctRoot, bodyRoot);
-  addLungLabels();
-  brain.build(ctRoot, bodyRoot);
-  reflex.build(bodyRoot, brain.zCanal);
-  addBrainLabels();
-  kidney.build(ctRoot);
-  addKidneyLabels();
-  bones.build(bodyRoot);
-  addBoneLabels();
-  eyes.build().then(addEyeLabels).catch(e => console.error('eyes', e)).finally(onAssetLoaded);
-  endo.build(ctRoot, bodyRoot);
-  addEndoLabels();
-  muscles.build(bodyRoot);
-  addMuscleLabels();
-  vessels.build(ctRoot, bodyRoot, { register: bodyCtrl.register, parent: bodyCtrl.group }).then(addVesselLabels).catch(e => console.error('vessels', e)).finally(onAssetLoaded);
-  digestive.build(ctRoot, bodyRoot);
-  ORGANS.digestive.views[2].target = digestive.mouthView.target;
-  addDigestiveLabels();
-});
+let roots = null, bodyDone; // [organs.glb, body.glb] scenes, in place
+const bodyReady = new Promise(r => (bodyDone = r));
+const bodyCtrl = createHumanBody(bodyDone, (ctRoot, bodyRoot) => (roots = [ctRoot, bodyRoot]));
 scene.add(bodyCtrl.group);
 
-const { heart, parts, layer, dots, updateCycle, setDisplayState } = createHumanHeart(onAssetLoaded);
-scene.add(heart);
-const partsOf = id => eyes.parts[id] ?? parts[id] ?? lungs.parts[id] ?? brain.parts[id] ?? neuron.parts[id] ?? reflex.parts[id] ?? kidney.parts[id] ?? bones.parts[id] ?? endo.parts[id] ?? muscles.parts[id] ?? digestive.parts[id] ?? vessels.parts[id] ?? [];
+// A structure's meshes come from its own organ: two ids (cranium, medulla) exist in more than one module
+const MODS = { eyes: [eyes], nerves: [nerves], ear: [ear], lymph: [lymph], heart: [{ parts }], lungs: [lungs], brain: [brain, neuron, reflex], kidney: [kidney], bone: [bones], endo: [endo],
+  muscle: [muscles], digestive: [digestive], vessel: [vessels, blood], reproductive: [reproductive] };
+for (const T of topics) MODS[T.organ].push(T);
+const partsOf = id => MODS[byId[id].organ].map(m => m.parts[id]).find(Boolean) ?? [];
+
+// ---------- an organ's files and meshes are built the first time it is opened ----------
+const withLabels = (done, addLabels) => (addLabels(), done);
+const BUILD = {
+  heart: buildHeart,
+  lungs: () => lungs.build(...roots).then(addLungLabels),
+  brain: () => {
+    const done = brain.build(...roots);
+    reflex.build(roots[1], brain.zCanal); // needs the brain's spinal canal
+    return done.then(addBrainLabels);
+  },
+  kidney: () => kidney.build(roots[0]).then(addKidneyLabels),
+  bone: () => bones.build(roots[1]).then(addBoneLabels), // the knee atlas (2.6 MB) follows on its own: bones.kneeLoaded
+  eyes: () => eyes.build().then(addEyeLabels),
+  endo: () => endo.build(roots[0]).then(addEndoLabels),
+  muscle: () => withLabels(muscles.build(roots[1]), addMuscleLabels),
+  vessel: () => vessels.build(...roots, { register: bodyCtrl.register, parent: bodyCtrl.group }).then(() => blood.build()).then(addVesselLabels),
+  digestive: () => digestive.build(...roots).then(addDigestiveLabels),
+  reproductive: () => reproductive.build(...roots).then(addReproductiveLabels),
+  ear: () => ear.build(...roots).then(addEarLabels),
+  nerves: () => nerves.build().then(addNerveLabels),
+  lymph: () => lymph.build(...roots).then(addLymphLabels),
+};
+async function addTopics(o) { // the views of this organ, once the organ itself is there
+  for (const T of topics.filter(T => T.organ === o)) {
+    await T.build(topicSources(roots, reproductive));
+    for (const s of TOPIC_STRUCTURES) for (const a of T.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
+    for (const n of T.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: o }, scene, n.pos, false, n.levels, n.cls);
+  }
+}
+const built = {}, ready = new Set(); // organ -> promise of its one build; organs that are finished
+let building = 0, asked = 0;
+const ensure = o => (built[o] ??= (async () => {
+  building++;
+  try {
+    if (o !== 'heart') {
+      await bodyReady;
+      await new Promise(r => setTimeout(r, 40)); // let the loader paint: a build blocks the page for a moment
+      // Builds measure the shared body meshes: undo the knee jerk and show the hidden teeth first (the next frame re-applies both)
+      reflex.update(0, { on: false, active: false, selected });
+      digestive.setDisplayState({ organ: '', level: 0 });
+    }
+    await BUILD[o]();
+    await addTopics(o);
+    ready.add(o);
+  } finally { building--; }
+})());
+
+const showLoading = text => { $('loading').textContent = text; $('loading').hidden = !text; };
+// Waits for an organ with the loader up. False: it failed, or the user has asked for something else since
+async function opened(o) {
+  const n = ++asked;
+  if (!ready.has(o)) {
+    showLoading(`Loading ${NAMES[o][0].toLowerCase()}…`);
+    try { await ensure(o); } catch (e) {
+      console.error(o, e);
+      if (n !== asked) return false;
+      showLoading(`Could not load ${NAMES[o][0].toLowerCase()}. Check your connection, then reload the page.`);
+      setTimeout(() => n === asked && showLoading(''), 8000);
+      return false;
+    }
+    if (n !== asked) return false;
+  }
+  showLoading('');
+  return true;
+}
+
+// Computers build the other organs one by one while idle; phones only what is opened
+async function buildRest() {
+  for (const o of Object.keys(BUILD)) {
+    await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 200)));
+    await ensure(o).catch(e => console.error(o, e));
+  }
+}
+
+// Open the page with ?check: builds everything, then every structure must have geometry, a label and valid related links
+async function selfCheck() {
+  await Promise.all(Object.keys(BUILD).map(o => ensure(o).catch(e => console.error(o, e))));
+  await bones.kneeLoaded;
+  for (const s of ALL) {
+    console.assert(s.id === 'heart' || s.card || partsOf(s.id).length, 'no mesh for', s.id);
+    console.assert(!s.levels.length || labels.some(L => L.s.id === s.id), 'no label for', s.id); // disorders: no label
+    for (const r of s.related ?? []) console.assert(byId[r], 'bad related link', s.id, '->', r);
+  }
+  console.info(`[check] done: ${ALL.length} structures, ${ready.size} of ${Object.keys(BUILD).length} organs built`);
+}
+
+async function start() {
+  await Promise.all([bodyReady, ensure('heart').catch(e => console.error('heart', e))]);
+  if (!asked) showLoading('');
+  // Phones: the loader fades away while the camera dives from a wide 3/4 view of the real 3D body into the beating heart
+  // (skin and muscle fade on the way in); the tutorial starts after the dive
+  const intro = $('intro');
+  const begin = () => {
+    intro.remove();
+    tour.startIfNew();
+    if (new URLSearchParams(location.search).has('check')) selfCheck();
+    else if (!COARSE) buildRest();
+  };
+  if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) begin();
+  else setTimeout(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hv = ORGANS.heart.views[1];
+    if (!still) {
+      controls.target.copy(BODY_VIEW.target);
+      camera.position.copy(BODY_VIEW.target).addScaledVector(v([0.62, 0.22, 0.75]).normalize(), 300 * Math.max(1, 0.75 / camera.aspect));
+      flyTo(hv.target, hv.dist, v([0.18, 0.06, 1]).normalize(), 3.6);
+    }
+    intro.classList.add('enter');
+    setTimeout(begin, still ? 600 : 3700);
+  }, Math.max(0, 1200 - performance.now())); // let the loader show briefly even when cached
+}
 
 let flowOn = false, breathOn = true, airOn = false;
 const toggle = (id, on) => $(id).setAttribute('aria-pressed', on);
@@ -270,10 +408,11 @@ $('flow').onclick = () => {
 $('breath').onclick = () => toggle('breath', (breathOn = !breathOn));
 let nearFocus = false;
 $('near-focus').onclick = () => toggle('near-focus', (nearFocus = !nearFocus));
-let isolateOn = true, hormoneOn = true, foodOn = true, vflowOn = true, signalOn = true, urineOn = true, contractOn = true, regionsOn = false, jointsOn = false;
+let omentumOn = false, isolateOn = true, hormoneOn = true, foodOn = true, vflowOn = true, signalOn = true, urineOn = true, contractOn = true, regionsOn = false, jointsOn = false;
 $('isolate').onclick = () => toggle('isolate', (isolateOn = !isolateOn));
 $('hormone').onclick = () => toggle('hormone', (hormoneOn = !hormoneOn));
 $('food').onclick = () => toggle('food', (foodOn = !foodOn));
+$('omentum').onclick = () => toggle('omentum', (omentumOn = !omentumOn));
 $('vflow').onclick = () => toggle('vflow', (vflowOn = !vflowOn));
 $('urine').onclick = () => toggle('urine', (urineOn = !urineOn));
 $('kcond').onchange = e => (e.target.value === 'healthy' ? (kidney.setCondition('healthy'), closeCard()) : select(e.target.value));
@@ -306,19 +445,20 @@ $('cond').onchange = e => (e.target.value === 'healthy' ? (lungs.setCondition('h
 const labels = [];
 function makeLabel(s, parent, pos, left, levels, cls = '') {
   const el = document.createElement('button');
-  el.className = `label k-${s.kind.toLowerCase().replace(/ /g, '-')}${left ? ' left' : ''} ${cls}`;
-  const span = document.createElement('span');
+  el.className = `label k-${s.kind.toLowerCase().replace(/ /g, '-')} ${cls}`;
+  const span = document.createElement('span'), line = s.id && document.createElement('i');
   span.textContent = s.short ?? s.name;
+  if (line) { line.className = 'line'; el.append(line, Object.assign(document.createElement('i'), { className: 'dot' })); }
   el.append(span);
   if (s.id) el.onclick = () => select(s.id);
   else el.tabIndex = -1;
   const obj = new CSS2DObject(el);
   obj.position.copy(pos);
   parent.add(obj);
-  labels.push({ s, el, obj, levels, organ: s.organ, facing: s.organ === 'heart' });
+  labels.push({ s, el, obj, levels, organ: s.organ, facing: s.organ === 'heart', text: span, line, left: !!left, cap: /\bcap\b/.test(cls) });
   return obj;
 }
-for (const s of ALL.filter(s => s.organ === 'heart')) makeLabel(s, heart, v(s.anchor), s.anchor[0] < -0.5, s.levels);
+for (const s of ALL.filter(s => s.organ === 'heart' && s.anchor)) makeLabel(s, heart, v(s.anchor), s.anchor[0] < -0.5, s.levels);
 
 function addLungLabels() {
   for (const s of ALL.filter(s => s.organ === 'lungs')) {
@@ -360,12 +500,18 @@ function addMuscleLabels() {
 const VES_FAR = ['descending-aorta', 'v-ivc', 'common-carotid-artery', 'subclavian-artery', 'brachial-artery', 'femoral-artery', 'femoral-vein', 'great-saphenous-vein',
   'internal-jugular-vein', 'hepatic-portal-vein', 'cephalic-vein', 'popliteal-artery', 'iliac-artery', 'iliac-vein', 'vascular-system'];
 const VES_NEAR = ['palmar-arch', 'plantar-arch', 'dorsalis-pedis-artery', 'dorsal-venous-arch', 'circle-of-willis', 'basilar-artery', 'fibular-artery', 'small-saphenous-vein', 'median-cubital-vein', 'tibial-veins'];
+function addNerveLabels() {
+  for (const s of ALL.filter(s => s.organ === 'nerves'))
+    for (const a of nerves.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
+}
 function addVesselLabels() {
   for (const s of ALL.filter(s => s.organ === 'vessel'))
     for (const a of vessels.anchors[s.id] ?? []) makeLabel({ ...s, maxD: VES_FAR.includes(s.id) ? Infinity : VES_NEAR.includes(s.id) ? 75 : 140 }, scene, a.pos, a.left, a.levels);
+  for (const s of BLOOD_STRUCTURES) for (const a of blood.anchors[s.id] ?? []) makeLabel({ ...s, organ: 'vessel' }, scene, a.pos, a.left, a.levels);
+  for (const n of blood.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'vessel' }, scene, n.pos, false, n.levels, n.cls);
 }
 
-const DIG_FAR = ['digestive-system', 'oesophagus', 'stomach', 'liver', 'gall-bladder', 'pancreas-digestive', 'duodenum', 'small-intestine', 'large-intestine', 'villus', 'microvilli', 'lacteal', 'villus-capillary', 'goblet-cells'];
+const DIG_FAR = ['greater-omentum', 'digestive-system', 'oesophagus', 'stomach', 'liver', 'gall-bladder', 'pancreas-digestive', 'duodenum', 'small-intestine', 'large-intestine', 'villus', 'microvilli', 'lacteal', 'villus-capillary', 'goblet-cells'];
 function addDigestiveLabels() {
   for (const s of ALL.filter(s => s.organ === 'digestive'))
     for (const a of digestive.anchors[s.id] ?? []) makeLabel({ ...s, maxD: DIG_FAR.includes(s.id) || a.levels.includes(2) || a.levels.includes(3) ? Infinity : 80 }, scene, a.pos, a.left, a.levels);
@@ -375,13 +521,31 @@ function addDigestiveLabels() {
 function addEyeLabels() {
   for (const s of ALL.filter(s => s.organ === 'eyes'))
     for (const a of eyes.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
-  for (const n of eyes.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'eyes' }, scene, n.pos, false, n.levels);
+  for (const n of eyes.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'eyes' }, scene, n.pos, false, n.levels, n.cls ?? '');
 }
 
 function addEndoLabels() {
   for (const s of ALL.filter(s => s.organ === 'endo'))
     for (const a of endo.anchors[s.id] ?? []) makeLabel({ ...s, maxD: ['hypothalamus-gland', 'thyroid', 'thymus', 'adrenal-gland', 'pancreas', 'testis', 'ovary', 'endocrine-system', 'islets', 'alpha-cells', 'beta-cells'].includes(s.id) ? Infinity : 70 }, scene, a.pos, a.left, a.levels ?? s.levels);
   for (const n of endo.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'endo', maxD: n.levels.includes(2) ? Infinity : 70 }, scene, n.pos, false, n.levels, n.cls ?? '');
+}
+
+function addLymphLabels() {
+  for (const s of ALL.filter(s => s.organ === 'lymph'))
+    for (const a of lymph.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
+  for (const n of lymph.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'lymph' }, scene, n.pos, false, n.levels, n.cls ?? '');
+}
+
+function addEarLabels() {
+  for (const s of ALL.filter(s => s.organ === 'ear'))
+    for (const a of ear.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels);
+  for (const n of ear.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'ear' }, scene, n.pos, false, n.levels, n.cls ?? '');
+}
+
+function addReproductiveLabels() {
+  for (const s of ALL.filter(s => s.organ === 'reproductive'))
+    for (const a of reproductive.anchors[s.id] ?? []) makeLabel(s, scene, a.pos, a.left, a.levels ?? s.levels);
+  for (const n of reproductive.notes) n.obj = makeLabel({ name: n.text, kind: 'note', organ: 'reproductive' }, scene, n.pos, false, n.levels, n.cls ?? '');
 }
 
 // ---------- selection + info card ----------
@@ -394,9 +558,10 @@ function setGlow(id, active) {
   }
 }
 
-function select(id) {
+async function select(id) {
   const s = byId[id];
-  if (s.organ !== organ) setOrgan(s.organ, false);
+  if (!(await opened(s.organ))) return;
+  if (s.organ !== organ) showOrgan(s.organ, false);
   if (selected) setGlow(selected, false);
   selected = id;
   if (id !== 'heart') setGlow(id, true);
@@ -406,6 +571,7 @@ function select(id) {
   $('c-name').textContent = s.name;
   $('c-specs').textContent = s.specs ?? '';
   $('c-specs').hidden = !s.specs;
+  $('c-ecg').hidden = id !== 'ecg';
   $('c-func').textContent = s.func;
   $('c-how').textContent = s.how;
   $('c-points').replaceChildren(...s.points.map(p => Object.assign(document.createElement('li'), { textContent: p })));
@@ -432,24 +598,47 @@ function select(id) {
   // Fly to the structure: heart labels are heart-local; lung labels are world-space.
   // Alveolar structures live in the magnified inset (level 3).
   if (s.organ === 'bone' && s.levels.length) jointsOn = s.levels.includes(2);
-  const lvl = s.organ === 'brain' || s.organ === 'kidney' || s.organ === 'bone' || s.organ === 'endo' || s.organ === 'muscle' || s.organ === 'digestive' || s.organ === 'vessel' || s.organ === 'eyes' ? (s.levels.includes(level) ? level : s.levels[0]) : s.levels.at(-1) === 3 ? 3 : s.levels[0];
-  const L = labels.filter(L => L.s.id === id).find(L => L.levels.includes(lvl)) ?? labels.find(L => L.s.id === id);
+  const lvl = s.organ === 'brain' || s.organ === 'ear' || s.organ === 'lymph' || s.organ === 'nerves' || s.organ === 'kidney' || s.organ === 'bone' || s.organ === 'endo' || s.organ === 'muscle' || s.organ === 'digestive' || s.organ === 'vessel' || s.organ === 'eyes' || s.organ === 'reproductive' ? (s.levels.includes(level) ? level : s.levels[0]) : s.levels.at(-1) === 3 ? 3 : s.levels[0];
+  const own = labels.filter(L => L.s.id === id && L.organ === s.organ), L = own.find(L => L.levels.includes(lvl)) ?? own[0];
   if (id === 'eyes-system') return flyTo(ORGANS.eyes.views[1].target, ORGANS.eyes.views[1].dist, FRONT);
   if (id === 'lungs') return flyTo(ORGANS.lungs.views[1].target, ORGANS.lungs.views[1].dist);
   if (id === 'alveoli') return flyTo(ORGANS.lungs.views[3].target, ORGANS.lungs.views[3].dist);
   if (id === 'kidneys') return flyTo(ORGANS.kidney.views[1].target, ORGANS.kidney.views[1].dist, ORGANS.kidney.views[1].dir);
   if (id === 'skeleton') return flyTo(ORGANS.bone.views[1].target, ORGANS.bone.views[1].dist);
+  if (id === 'nerves-system') return flyTo(ORGANS.nerves.views[1].target, ORGANS.nerves.views[1].dist, FRONT);
   if (id === 'brain') return flyTo(ORGANS.brain.views[1].target, ORGANS.brain.views[1].dist, ORGANS.brain.views[1].dir);
   if (s.organ === 'brain' && lvl === 5) return level === 5 ? undefined : flyTo(REFLEX_VIEW.target, REFLEX_VIEW.dist, REFLEX_VIEW.dir);
   // Head and neck parts: approach from the front-side view unless already there; brain parts: that level's view
   const dir = s.view ? v(s.view).normalize()
+    : s.organ === 'ear' ? FRONT
+    : s.organ === 'lymph' || s.organ === 'nerves' ? FRONT
     : s.organ === 'kidney' ? (lvl >= 2 ? FRONT : null)
     : s.organ === 'bone' ? (lvl === 3 ? FRONT : null)
     : s.organ === 'endo' || s.organ === 'digestive' || s.organ === 'vessel' || s.organ === 'eyes' ? FRONT
-    : s.organ === 'muscle' ? FRONT
+    : s.organ === 'muscle' || s.organ === 'reproductive' ? FRONT
     : s.organ === 'brain' ? (lvl !== level ? ORGANS.brain.views[lvl]?.dir : null)
       : s.organ === 'lungs' && s.levels.includes(4) && level !== 4 ? ORGANS.lungs.views[4].dir : null;
+  if (s.organ === 'reproductive' && L && lvl !== 3) femaleView = lvl === 2 || id === 'rep-female-system';
   if (L) flyTo(L.obj.getWorldPosition(new THREE.Vector3()), s.dist ?? ORGANS[s.organ].dist[lvl], dir);
+}
+
+// ECG trace of the card: two beats, a dot runs along in step with the heart (atria contract at 0, ventricles from 0.125 of the beat)
+const WAVES = [['P', 0.0, 0.028, 0.16], ['Q', 0.098, 0.008, -0.12], ['R', 0.117, 0.009, 1], ['S', 0.137, 0.009, -0.24], ['T', 0.4, 0.05, 0.28]];
+const ecgAt = p => WAVES.reduce((s, [, at, w, h]) => { const x = p - at - Math.round(p - at); return s + h * Math.exp(-(x * x) / (2 * w * w)); }, 0);
+function drawEcg(phase, beat) {
+  const g = $('c-ecg').getContext('2d'), W = 600, H = 180, Y = v => 128 - v * 92, X = b => (b / 2) * W;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#f3cfc8'; g.lineWidth = 1; g.beginPath();
+  for (let x = 0; x <= W; x += 20) { g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let y = 0; y <= H; y += 20) { g.moveTo(0, y); g.lineTo(W, y); }
+  g.stroke();
+  g.strokeStyle = '#a3261b'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
+  for (let x = 0; x <= W; x++) g.lineTo(x, Y(ecgAt(x / X(1) - 0.2))); // the beat starts a fifth in, so P is not cut
+  g.stroke();
+  g.fillStyle = '#202124'; g.font = '600 22px system-ui, sans-serif'; g.textAlign = 'center';
+  for (const [n, at, , h] of WAVES) for (const b of [0, 1]) g.fillText(n, X(b + 0.2 + at) + (n === 'Q' ? -13 : n === 'S' ? 15 : n === 'R' ? 18 : 0), n === 'R' ? 46 : h < 0 ? Y(h) + 24 : Y(h) - 12);
+  const b = ((beat % 2) + phase + 0.2) % 2;
+  g.fillStyle = '#1a73e8'; g.beginPath(); g.arc(X(b), Y(ecgAt(b - 0.2)), 8, 0, 7); g.fill();
 }
 
 function closeCard() {
@@ -482,6 +671,11 @@ renderer.domElement.addEventListener('pointerup', e => {
   down = null;
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
 
+  if (shownTopic) {
+    const hit = ray.intersectObjects(shownTopic.targets, false)[0];
+    if (hit) select(hit.object.userData.id);
+    return;
+  }
   if (organ === 'lungs') {
     const hit = ray.intersectObjects(lungs.targets, false).find(h =>
       shown(h.object) && unclipped(h) && h.object.material.opacity > 0.2 && h.object.material.visible !== false);
@@ -497,7 +691,12 @@ renderer.domElement.addEventListener('pointerup', e => {
   }
   if (organ === 'muscle') {
     const hit = ray.intersectObjects(muscles.targets, false).find(h => shown(h.object) && h.object.material.visible !== false && (level === 0 || h.object.material.opacity > 0.15));
-    if (hit) select(level === 0 ? 'muscular-system' : hit.object.userData.id);
+    if (hit) select(level === 0 ? 'muscular-system' : hit.object.userData.muscle);
+    return;
+  }
+  if (organ === 'vessel' && level === 2) {
+    const hit = ray.intersectObjects(blood.targets, false)[0];
+    if (hit) select(hit.object.userData.id);
     return;
   }
   if (organ === 'vessel') {
@@ -508,6 +707,25 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (organ === 'eyes') {
     const hit = ray.intersectObjects(eyes.targetsAt[level] ?? [], false).find(h => shown(h.object) && unclipped(h));
     if (hit) select(level === 0 ? 'eyes-system' : hit.object.userData.id);
+    return;
+  }
+  if (organ === 'nerves') {
+    let hit;
+    for (const [dx, dy] of e.pointerType === 'touch' ? [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]] : [[0, 0]]) {
+      ray.setFromCamera(new THREE.Vector2(((e.clientX + dx) / innerWidth) * 2 - 1, -((e.clientY + dy) / innerHeight) * 2 + 1), camera);
+      if ((hit = ray.intersectObjects(nerves.targetsAt[level] ?? [], false).find(h => shown(h.object)))) break;
+    }
+    if (hit) select(level === 0 ? 'nerves-system' : hit.object.userData.id);
+    return;
+  }
+  if (organ === 'lymph') {
+    const hit = ray.intersectObjects(lymph.targetsAt[level] ?? [], false).find(h => shown(h.object));
+    if (hit) select(level === 0 ? 'lymph-system' : hit.object.userData.id);
+    return;
+  }
+  if (organ === 'ear') {
+    const hit = ray.intersectObjects(ear.targetsAt[level] ?? [], false).find(h => shown(h.object));
+    if (hit) select(level === 0 ? 'ear-system' : hit.object.userData.id);
     return;
   }
   if (organ === 'digestive') {
@@ -525,17 +743,24 @@ renderer.domElement.addEventListener('pointerup', e => {
     if (hit) select(level === 0 ? 'skeleton' : hit.object.userData.id);
     return;
   }
+  if (organ === 'reproductive') {
+    // The organs are hidden in the Body view, so a tap on the body opens the system whose label is nearer
+    const hit = ray.intersectObjects(level === 0 ? [bodyCtrl.group] : reproductive.targetsAt[level] ?? [], level === 0).find(h => shown(h.object) && h.object.material.visible !== false && (level === 0 || h.object.material.opacity > 0.2));
+    const away = id => reproductive.anchors[id][0].pos.distanceTo(hit.point);
+    if (hit) select(level ? hit.object.userData.id : away('rep-male-system') < away('rep-female-system') ? 'rep-male-system' : 'rep-female-system');
+    return;
+  }
   if (organ === 'brain') {
     const hits = ray.intersectObjects([brain, brain, brain, brain, neuron, reflex][level]?.targets ?? [], false).filter(h => shown(h.object) && unclipped(h) &&
       h.object.material.visible !== false && (!h.object.material.transparent || h.object.material.opacity > 0.3));
     const hit = hits.find(h => h.object.userData.id !== 'effector') ?? hits[0]; // nerve paths inside the see-through quadriceps win
     if (!hit) return;
     const id = hit.object.userData.id, cord = CORD_IDS.includes(id);
-    select(level === 0 ? (cord ? 'spinal-cord' : 'brain') : level === 3 && !cord ? 'brain' : id);
+    select(level === 0 ? (cord ? 'spinal-cord' : 'brain') : level === 3 && !cord && !id.startsWith('cord-') && id !== 'dura-mater' ? 'brain' : id);
     return;
   }
 
-  const targets = level === 2 ? [...layer.inner, ...layer.outer] : layer.outer;
+  const targets = level === 2 ? [...layer.inner, ...layer.outer] : level === 1 ? [...layer.outer, ...sac.children] : layer.outer;
   const hit = ray.intersectObjects(targets, false).find(h => {
     if (!h.object.visible || h.object.material.opacity <= 0.2) return false;
     // Ignore hits on the clipped-away anterior portion of chamber walls when zoomed Inside
@@ -571,7 +796,10 @@ function flyTo(target, dist, viewDir, dur = 0.9) {
 }
 
 let crumbs = [];
-function setOrgan(o, flyThere = true) {
+async function setOrgan(o) {
+  if (await opened(o)) showOrgan(o);
+}
+function showOrgan(o, flyThere = true) {
   organ = o;
   const cfg = ORGANS[o];
   menu.setCurrent(o);
@@ -581,13 +809,14 @@ function setOrgan(o, flyThere = true) {
     onclick: () => { cfg.onCrumb?.(i); flyTo(cfg.views[i].target, cfg.views[i].dist, cfg.views[i].dir); },
   }));
   $('crumbs').replaceChildren(...crumbs);
-  for (const id of ['near-focus', 'flow', 'breath', 'air', 'graphs', 'cond', 'signal', 'urine', 'kcond', 'regions', 'contract', 'hormone', 'isolate', 'food', 'vflow']) $(id).hidden = !cfg.tools.includes(id);
+  for (const id of ['near-focus', 'flow', 'breath', 'air', 'graphs', 'cond', 'signal', 'urine', 'kcond', 'regions', 'contract', 'hormone', 'isolate', 'food', 'omentum', 'vflow']) $(id).hidden = !cfg.tools.includes(id);
   $('legend').hidden = !(o === 'heart' && flowOn);
   $('air-legend').hidden = !(o === 'lungs' && airOn);
   $('graph-panel').hidden = !(o === 'lungs' && graphsOn);
   dots.forEach(d => (d.visible = flowOn && o === 'heart'));
   closeCard();
   level = -1;
+  femaleView = false; // opens on the male view
   if (flyThere) flyTo(cfg.views[1].target, cfg.views[1].dist, cfg.views[1].dir);
 }
 
@@ -600,19 +829,21 @@ controls.addEventListener('start', () => {
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
 const toCam = new THREE.Vector3();
-let level = -1;
+let level = -1, shownTopic;
+const floorShadow = scene.getObjectByName('floor-shadow');
 let lastPhaseLabel = '';
 const smooth = THREE.MathUtils.smoothstep;
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', document.querySelector('.bar').offsetHeight + 'px')).observe(document.querySelector('.bar'));
-const menu = createMenu({ ORGANS, ALL, byId, onOrgan: o => setOrgan(o), onBody: () => { jointsOn = false; flyTo(BODY_VIEW.target, BODY_VIEW.dist); }, onSelect: select });
-setOrgan('heart', false);
+const menu = createMenu({ ORGANS, ALL, byId, onOrgan: setOrgan, onBody: () => { asked++; showLoading(''); jointsOn = false; flyTo(BODY_VIEW.target, BODY_VIEW.dist); }, onSelect: select });
+showOrgan('heart', false);
+start();
 
 let slowN = 0, slowT = 0;
 renderer.setAnimationLoop(() => {
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
   // Adaptive resolution: if 90 frames average > 30 ms, step the pixel ratio down (never back up)
-  if (raw < 0.25 && $('loading').hidden) {
+  if (raw < 0.25 && $('loading').hidden && !building) {
     slowT += raw;
     if (++slowN === 90) {
       if (slowT / 90 > 0.03 && pixelRatio > (COARSE ? 0.75 : 1)) {
@@ -636,7 +867,18 @@ renderer.setAnimationLoop(() => {
 
   const d = camera.position.distanceTo(controls.target);
   let lv, far = 0;
-  if (organ === 'heart') {
+  floorShadow.visible = Math.abs(controls.target.x + 2.2) < 45; // not behind the magnified views beside the body
+  shownTopic = topics.find(T => T.organ === organ && controls.target.distanceTo(T.center) < Math.max(...T.size) * 0.8);
+  for (const T of topics) T.group.visible = T === shownTopic;
+  if (shownTopic) {
+    lv = shownTopic.level;
+    bodyCtrl.setOpacityFactor(0, 0, 0, 0, { bone: 0, muscle: 0, vessel: 0 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = false;
+    lungs.setDisplayState({ organ, level: lv, farT: 0, airT: 0, selected });
+    shownTopic.update(dt);
+  } else if (organ === 'heart') {
     // Zoom level from camera distance in cm: body > heart > inside cutaway
     const farT = smooth(d, 48, 88);
     const nearT = 1 - smooth(d, 19, 27);
@@ -655,7 +897,7 @@ renderer.setAnimationLoop(() => {
     // Nose & throat (4) = zoomed in on the head and neck: skull fades to a ghost, larynx is cut open
     const nearInset = controls.target.distanceTo(INSET) < 25;
     const nearHead = !nearInset && controls.target.y > 11 && d < 60;
-    const bodyT = smooth(d, 110, 200);
+    const bodyT = nearInset ? 0 : smooth(d, 110, 200); // the body never shows behind an inset, from any side
     far = bodyT;
     const airT = nearInset ? 0 : 1 - smooth(d, 42, 56);
     lv = nearInset ? 3 : nearHead ? 4 : d > 110 ? 0 : d >= 50 ? 1 : 2;
@@ -668,7 +910,7 @@ renderer.setAnimationLoop(() => {
     // Kidneys: body > kidneys + urinary tract (skeleton ghosted) > sectioned kidney inset > nephron inset
     const nearNeph = controls.target.distanceTo(NEPHRON_C) < 38, nearIns = !nearNeph && controls.target.distanceTo(KIDNEY_INSET) < 24;
     lv = nearNeph ? 3 : nearIns ? 2 : d > 110 ? 0 : 1;
-    const bodyT = smooth(d, 110, 200);
+    const bodyT = lv > 1 ? 0 : smooth(d, 110, 200);
     far = bodyT;
     bodyCtrl.setOpacityFactor(...[[bodyT, bodyT, bodyT, undefined], [0.08, 0.05, 0, 0.5], [0, 0, 0, 0], [0, 0, 0, 0]][lv]);
     setDisplayState(0, false);
@@ -708,12 +950,12 @@ renderer.setAnimationLoop(() => {
   } else if (organ === 'vessel') {
     // Vessels: body (vessels ghosted like everywhere) > every vessel solid, skeleton ghosted, heart kept as the source
     const mt = smooth(d, 238, 262);
-    lv = d > 250 ? 0 : 1;
+    lv = controls.target.distanceTo(BLOOD_C) < 30 ? 2 : d > 250 ? 0 : 1;
     far = lv === 0 ? mt : 0;
-    bodyCtrl.setOpacityFactor(far, far, far, undefined, { bone: lv === 0 ? 1 : 0.3, muscle: lv === 0 ? 0.55 * mt : 0.12, vessel: lv === 0 ? undefined : 0.95 });
+    bodyCtrl.setOpacityFactor(far, far, far, undefined, { bone: [1, 0.3, 0][lv], muscle: lv === 0 ? 0.55 * mt : lv === 1 ? 0.12 : 0, vessel: [undefined, 0.95, 0][lv] });
     setDisplayState(0, false);
     for (const m of layer.inner) m.visible = false;
-    heart.visible = true;
+    heart.visible = lv < 2;
     lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
   } else if (organ === 'eyes') {
     const section = controls.target.distanceTo(EYE_SECTION) < 35, mt = smooth(d, 80, 110);
@@ -721,6 +963,36 @@ renderer.setAnimationLoop(() => {
     far = lv === 0 ? mt : 0;
     bodyCtrl.setOpacityFactor(far, far, lv === 1 ? 0.12 : far, undefined,
       { bone: lv === 0 ? 1 : lv === 1 ? 0.07 : 0, muscle: lv === 0 ? 0.55 * mt : 0 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'nerves') {
+    // Nerves: body (nerves faint) > every nerve solid, skeleton and muscles ghosted
+    const mt = smooth(d, 238, 262);
+    lv = nerveLevel(controls.target, d);
+    far = lv === 0 ? mt : 0;
+    bodyCtrl.setOpacityFactor(far, far, far, undefined, { bone: lv === 0 ? 1 : 0.22, muscle: lv === 0 ? 0.55 * mt : 0.06 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'lymph') {
+    // body > parts in place (soft body hidden, skeleton ghosted) > magnified inset beside the body
+    const inset = controls.target.distanceTo(NODE_C) < 30, mt = smooth(d, 165, 215);
+    lv = inset ? 2 : d > 190 ? 0 : 1;
+    far = lv === 0 ? mt : 0;
+    bodyCtrl.setOpacityFactor(far, far, far, far, { bone: [1, 0.3, 0][lv], muscle: lv === 0 ? 0.55 * mt : 0 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'ear') {
+    // body > parts in place (soft body hidden, skeleton ghosted) > magnified inset beside the body
+    const inset = controls.target.distanceTo(EAR_C) < 35, mt = smooth(d, 80, 140);
+    lv = inset ? 2 : d > 80 ? 0 : 1;
+    far = lv === 0 ? mt : 0;
+    bodyCtrl.setOpacityFactor(far, far, far, far, { bone: [1, 0.25, 0][lv], muscle: lv === 0 ? 0.55 * mt : 0 });
     setDisplayState(0, false);
     for (const m of layer.inner) m.visible = false;
     heart.visible = lv === 0;
@@ -735,6 +1007,18 @@ renderer.setAnimationLoop(() => {
     for (const m of layer.inner) m.visible = false;
     heart.visible = lv === 0;
     lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'reproductive') {
+    const atDetail = controls.target.distanceTo(REPRODUCTIVE_VIEWS[3]) < (innerWidth / innerHeight < 0.7 ? 50 : 30); // phone: one tall column
+    const mt = smooth(d, 160, 205);
+    lv = atDetail ? 3 : d > 190 ? 0 : femaleView ? 2 : 1;
+    far = lv === 0 ? mt : 0;
+    const context = lv === 1 ? 0.07 : lv === 2 ? 0.09 : far;
+    bodyCtrl.setOpacityFactor(context, context, context, undefined,
+      { bone: lv === 0 ? 1 : lv === 1 ? 0.38 : lv === 2 ? 0.48 : 0, muscle: lv === 0 ? 0.55 * mt : lv === 1 ? 0.12 : lv === 2 ? 0.16 : 0 });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
   } else {
     // Brain: body > brain in the skull (meninges cut back) > mid-sagittal section > spinal cord + nerves;
     // Neuron = magnified inset beside the body; Reflex arc = looking at the right leg
@@ -742,7 +1026,7 @@ renderer.setAnimationLoop(() => {
     const nearNeuron = tg.distanceTo(NEURON_CENTER) < 30;
     const legView = !nearNeuron && tg.x < -7 && tg.y < -36 && tg.y > -105 && d < 190; // right leg only, not the midline cord
     lv = nearNeuron ? 4 : legView ? 5 : head && d < 34 ? 2 : head && d < 110 ? 1 : d < 120 ? 3 : 0;
-    const bodyT = smooth(d, 110, 200);
+    const bodyT = nearNeuron ? 0 : smooth(d, 110, 200);
     far = bodyT;
     // body fade factors per level: [whole body, thorax, head + neck, vertebral column]
     const F = [[bodyT, bodyT, 0.3 * bodyT + 0.12, 0.35 * bodyT + 0.12], [0, 0, 0.16, 0.16], [0, 0, 0.07, 0.07], [0, 0.06, 0.1, 0.42],
@@ -759,7 +1043,12 @@ renderer.setAnimationLoop(() => {
   eyes.setDisplayState({ organ, level: lv });
   endo.setDisplayState({ organ, level: lv });
   muscles.setDisplayState({ organ, level: lv, selected, isolate: isolateOn });
-  digestive.setDisplayState({ organ, level: lv });
+  digestive.setDisplayState({ organ, level: lv, omentum: omentumOn || selected === 'greater-omentum' });
+  reproductive.setDisplayState({ organ, level: lv });
+  ear.setDisplayState({ organ, level: lv });
+  lymph.setDisplayState({ organ, level: lv });
+  nerves.setDisplayState({ organ, level: lv });
+  blood.group.visible = organ === 'vessel' && lv === 2;
   neuron.group.visible = organ === 'brain' && lv === 4;
   const neuronPhase = neuron.update(dt, { on: signalOn, selected });
   const reflexPhase = reflex.update(dt, { on: signalOn, active: organ === 'brain' && lv === 5, selected });
@@ -767,7 +1056,9 @@ renderer.setAnimationLoop(() => {
 
   if (lv !== level) {
     level = lv;
-    crumbs.forEach((b, i) => b.classList.toggle('active', i === level));
+    crumbs.forEach((b, i) => b.classList.toggle('active', i === (ORGANS[organ].tabs?.[level] ?? level)));
+    const on = crumbs[ORGANS[organ].tabs?.[level] ?? level], row = on?.parentElement; // phone: the tab row scrolls
+    row?.scrollTo({ left: on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
   }
 
   // Show labels for this organ + zoom level, hiding heart ones on the far side of the heart
@@ -781,26 +1072,39 @@ renderer.setAnimationLoop(() => {
     }
     const detailVisible = !L.s.kneeDetail || selected === L.s.id ||
       (!selected && ['medial-meniscus', 'anterior-cruciate-ligament'].includes(L.s.id));
-    const on = L.organ === organ && L.levels.includes(level) && (level === 0 || facing) && d <= (L.s.maxD ?? Infinity) && detailVisible;
+    const on = L.organ === organ && L.levels.includes(level) && (level === 0 || facing) && d <= (L.s.maxD ?? Infinity) && detailVisible && (L.s.id !== 'greater-omentum' || omentumOn || selected === L.s.id);
     L.el.classList.toggle('show', on);
     L.obj.visible = on; // CSS2DRenderer skips hidden objects: ~550 labels would otherwise be re-projected every frame
   }
 
+  sac.visible = organ === 'heart' && level === 1;
   const phase = updateCycle(t, dt, flowOn && organ === 'heart');
+  if (selected === 'ecg') drawEcg(phase, Math.floor(t / 0.8));
   const kid = kidney.update(dt, { on: urineOn, active: organ === 'kidney' });
   const ves = vessels.update(dt, { on: vflowOn, active: organ === 'vessel', level });
   const eyePhase = eyes.update(dt, nearFocus);
   const dig = digestive.update(dt, { on: foodOn, active: organ === 'digestive', level });
+  const ears = ear.update(dt, { active: organ === 'ear', level });
+  const nrv = nerves.update(dt, { level });
+  const lym = lymph.update(dt, { active: organ === 'lymph', level });
   const end = endo.update(dt, { on: hormoneOn, active: organ === 'endo', level });
   const bon = bones.update(dt, { on: contractOn, active: organ === 'bone', level, t });
   const breath = lungs.update(dt, { breathing: breathOn, airflow: airOn, active: organ === 'lungs' });
   if (graphsOn && organ === 'lungs') graphs.draw(dt, breath.v, graphMode);
   const cond = $('cond').value === 'healthy' ? '' : `${$('cond').selectedOptions[0].text} · `;
   const kcond = $('kcond').value === 'healthy' ? '' : `${$('kcond').selectedOptions[0].text} · `;
-  const phaseLabel = organ === 'eyes'
+  const phaseLabel = shownTopic
+    ? shownTopic.status
+    : organ === 'eyes'
     ? (level === 2 ? eyePhase.text : 'Eyes · select a structure or open Eye section')
     : organ === 'vessel'
-    ? ves.text
+    ? (level === 2 ? 'Red cells carry O₂ · white cells defend · platelets start clotting' : ves.text)
+    : organ === 'nerves'
+    ? nrv.text
+    : organ === 'lymph'
+    ? lym.text
+    : organ === 'ear'
+    ? ears.text
     : organ === 'digestive'
     ? dig.text
     : organ === 'muscle'
@@ -809,13 +1113,15 @@ renderer.setAnimationLoop(() => {
     ? end.text
     : organ === 'bone'
     ? ['206 bones · axial 80 + appendicular 126 · tap the skeleton', 'Skeleton · muscles pull on bones, joints are the fulcrum',
-      'Joints · fibrous (fixed) · cartilaginous (slight) · synovial (free) · right side shown', bon.text][level]
+      'Joints · fibrous (fixed) · cartilaginous (slight) · synovial (free)', bon.text][level]
     : organ === 'kidney'
     ? kcond + [kid.text, kid.text, 'Urine path: papilla → minor calyx → major calyx → renal pelvis → ureter',
       'GFR 125 mL/min (180 L/day) · 99 % reabsorbed · 1–1.5 L urine/day'][level]
     : organ === 'brain'
     ? ['Central neural system = brain + spinal cord', 'Brain in the cranium · meninges cut back in steps',
       'Mid-sagittal section · forebrain, midbrain, hindbrain', 'Spinal cord · 31 pairs of spinal nerves', neuronPhase, reflexPhase][level]
+    : organ === 'reproductive'
+    ? ['Male and female reproductive anatomy', 'Male reproductive system · testes, ducts and accessory glands', 'Female reproductive system · ovaries, tubes, uterus and vagina', 'Magnified reproductive organs · uterus, prostate, breast and placenta cut open; gametes and seminiferous tubule'][level]
     : organ === 'lungs'
     ? cond + (level === 3
       ? 'Gas exchange · O₂ in, CO₂ out by diffusion'
@@ -834,6 +1140,7 @@ renderer.setAnimationLoop(() => {
 
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
+  layoutLabels(labels, selected);
 });
 
 addEventListener('resize', () => {
@@ -841,5 +1148,6 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelRenderer.setSize(innerWidth, innerHeight);
+  for (const L of labels) L.w = L.h = 0; // measure again
 });
 

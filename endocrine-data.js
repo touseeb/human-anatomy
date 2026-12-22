@@ -18,7 +18,7 @@ export const ENDO_STRUCTURES = [
     related: ['hypothalamus-gland', 'adenohypophysis', 'neurohypophysis', 'pineal', 'thyroid', 'parathyroid', 'thymus', 'adrenal-gland', 'pancreas', 'testis', 'ovary'],
   },
   {
-    id: 'hypothalamus-gland', view: [1, 0.15, 0.3], name: 'Hypothalamus', kind: 'Gland', levels: [1], dist: 22,
+    id: 'hypothalamus-gland', view: [1, 0.15, 0.3], name: 'Hypothalamus', kind: 'Gland', levels: [1], dist: 14,
     specs: 'Base of the forebrain (diencephalon) · ~4 g · sits just above the pituitary',
     func: 'Controls the pituitary. It makes releasing hormones, which switch pituitary hormones on, and inhibiting hormones, which switch them off. It also makes oxytocin and vasopressin.',
     how: 'Neurons of the hypothalamus release releasing and inhibiting hormones into a portal blood vessel that runs to the anterior pituitary. Oxytocin and vasopressin are made in its neurons and travel down their axons to the posterior pituitary, where they are stored and released.',
@@ -30,7 +30,7 @@ export const ENDO_STRUCTURES = [
     related: ['adenohypophysis', 'neurohypophysis', 'feedback-loop', 'posterior-pituitary-hormones'],
   },
   {
-    id: 'adenohypophysis', view: [1, 0.15, 0.3], name: 'Anterior pituitary (adenohypophysis)', short: 'Anterior pituitary', kind: 'Gland', levels: [1], dist: 22,
+    id: 'adenohypophysis', view: [1, 0.15, 0.3], name: 'Anterior pituitary (adenohypophysis)', short: 'Anterior pituitary', kind: 'Gland', levels: [1], dist: 14,
     specs: 'Front lobe of the pituitary, in the sella turcica · whole gland ~0.5 g, pea-sized',
     func: 'Makes growth hormone, prolactin, TSH, ACTH, LH and FSH. Four of these control other endocrine glands, so it is called the master gland.',
     how: 'It is controlled by hypothalamic releasing and inhibiting hormones. Its tropic hormones (TSH, ACTH, LH, FSH) stimulate the thyroid, adrenal cortex and gonads, and the hormones of those glands in turn slow the pituitary and hypothalamus by negative feedback.',
@@ -42,7 +42,7 @@ export const ENDO_STRUCTURES = [
     related: ['hypothalamus-gland', 'neurohypophysis', 'anterior-pituitary-hormones', 'feedback-loop', 'gigantism-dwarfism', 'thyroid', 'adrenal-gland'],
   },
   {
-    id: 'neurohypophysis', view: [1, 0.15, 0.3], name: 'Posterior pituitary (neurohypophysis)', short: 'Posterior pituitary', kind: 'Gland', levels: [1], dist: 22,
+    id: 'neurohypophysis', view: [1, 0.15, 0.3], name: 'Posterior pituitary (neurohypophysis)', short: 'Posterior pituitary', kind: 'Gland', levels: [1], dist: 14,
     specs: 'Back lobe of the pituitary (pars nervosa) · stores and releases 2 hormones',
     func: 'Stores and releases oxytocin and vasopressin (ADH), which are made in the hypothalamus.',
     how: 'The hormones are made in neuron cell bodies in the hypothalamus and pass down axons into this lobe. A nerve signal from the hypothalamus makes the lobe release them into the blood.',
@@ -54,7 +54,7 @@ export const ENDO_STRUCTURES = [
     related: ['hypothalamus-gland', 'adenohypophysis', 'posterior-pituitary-hormones', 'diabetes-insipidus'],
   },
   {
-    id: 'pineal', view: [1, 0.15, 0.3], name: 'Pineal gland', kind: 'Gland', levels: [1], dist: 22,
+    id: 'pineal', view: [1, 0.15, 0.3], name: 'Pineal gland', kind: 'Gland', levels: [1], dist: 14,
     specs: 'Small, pine-cone shaped · on the back of the forebrain (roof of the third ventricle) · ~0.1 g',
     func: 'Secretes melatonin, which helps set the 24-hour (diurnal) rhythm of sleep and waking, body temperature, and the timing of puberty.',
     how: 'Melatonin output is high at night and low in daylight, so the gland acts as a body clock tuned to light. It also affects metabolism, pigmentation and the menstrual cycle.',
@@ -79,7 +79,7 @@ export const ENDO_STRUCTURES = [
     related: ['parathyroid', 'thyroid-hormones', 'goitre', 'cretinism', 'graves', 'adenohypophysis', 'feedback-loop'],
   },
   {
-    id: 'parathyroid', name: 'Parathyroid glands', kind: 'Gland', levels: [1], dist: 18,
+    id: 'parathyroid', view: [0.25, 0.15, -1], name: 'Parathyroid glands', kind: 'Gland', levels: [1], dist: 14,
     specs: 'Four small glands (2 on the back of each thyroid lobe) · ~30–40 mg each, about the size of a grain of rice',
     func: 'Secrete parathyroid hormone (PTH), which raises blood calcium.',
     how: 'PTH acts on bone to release Ca²⁺ and on the kidney to reabsorb it, and it increases calcium uptake from food. When blood Ca²⁺ falls PTH rises, and it falls again once Ca²⁺ is back to normal.',
@@ -130,7 +130,7 @@ export const ENDO_STRUCTURES = [
   },
   {
     id: 'islets', name: 'Islets of Langerhans', kind: 'Gland', levels: [2], dist: 40,
-    specs: 'Magnified ×100 · schematic · a real islet is ~0.1–0.2 mm across · α-cells ~25 %, β-cells ~60 %, δ-cells ~10 %',
+    specs: 'Magnified ×2 000 here, model · a real islet is ~0.1–0.2 mm across · α-cells ~30 %, β-cells ~60 %, δ-cells ~10 %',
     func: 'Clusters of hormone-making cells scattered through the pancreas, each laced with capillaries that carry insulin and glucagon away.',
     how: 'The cells in an islet detect glucose in the blood passing through. After a meal β-cells release insulin; between meals α-cells release glucagon. Each hormone shuts down the signal that caused it (negative feedback).',
     points: [

@@ -1,0 +1,112 @@
+// Content for each tappable structure of the ear (NCERT Class 11 "Neural Control and Coordination", sense organs).
+// levels: 0 = body, 1 = ears in place, 2 = left middle and inner ear magnified ×16. levels: [] = text card opened from "Related"
+// links or the menu. card: true = no mesh of its own (the outer ear and the organ of Corti have no mesh in the app).
+
+export const EAR_STRUCTURES = [
+  {
+    id: 'ear-system', name: 'Ear', kind: 'Organ', levels: [0], card: true,
+    specs: 'Outer, middle and inner ear · hearing and balance',
+    func: 'Hearing and keeping the balance of the body.',
+    how: 'The outer ear collects sound, the middle ear passes its vibrations on, and the inner ear turns them into nerve impulses. Other parts of the inner ear sense the position and movement of the head.',
+    points: ['Three parts: outer, middle and inner ear', 'The inner ear lies inside the temporal bone'],
+    related: ['ear-pinna', 'ear-tympanum', 'ear-malleus', 'ear-cochlea', 'ear-hearing', 'ear-vestibule'],
+  },
+  {
+    id: 'ear-tympanum', name: 'Eardrum (tympanic membrane)', short: 'Eardrum', kind: 'Membrane', levels: [1, 2],
+    specs: 'Thin membrane about 1 cm across, between the outer and middle ear',
+    func: 'Vibrates when sound waves strike it.',
+    how: 'It is made of connective tissue, covered with skin outside and mucous membrane inside. The handle of the malleus is fixed to it.',
+    points: ['Also called the tympanum', 'Separates the external auditory canal from the middle ear'],
+    related: ['ear-pinna', 'ear-malleus', 'ear-hearing'],
+  },
+  {
+    id: 'ear-malleus', name: 'Malleus (hammer)', short: 'Malleus', kind: 'Bone', levels: [1, 2],
+    specs: 'First ear ossicle, attached to the eardrum',
+    func: 'Takes vibrations from the eardrum to the incus.',
+    how: 'Its long handle moves in and out with the eardrum and its head rocks against the incus.',
+    points: ['Three ossicles: malleus, incus, stapes, linked in a chain'],
+    related: ['ear-incus', 'ear-tympanum'],
+  },
+  {
+    id: 'ear-incus', name: 'Incus (anvil)', short: 'Incus', kind: 'Bone', levels: [1, 2],
+    specs: 'Middle ear ossicle',
+    func: 'Passes vibrations from the malleus to the stapes.',
+    how: 'The three bones work as levers that increase the force of the vibrations.',
+    points: ['The ossicles increase the efficiency of passing sound to the inner ear'],
+    related: ['ear-malleus', 'ear-stapes'],
+  },
+  {
+    id: 'ear-stapes', name: 'Stapes (stirrup)', short: 'Stapes', kind: 'Bone', levels: [1, 2],
+    specs: 'About 3 mm · the smallest bone of the body',
+    func: 'Pushes on the oval window of the cochlea.',
+    how: 'Its flat base fits the oval window, so its movements set the fluid of the inner ear moving.',
+    points: ['Stirrup-shaped'],
+    related: ['ear-incus', 'ear-cochlea'],
+  },
+  {
+    id: 'ear-eustachian-tube', name: 'Eustachian tube (auditory tube)', short: 'Eustachian tube', kind: 'Tube', levels: [1], dist: 20,
+    specs: 'Connects the middle ear cavity with the pharynx · the short bony end by the middle ear is missing from the 3D model',
+    func: 'Keeps air pressure equal on both sides of the eardrum.',
+    how: 'It opens when you swallow or yawn and lets air in or out of the middle ear: the "pop" in your ears on a flight.',
+    points: ['Also a route for throat infections to reach the middle ear'],
+    related: ['ear-tympanum'],
+  },
+  {
+    id: 'ear-nerve', name: 'Auditory nerve (vestibulocochlear, VIII)', short: 'Auditory nerve', kind: 'Nerve', levels: [1], dist: 18,
+    specs: '8th cranial nerve · cochlear and vestibular branches',
+    func: 'Carries hearing and balance signals to the brain.',
+    how: 'The cochlear branch goes to the auditory cortex by way of the brain stem. The vestibular branch helps the brain control balance and posture.',
+    points: ['It starts at the inner ear: the cochlea and the vestibular apparatus'],
+    related: ['ear-cochlea', 'ear-vestibule'],
+  },
+  {
+    id: 'ear-cochlea', name: 'Cochlea', kind: 'Inner ear', levels: [1, 2],
+    specs: 'Coiled part of the labyrinth, filled with fluid · the model is its outer shape from an MRI scan, so the separate turns look merged',
+    func: 'The organ of hearing.',
+    how: 'Reissner’s and basilar membranes divide it into three canals: scala vestibuli, scala media and scala tympani. The outer canals hold perilymph and the scala media holds endolymph.',
+    points: ['Scala vestibuli ends at the oval window, scala tympani at the round window'],
+    related: ['ear-organ-of-corti', 'ear-stapes', 'ear-hearing'],
+  },
+  {
+    id: 'ear-semicircular-canals', name: 'Semicircular canals', kind: 'Inner ear', levels: [1, 2],
+    specs: 'Three canals at right angles to each other',
+    func: 'Sense turning movements of the head.',
+    how: 'Each canal has a swelling, the ampulla, with a ridge of hair cells (crista ampullaris) that bends when the fluid lags behind.',
+    points: ['Part of the vestibular apparatus'],
+    related: ['ear-vestibule', 'ear-nerve'],
+  },
+  {
+    id: 'ear-vestibule', name: 'Vestibular apparatus', short: 'Vestibule', kind: 'Inner ear', levels: [1, 2],
+    specs: 'Three semicircular canals plus the otolith organ (utricle and saccule), which lies in the vestibule marked here',
+    func: 'Balance and posture.',
+    how: 'The utricle and saccule have a ridge called the macula, whose hair cells sense gravity and straight-line movement.',
+    points: ['It has no role in hearing'],
+    related: ['ear-semicircular-canals', 'ear-nerve'],
+  },
+
+  // ---------- text cards: no mesh ----------
+  {
+    id: 'ear-pinna', name: 'Outer ear (pinna and auditory canal)', short: 'Outer ear', kind: 'Outer ear', levels: [], card: true,
+    specs: 'Pinna plus external auditory meatus, which ends at the eardrum · no 3D mesh',
+    func: 'Collects sound waves and channels them to the eardrum.',
+    how: 'The skin of the pinna and canal has fine hairs and wax-secreting glands that trap dust.',
+    points: ['The canal leads inwards up to the tympanic membrane'],
+    related: ['ear-tympanum'],
+  },
+  {
+    id: 'ear-organ-of-corti', name: 'Organ of Corti', kind: 'Inner ear', levels: [], card: true,
+    specs: 'Sits on the basilar membrane · no 3D mesh',
+    func: 'Turns vibrations into nerve impulses.',
+    how: 'Hair cells are its sound receptors. Their stereocilia bend against the tectorial membrane above them, and this starts impulses in the auditory nerve.',
+    points: ['Hair cells are arranged in rows along the cochlea'],
+    related: ['ear-cochlea', 'ear-nerve'],
+  },
+  {
+    id: 'ear-hearing', name: 'Mechanism of hearing', short: 'Hearing', kind: 'Process', levels: [], card: true,
+    specs: 'Sound → vibration → fluid waves → nerve impulse',
+    func: 'How sound is heard.',
+    how: 'The pinna sends sound waves to the eardrum. Its vibrations pass along malleus, incus and stapes to the oval window, making waves in the cochlear fluid. The waves ripple the basilar membrane, the hair cells bend against the tectorial membrane, and impulses travel along the auditory nerve to the auditory cortex.',
+    points: ['Pinna → canal → eardrum → ossicles → oval window → cochlea → nerve → brain'],
+    related: ['ear-tympanum', 'ear-stapes', 'ear-cochlea', 'ear-organ-of-corti', 'ear-nerve'],
+  },
+];

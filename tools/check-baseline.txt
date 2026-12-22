@@ -1,0 +1,26 @@
+# Baseline before REALISM_PLAN step 2, 2026-12-22. Fresh load of the app, then:
+#   (0,eval)(await (await fetch('/tools/check-placement.js')).text()); await checkPlacement(SPEC)
+# Values move a little between runs (bladder fills, lungs breathe, ~70 sample points).
+# "0.5 cm FAIL (max 0.5)": the value shown is rounded; the real one is just over the limit.
+bladder: -3.0,-41.5,2.2 off by 5.6 cm FAIL
+left-kidney: 4.1,-22.1,-2.5 off by 2.4 cm FAIL
+left-kidney inside large-intestine: 7% FAIL (max 3%)
+left-upper-lobe: 3.9,-1.5,-1.4 off by 3.4 cm FAIL
+left-ventricle inside left-lower-lobe: 0% OK
+left-ventricle inside left-upper-lobe: 46% FAIL (max 3%)
+liver inside right-lower-lobe: 0% OK
+oesophagus to stomach: 0.0 cm OK
+pineal: -2.2,31.4,-6.1 off by 2.5 cm FAIL
+rep-cervix to rep-vagina: 0.3 cm FAIL (max 0.3)
+rep-prostate to bladder: 3.6 cm FAIL (max 0.5)
+rep-uterus inside large-intestine: 7% FAIL (max 3%)
+rep-uterus to rep-cervix: 0.6 cm FAIL (max 0.3)
+rep-vagina inside large-intestine: 19% FAIL (max 3%)
+right-atrium inside right-middle-lobe: 3% OK
+right-kidney: -8.5,-22.4,-4.0 off by 1.7 cm FAIL
+small-intestine inside bladder: 23% FAIL (max 3%)
+stomach inside left-lower-lobe: 10% FAIL (max 3%)
+thymus inside left-upper-lobe: 20% FAIL (max 3%)
+thyroid: -1.9,10.2,-0.9 off by 6.0 cm FAIL
+thyroid inside trachea: 6% FAIL (max 3%)
+ureter to bladder: 0.5 cm FAIL (max 0.5)

@@ -3,3 +3,4 @@ video/
 node_modules/
 *.log
 __pycache__/
+tools/atlas/src/

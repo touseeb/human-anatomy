@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildTaperedTube } from './geom-helpers.js';
+import { buildTaperedTube, packedCell, packedReach } from './geom-helpers.js';
 
 /**
- * Magnified (~×150, schematic) alveolus inset placed beside the body, since a real alveolus
+ * Magnified (~×70, model) alveolus inset placed beside the body, since a real alveolus
  * (~0.2 mm) cannot be seen at 1:1 cm scale. Shows a terminal bronchiole → alveolar duct →
  * alveolar sacs wrapped in capillaries, one alveolus cut open (type II cells, surfactant,
  * macrophage), and below it a further-magnified diffusion membrane with O₂/CO₂ and RBCs.
@@ -66,48 +66,25 @@ export function createAlveolusInset() {
     const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), th = i * 2.39996;
     return V(Math.cos(th) * r, y, Math.sin(th) * r);
   };
-  const SEPTUM = 0.04;
   const cells = [];
   SAC_CENTERS.forEach((c, si) => {
     const back = DUCT.clone().sub(c).normalize();
-    for (let i = 0; i < 14; i++) {
-      const d = fib(i, 14);
-      if (d.dot(back) > 0.55) continue; // leave the duct opening free
-      cells.push({ c: c.clone().addScaledVector(d, 1.45), r: 1.05 + ((i * 7 + si * 3) % 5) * 0.09, s: i + si * 5, sac: si });
+    for (let i = 0; i < 24; i++) {
+      const d = fib(i, 24);
+      if (d.dot(back) > 0.6) continue; // leave the duct opening free
+      cells.push({ c: c.clone().addScaledVector(d, 1.72 + 0.08 * Math.sin(i * 2.3 + si)), r: 0.86 + ((i * 7 + si * 3) % 5) * 0.045, s: i + si * 5, sac: si });
     }
   });
-  const dirV = V(0, 0, 0);
-  function cellPoint(cell, dir, all, bulge = 0.07) {
-    const r = cell.r * (1 + bulge * noise(dir.x * 1.6, dir.y * 1.6, dir.z * 1.6, cell.s));
-    const p = cell.c.clone().addScaledVector(dir, r);
-    for (const o of all) {
-      if (o === cell) continue;
-      const d = dirV.copy(o.c).sub(cell.c), L = d.length();
-      if (L > cell.r + o.r || L < Math.abs(cell.r - o.r)) continue;
-      const n = d.divideScalar(L), a = (L * L + cell.r * cell.r - o.r * o.r) / (2 * L) - SEPTUM;
-      const t = p.clone().sub(cell.c).dot(n);
-      if (t > a) p.addScaledVector(n, a - t);
-    }
-    return p;
-  }
-  const ico = (detail) => new THREE.IcosahedronGeometry(1, detail);
+  const GAP = 0.018; // half of a shared wall
   const CELL_TINT = [new THREE.Color(0xf3b9b5), new THREE.Color(0xe9a29f), new THREE.Color(0xf7cdc6)];
-  function cellGeo(cell, all, detail = 3, bulge = 0.07) {
-    const g = ico(detail), p = g.attributes.position, col = new Float32Array(p.count * 3), v = V(0, 0, 0), c = new THREE.Color();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).normalize();
-      const q = cellPoint(cell, v, all, bulge);
-      p.setXYZ(i, q.x, q.y, q.z);
-      // mottled tint: rosier near the septa (more capillary blood), paler across the open faces
+  const cellGeo = (cell, all, detail = 6, rough = 0.05) => {
+    const c = new THREE.Color();
+    // mottled tint: rosier near the septa (more capillary blood), paler across the open faces
+    return packedCell(cell, all, { detail, gap: GAP, rough, tint: q => {
       const k = 0.5 + 0.5 * noise(q.x * 2.2, q.y * 2.2, q.z * 2.2, cell.s);
-      c.lerpColors(CELL_TINT[0], k > 0.5 ? CELL_TINT[2] : CELL_TINT[1], Math.abs(k - 0.5) * 1.2).toArray(col, i * 3);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.deleteAttribute('uv'); g.deleteAttribute('normal');
-    const m = mergeVertices(g, 1e-4);
-    m.computeVertexNormals();
-    return m;
-  }
+      return c.lerpColors(CELL_TINT[0], k > 0.5 ? CELL_TINT[2] : CELL_TINT[1], Math.abs(k - 0.5) * 1.2);
+    } });
+  };
   const alvMat = mat(0xffffff, { vertexColors: true, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2, sheen: 0.8, sheenColor: new THREE.Color(0xffe6e6), opacity: 0.86 });
   const alvCenters = cells.map(k => [k.c, k.r]);
   const alvCluster = reg('alveoli', new THREE.Mesh(mergeGeometries(cells.map(k => cellGeo(k, cells))), alvMat), sacs);
@@ -116,7 +93,7 @@ export function createAlveolusInset() {
   const CUT = V(2.6, 0.2, 2.5), CUT_R = 2.1;
   const cutCell = { c: CUT, r: CUT_R, s: 11 };
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), INSET_CENTER.z + CUT.z + 0.15);
-  reg('alveoli', new THREE.Mesh(cellGeo(cutCell, [], 4, 0.05), mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane], roughness: 0.4, clearcoat: 0.5, opacity: 0.92 })), sacs);
+  reg('alveoli', new THREE.Mesh(cellGeo(cutCell, [], 12, 0.04), mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane], roughness: 0.4, clearcoat: 0.5, opacity: 0.92 })), sacs);
   // Rim of the cut: a wavy, thin torn edge rather than a perfect ring
   const rimGeo = new THREE.TorusGeometry(CUT_R * 0.985, 0.07, 8, 96);
   { const p = rimGeo.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), k = 1 + 0.045 * noise(Math.cos(a) * 2, Math.sin(a) * 2, 0, 3); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i)); } }
@@ -159,29 +136,26 @@ export function createAlveolusInset() {
   const oxy = (x, y) => THREE.MathUtils.smoothstep(y + 0.25 * x, -2.5, 3);
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  // Chicken-wire of vessels: random edges of a coarse icosphere, each bent onto the polyhedral wall (capillaries run in the septa)
-  const coarse = ico(1), cp = coarse.attributes.position;
-  const edges = new Map();
-  for (let i = 0; i < cp.count; i += 3) for (let k = 0; k < 3; k++) {
-    const a = V(0, 0, 0).fromBufferAttribute(cp, i + k).normalize(), b = V(0, 0, 0).fromBufferAttribute(cp, i + (k + 1) % 3).normalize();
-    const key = [a, b].map(v => v.toArray().map(x => x.toFixed(3)).join(',')).sort().join('|');
-    edges.set(key, [a, b]);
+  // Honeycomb of capillaries: the borders of slightly shuffled faces of an icosphere, laid on the open wall of every alveolus
+  const fine = new THREE.IcosahedronGeometry(1, 2).attributes.position, faces = [], shared = new Map();
+  for (let i = 0; i < fine.count; i += 3) {
+    const v = [0, 1, 2].map(k => V(0, 0, 0).fromBufferAttribute(fine, i + k)), at = v.map(q => q.toArray().map(x => x.toFixed(3)).join());
+    const w = v.map(() => 0.7 + 0.6 * rnd());
+    faces.push(V(0, 0, 0).addScaledVector(v[0], w[0]).addScaledVector(v[1], w[1]).addScaledVector(v[2], w[2]).normalize());
+    for (let k = 0; k < 3; k++) { const key = [at[k], at[(k + 1) % 3]].sort().join('|'); shared.set(key, [...(shared.get(key) ?? []), faces.length - 1]); }
   }
-  function capillaryNet(cell, all, keep, rad = 0.05) {
-    const out = [];
-    for (const [a, b] of edges.values()) {
-      if (rnd() > keep) continue;
-      const mid = a.clone().add(b).normalize(), pts = [a, mid, b].map(d => {
-        const p = cellPoint(cell, d, all, 0.07), n = p.clone().sub(cell.c).normalize();
-        return p.addScaledVector(n, rad * 0.9);
-      });
-      out.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 5, rad * (0.8 + 0.4 * rnd()), 5, false).toNonIndexed());
+  function capillaryNet(cell, all, rad) {
+    const out = [], q = new THREE.Quaternion().setFromAxisAngle(V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), rnd() * 6); // no two alveoli alike
+    for (const [i, j] of shared.values()) {
+      const a = faces[i].clone().applyQuaternion(q), b = faces[j].clone().applyQuaternion(q), reach = [a, a.clone().add(b).normalize(), b].map(d => [d, packedReach(cell, all, d, GAP)]);
+      if (reach[1][1] < cell.r * 0.9) continue; // pressed against a neighbour: hidden inside the shared wall
+      out.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(reach.map(([d, t]) => cell.c.clone().addScaledVector(d, t + rad * 0.5))), 3, rad * (0.8 + 0.4 * rnd()), 5, false));
     }
     return out;
   }
   const caps = [];
-  for (const k of cells) caps.push(...capillaryNet(k, cells, 0.78));
-  caps.push(...capillaryNet(cutCell, [], 0.9, 0.055));
+  for (const k of cells) caps.push(...capillaryNet(k, cells, 0.042));
+  caps.push(...capillaryNet(cutCell, [], 0.06));
   const capGeo = mergeGeometries(caps);
   vesselCol(capGeo, oxy);
   const capMat = mat(0xffffff, { vertexColors: true, roughness: 0.35, clearcoat: 0.5, clippingPlanes: [cutPlane] });
@@ -194,7 +168,7 @@ export function createAlveolusInset() {
   notes.push({ text: 'Terminal bronchiole', pos: W(V(-8.5, 4.6, 0)) });
   notes.push({ text: 'Arteriole (deoxygenated)', pos: W(V(-8.6, 0.6, -1.4)) });
   notes.push({ text: 'Venule (oxygenated)', pos: W(V(-8.6, 5.9, -1.4)) });
-  notes.push({ text: 'Alveolar sac · magnified ~×150 · schematic', pos: W(V(-1, 6.6, 0)) });
+  notes.push({ text: 'Alveolar sacs · magnified ×70, model · one alveolus drawn larger, cut open', pos: W(V(-1, 6.6, 0)), cls: 'cap' });
 
   // ---------- diffusion membrane cross-section (further magnified) ----------
   const M = V(0, -10.5, 0);
@@ -222,7 +196,7 @@ export function createAlveolusInset() {
   air.raycast = () => {};
   slab.add(air);
   anchors['respiratory-membrane'] = { pos: W(M.clone().add(V(6.2, 0.45, 2))), left: false };
-  notes.push({ text: 'Membrane cross-section · magnified ~×10 000 · schematic', pos: W(M.clone().add(V(-1.5, 4.3, 2))), lift: true });
+  notes.push({ text: 'Wall between air and blood · magnified ×3 000, model · wall drawn thicker', pos: W(M.clone().add(V(-1.5, 4.3, 2))), lift: true, cls: 'cap' });
   notes.push({ text: '① Alveolar epithelium', pos: W(M.clone().add(V(-6.3, 0.75, 2))), lift: true });
   notes.push({ text: '② Basement substance', pos: W(M.clone().add(V(-6.3, 0.42, 2))) });
   notes.push({ text: '③ Capillary endothelium', pos: W(M.clone().add(V(-6.3, 0.12, 2))) });

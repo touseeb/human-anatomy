@@ -1,13 +1,14 @@
-import { fibre, grain } from './realism.js';
+import { fibre, grain, LOOK } from './realism.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadShaded } from './load-bp3d.js';
 
 /**
  * Loads the real 170 cm adult human body from Z-Anatomy (assets/body.glb, CC BY-SA 4.0)
- * and registers real CT-scan internal organs & systemic vessels (assets/ct_body.glb)
- * directly inside the thoracic and abdominal cavities at 1:1 cm scale (1 unit = 1 cm).
+ * plus the internal organs & systemic vessels of the same man (assets/organs.glb, built by tools/atlas/pull.mjs),
+ * already placed in scene cm (1 unit = 1 cm), so nothing is fitted at run time.
  */
 export function createHumanBody(onLoaded, onAligned) {
   const group = new THREE.Group();
@@ -50,81 +51,14 @@ export function createHumanBody(onLoaded, onAligned) {
   let bodyRoot = null;
   let ctRoot = null;
 
-  // The CT organs come from a different patient (≈17% larger, spine set further back and
-  // slightly tilted). Fit them onto the Z-Anatomy skeleton with a least-squares affine
-  // transform over ~50 bones present in both models (vertebrae, ribs, clavicles, scapulae,
-  // sternum, sacrum), so lungs, liver, kidneys and vessels sit where that skeleton expects them.
-  const RIBS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-  const boneKey = (name, isCT) => {
-    const n = name.toLowerCase();
-    let m;
-    if (isCT) {
-      if ((m = n.match(/^vertebrae_([ctl]\d+)$/))) return `v${m[1]}`;
-      if ((m = n.match(/^rib_(left|right)_(\d+)$/))) return `rib${m[2]}_${m[1]}`;
-      if ((m = n.match(/^(clavicula|scapula)_(left|right)$/))) return `${m[1].slice(0, 3)}_${m[2]}`;
-      if (n === 'sternum' || n === 'sacrum') return n;
-    } else {
-      if ((m = n.match(/^vertebra_([ctl]\d+)$/))) return `v${m[1]}`;
-      if ((m = n.match(/^([a-z]+)_rib(?:\d{3})?$/)) && RIBS.includes(m[1])) return `rib${RIBS.indexOf(m[1]) + 1}_?`;
-      if (/^clavicle(\d{3})?$/.test(n)) return 'cla_?';
-      if (/^scapula\d{3}$/.test(n)) return 'sca_?';
-      if (/^(manubrium_of_sternum|body_of_sternum|xiphoid_process)$/.test(n)) return 'sternum';
-      if (n === 'sacrum') return n;
-    }
-    return null;
-  };
-  const boneCenters = (root, isCT, midX) => {
-    const boxes = new Map();
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      let k = boneKey(o.name, isCT);
-      if (!k) return;
-      const b = new THREE.Box3().setFromObject(o);
-      // Z-Anatomy names don't say left/right: the patient's left is +x
-      if (k.endsWith('?')) k = k.replace('?', b.getCenter(new THREE.Vector3()).x > midX ? 'left' : 'right');
-      boxes.set(k, boxes.has(k) ? boxes.get(k).union(b) : b);
-    });
-    return new Map([...boxes].map(([k, b]) => [k, b.getCenter(new THREE.Vector3())]));
-  };
-  // Least squares: dst ≈ M · [src, 1]  (solves the 4×4 normal equations per output axis)
-  const fitAffine = (src, dst) => {
-    const ata = new Array(16).fill(0);
-    const atb = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
-    src.forEach((s, i) => {
-      const a = [s.x, s.y, s.z, 1];
-      const d = [dst[i].x, dst[i].y, dst[i].z];
-      for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) ata[r * 4 + c] += a[r] * a[c];
-        for (let k = 0; k < 3; k++) atb[k][r] += a[r] * d[k];
-      }
-    });
-    const inv = new THREE.Matrix4().set(...ata).invert();
-    const [x, y, z] = atb.map(b => new THREE.Vector4(...b).applyMatrix4(inv));
-    return new THREE.Matrix4().set(x.x, x.y, x.z, x.w, y.x, y.y, y.z, y.w, z.x, z.y, z.z, z.w, 0, 0, 0, 1);
-  };
-
+  // organs.glb is already in place: just hand both roots to the organ modules (`ctRoot` = the organ file)
   const alignCTToBody = () => {
     if (!bodyRoot || !ctRoot) return;
     group.updateMatrixWorld(true);
-    const bodyC = boneCenters(bodyRoot, false, bodyRoot.position.x);
-    const ctC = boneCenters(ctRoot, true);
-    const keys = [...ctC.keys()].filter(k => bodyC.has(k));
-    const src = keys.map(k => ctC.get(k));
-    const dst = keys.map(k => bodyC.get(k));
-    const M = fitAffine(src, dst);
-
-    ctRoot.updateMatrix();
-    ctRoot.matrix.premultiply(M);
-    ctRoot.matrixAutoUpdate = false;
-    group.updateMatrixWorld(true);
-
-    // Self-check: matched bones should land within ~1.5 cm of the skeleton on average
-    const rms = Math.sqrt(src.reduce((a, s, i) => a + s.clone().applyMatrix4(M).distanceToSquared(dst[i]), 0) / src.length);
-    console.assert(keys.length > 30 && rms < 2, `CT→skeleton fit: ${keys.length} bones, RMS ${rms.toFixed(2)} cm`);
     try {
       onAligned?.(ctRoot, bodyRoot);
     } catch (e) {
-      console.error('onAligned (lungs build) failed:', e); // keep the body/heart loading independent
+      console.error('onAligned (organ build) failed:', e); // keep the body/heart loading independent
     }
   };
 
@@ -136,7 +70,7 @@ export function createHumanBody(onLoaded, onAligned) {
 
   // 1. Load real Z-Anatomy human skeleton + musculature (170 cm tall)
   // Intervertebral discs + eyes (assets/extras.glb: BodyParts3D, CC BY 4.0, fitted like vessels.glb; see tools/vessels/export_extras.py)
-  const loadExtras = () => loader.load('./assets/extras.glb', g => {
+  const loadExtras = () => loadShaded(loader, './assets/extras.glb').then(g => {
     g.scene.traverse(o => {
       if (!o.isMesh) return;
       o.geometry.computeVertexNormals(); // exported without normals
@@ -155,7 +89,7 @@ export function createHumanBody(onLoaded, onAligned) {
       g.scene.add(eye);
     });
     group.add(g.scene);
-  }, undefined, e => console.error('extras.glb', e));
+  }).catch(e => console.error('extras.glb', e));
 
   // equirect eye texture: canvas top = front pole. Rows = angle from the pole: pupil, iris fibres, limbus, sclera with faint vessels
   let eyeTex;
@@ -186,12 +120,11 @@ export function createHumanBody(onLoaded, onAligned) {
     return eyeTex;
   };
 
-  loader.load(
-    './assets/body.glb',
+  loadShaded(loader, './assets/body.glb').then(
     gltf => {
       bodyRoot = gltf.scene;
       // Convert meters -> cm (1 unit = 1 cm) and place the body so the heart (at the origin)
-      // sits on the diaphragm behind the sternum; the CT organs follow via alignCTToBody
+      // sits on the diaphragm behind the sternum (tools/atlas/pull.mjs uses the same numbers for the organs)
       bodyRoot.scale.setScalar(100);
       bodyRoot.position.set(-2.2, -131.05, -1.5);
       bodyRoot.updateMatrixWorld(true);
@@ -243,10 +176,10 @@ export function createHumanBody(onLoaded, onAligned) {
           const cart = name.includes('cartilage');
           registerMat(obj, {
             color: cart ? 0xc9d6d8 : 0xe3d8c0,
-            roughness: cart ? 0.38 : 0.66,
+            roughness: cart ? 0.38 : LOOK.bone.roughness,
             clearcoat: cart ? 0.5 : 0,
             baseOpacity: 0.78,
-            grain: { bump: cart ? 0.1 : 0.3, scale: 3.2, mottle: 0.1, sss: cart ? 0.25 : 0.12 },
+            grain: { bump: cart ? 0.1 : 0.3, scale: 3.2, mottle: 0.1, sss: cart ? 0.25 : 0.12, ...(cart ? {} : { pattern: LOOK.bone.pattern, second: LOOK.bone.second, size: LOOK.bone.size }) },
             solidThreshold: 0.6,
             head,
             bone: true,
@@ -260,51 +193,26 @@ export function createHumanBody(onLoaded, onAligned) {
       alignCTToBody();
       markDone();
     },
-    undefined,
     err => {
       console.error('Failed to load assets/body.glb:', err);
       markDone();
     },
   );
 
-  // 2. Load real CT-scan internal organs (lungs, trachea, brain, liver, kidneys, systemic vessels)
-  loader.load(
-    './assets/ct_body.glb',
+  // 2. Internal organs & trunk vessels (Z-Anatomy, CC BY-SA 4.0; brain and spinal cord still the CT ones)
+  loadShaded(loader, './assets/organs.glb').then(
     gltf => {
       ctRoot = gltf.scene;
       ctRoot.traverse(obj => {
         if (!obj.isMesh) return;
+        obj.geometry.computeVertexNormals(); // stored without normals
         const n = (obj.name || '').toLowerCase();
 
-        // Hide CT low-res heart (replaced by our high-res heart.glb + cutaway) and duplicate bones/muscles
-        if (
-          n === 'heart' ||
-          n === 'atrial_appendage_left' ||
-          n === 'pulmonary_vein' ||
-          n === 'superior_vena_cava' || // the heart model's own SVC sits exactly here
-
-          n.includes('rib_') ||
-          n === 'sternum' ||
-          n === 'costal_cartilages' ||
-          n.includes('vertebrae_') ||
-          n.includes('clavicula') ||
-          n.includes('scapula') ||
-          n.includes('humerus') ||
-          n.includes('femur') ||
-          n.includes('hip_') ||
-          n === 'sacrum' ||
-          n === 'skull' ||
-          n.includes('gluteus') ||
-          n.includes('autochthon') ||
-          n.includes('iliopsoas')
-        ) {
-          obj.visible = false;
-          return;
-        }
-
-        if (n.startsWith('lung_') || n === 'trachea' || n.startsWith('kidney_') || n.startsWith('adrenal_gland') || n === 'urinary_bladder') {
-          // Rebuilt as selectable structures by anatomy-lungs.js / anatomy-kidney.js (onAligned)
-          obj.visible = false;
+        if (/^(thymus|pineal|(adeno|neuro)hypophysis|hypothalamus|parathyroid|pancreatic_duct|ureter|urethra|renal_)/.test(n)) {
+          obj.visible = false; // small parts: only the organ modules draw them
+        } else if (n.startsWith('lung_') || n === 'trachea') {
+          // Plain ghosts until the organ is opened: anatomy-lungs.js / anatomy-kidney.js then build selectable ones and hide these
+          registerMat(obj, { color: 0xdc9a9b, roughness: 0.65, baseOpacity: 0.32 });
         } else if (n === 'aorta') {
           // The heart model supplies the ascending aorta, arch and upper descending aorta; keep the
           // CT aorta only below y = -7.5 cm, where it continues the heart's descending aorta.
@@ -330,9 +238,8 @@ export function createHumanBody(onLoaded, onAligned) {
       alignCTToBody();
       markDone();
     },
-    undefined,
     err => {
-      console.error('Failed to load assets/ct_body.glb:', err);
+      console.error('Failed to load assets/organs.glb:', err);
       markDone();
     },
   );

@@ -7,7 +7,7 @@ import { buildTaperedTube } from './geom-helpers.js';
 export const MUSCLE_C = new THREE.Vector3(-80, -100, 0);
 
 const U = 16, THICK_HALF = 0.8 * U, THIN = 1.0 * U, L_REST = 2.5 * U, L_CONTRACT = 2.0 * U; // NCERT: A band stays 1.6 µm
-const ROWS = { thick: [-9, -6, -3], thin: [-10.5, -7.5, -4.5, -1.5] }, FIBRE_Y = 22, CYCLE = 10;
+const ROWS = { thick: [-9, -6, -3], thin: [-10.5, -7.5, -4.5, -1.5] }, D = 3 / Math.sqrt(3), FIBRE_Y = 22, CYCLE = 10;
 const sm = THREE.MathUtils.smoothstep;
 
 export function createMuscle() {
@@ -103,22 +103,25 @@ export function createMuscle() {
   const cy = -6, rod = (r, len, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m);
   const bandMat = { a: mat(0xf0a050, 0.26, { depthWrite: false }), i: mat(0x7fb2e8, 0.28, { depthWrite: false }), h: mat(0xe85d75, 0.45, { depthWrite: false }) };
   const slab = (id, m, z) => { const s = reg(id, new THREE.Mesh(new THREE.BoxGeometry(1, 15.5, 0.4), m)); s.position.set(0, cy, z); return s; };
-  const aBand = slab('a-band', bandMat.a, -2.6), iL = slab('i-band', bandMat.i, -2.6), iR = slab('i-band', bandMat.i, -2.6), hZone = slab('h-zone', bandMat.h, -2.2);
+  const aBand = slab('a-band', bandMat.a, -5.4), iL = slab('i-band', bandMat.i, -5.4), iR = slab('i-band', bandMat.i, -5.4), hZone = slab('h-zone', bandMat.h, -5);
   aBand.scale.x = 2 * THICK_HALF;
 
   const zMat = mat(0x3d3a45), zL = reg('z-line', new THREE.Mesh(new THREE.BoxGeometry(0.8, 15, 3.4), zMat)), zR = reg('z-line', new THREE.Mesh(new THREE.BoxGeometry(0.8, 15, 3.4), zMat));
-  zL.position.y = zR.position.y = cy;
+  for (const z of [zL, zR]) { z.position.set(0, cy, -1.6); z.scale.z = 1.8; }
   const mLine = reg('m-line', new THREE.Mesh(new THREE.BoxGeometry(0.6, 9.5, 2.4), mat(0x8a6d3b)));
-  mLine.position.set(0, cy, 0);
+  mLine.position.set(0, cy, -1.2); mLine.scale.z = 2;
 
   const myoMat = mat(0xc4453a), actMat = mat(0x4e7fc4), thinL = [], thinR = [];
-  for (const y of ROWS.thick) { const r = reg('myosin', rod(0.8, 2 * THICK_HALF, myoMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); }
+  // Honeycomb packing: a second row of thick filaments sits behind the gaps of the front one, and six thin ones surround each thick one
+  const thick = [...ROWS.thick.map(y => [y, 0]), ...[-7.5, -4.5].map(y => [y, -1.5 * D])];
+  const thin = [...ROWS.thin.map(y => [y, -D / 2]), ...ROWS.thick.flatMap(y => [[y, -D], [y, -2 * D]]), ...[-7.5, -4.5].map(y => [y, -2.5 * D])];
+  for (const [y, z] of thick) { const r = reg('myosin', rod(0.8, 2 * THICK_HALF, myoMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, z); }
   const strands = [0, Math.PI].map(phase => tube(Array.from({ length: 33 }, (_, i) => {
     const t = i / 32 * Math.PI * 5 + phase;
     return [0.2 * Math.cos(t), (i / 32 - 0.5) * THIN, 0.2 * Math.sin(t)];
   }), 0.16));
   const actinGeo = mergeGeometries(strands);
-  for (const y of ROWS.thin) for (const arr of [thinL, thinR]) { const r = reg('actin', new THREE.Mesh(actinGeo, actMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); arr.push(r); }
+  for (const [y, z] of thin) for (const arr of [thinL, thinR]) { const r = reg('actin', new THREE.Mesh(actinGeo, actMat)); r.rotation.z = Math.PI / 2; r.position.set(0, y, z); arr.push(r); }
   // Regulatory proteins travel with each thin filament. Their small rotation
   // illustrates the exposure of the myosin-binding sites after calcium binds.
   const regulatorGeo = mergeGeometries([0, Math.PI].map(phase => tube(Array.from({ length: 41 }, (_, i) => {
@@ -131,7 +134,7 @@ export function createMuscle() {
       .translate(0.41 * Math.cos(t), (i / 8 - 0.5) * THIN, 0.41 * Math.sin(t));
   }));
   const regulators = [];
-  for (const r of [...thinL, ...thinR]) {
+  for (const r of [...thinL, ...thinR].filter(r => r.position.z > -D)) { // the front ones; the rest are hidden behind
     const band = reg('tropomyosin', new THREE.Mesh(regulatorGeo, mat(0x754b9c)));
     const bead = reg('troponin', new THREE.Mesh(troponinGeo, mat(0xe3bd55)));
     r.add(band, bead);
@@ -165,8 +168,8 @@ export function createMuscle() {
   at('actin', -11, 6.4, true); at('cross-bridges', 6, 6.4); at('i-band', -17, -14.8, true); at('a-band', 0, -14.8); at('calcium', 22.5, -3);
   at('troponin', -9, -12.7, true); at('tropomyosin', 10, -12.7);
   at('sarcomere', -25, cy, true); at('sliding-filament', -4, -18.6);
-  notes.push({ text: 'Muscle fibre · magnified ×1 000 · schematic', pos: new THREE.Vector3(0, 34.5, 0).add(MUSCLE_C), levels: [3], cls: 'wide' },
-    { text: 'One sarcomere · magnified ×60 000 · schematic', pos: new THREE.Vector3(0, -22.2, 0).add(MUSCLE_C), levels: [3], cls: 'wide' });
+  notes.push({ text: 'Muscle fibre · magnified ×2 000, model', pos: new THREE.Vector3(0, 34.5, 0).add(MUSCLE_C), levels: [3], cls: 'cap' },
+    { text: 'One sarcomere · magnified ×160 000, model', pos: new THREE.Vector3(0, -22.2, 0).add(MUSCLE_C), levels: [3], cls: 'cap' });
 
   // ---- animation ----
   let tt = 0, text = '';
@@ -184,7 +187,7 @@ export function createMuscle() {
     hZone.scale.x = Math.max(L - 2 * THIN, 0.01); // gap between the thin-filament tips
     heads.forEach((h, i) => {
       hq.setFromAxisAngle(ax, h.dir === 1 ? h.half * tilt : Math.PI - h.half * tilt); // tip leans toward the centre (the pull stroke)
-      hp.set(h.x, h.y + h.dir * 1.3, 0);
+      hp.set(h.x, h.y + h.dir * 1.2, -0.45);
       bridges.setMatrixAt(i, hm.compose(hp, hq, hs));
     });
     bridges.instanceMatrix.needsUpdate = true;

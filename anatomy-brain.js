@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
-import { loadBP3D } from './load-bp3d.js';
+import { bake, loadBP3D } from './load-bp3d.js';
+import { grain, LOOK } from './realism.js';
 import { createSpinalSection } from './anatomy-spinal-section.js';
 
 /**
@@ -10,7 +11,7 @@ import { createSpinalSection } from './anatomy-spinal-section.js';
  *   the cranial floor (anterior fossa, middle fossa, tentorium); gyri carved along the zero-lines of
  *   band-limited noise, plus the lateral (Sylvian) and central sulci.
  * - Cerebellum (folia + arbor vitae), midbrain (corpora quadrigemina), pons, medulla.
- * - Spinal cord on the CT centreline, 31 pairs of spinal nerves, cauda equina.
+ * - Real Z-Anatomy inner parts, dural folds and spinal cord with roots (assets/brain-inside.glb, tools/atlas/brain.mjs).
  * Level 1: meninges peeled back in steps + a grey/white cut on the left hemisphere.
  * Level 2: mid-sagittal section (left hemisphere hidden, midline caps).
  */
@@ -216,6 +217,20 @@ const SAGITTAL = [plane(-1, 0, 0, MX + EPS)]; // keep x ≤ MX (the right half)
 // Stepped cutaway on the left hemisphere: each layer removed where x > X, y > Y, z > Z
 const CUT = { dura: [MX + 1.2, 32.6, -6.2], arach: [MX + 1.9, 33.4, -5.2], pia: [MX + 2.6, 34.2, -4.2], brain: [MX + 3.3, 35.0, -3.2] };
 const corner = ([X, Y, Z]) => [plane(-1, 0, 0, X), plane(0, -1, 0, Y), plane(0, 0, -1, Z)];
+// Vertebral canal as [y, z]: centre of the real cord every 2 cm (printed by tools/atlas/brain.mjs), then the canal below it
+const CORD = [[23, -4.36], [21, -3.97], [19, -3.74], [17, -3.85], [15, -4.37], [13, -5.23], [11, -6.13], [9, -6.9], [7, -7.75], [5, -8.26], [3, -8.53], [1, -8.7], [-1, -8.75], [-3, -8.67], [-5, -8.47], [-7, -8.19], [-9, -7.83], [-11, -7.41], [-13, -6.9], [-15, -6.29], [-17, -5.58], [-19, -4.94], [-21, -4.46], [-23, -4.13],
+  [-26.7, -3.7], [-29.5, -3.8], [-32.7, -4.4], [-36, -5.6], [-40, -7.6], [-43.5, -9.3]];
+const zCanal = y => {
+  for (let i = 0; i < CORD.length - 1; i++) if (y <= CORD[i][0] && y >= CORD[i + 1][0]) return lerp(CORD[i][1], CORD[i + 1][1], (CORD[i][0] - y) / (CORD[i][0] - CORD[i + 1][0]));
+  return y > CORD[0][0] ? CORD[0][1] : CORD.at(-1)[1];
+};
+// Label position: the vertex of `mesh` nearest the wanted point, so every label sits on its part
+const on = (mesh, x, y, z) => {
+  const a = mesh.geometry.attributes.position, want = V(x, y, z), p = V(0, 0, 0), best = V(0, 0, 0);
+  let d = Infinity;
+  for (let i = 0; i < a.count; i++) if (p.fromBufferAttribute(a, i).distanceToSquared(want) < d) { d = p.distanceToSquared(want); best.copy(p); }
+  return best;
+};
 
 export function createBrain() {
   const group = new THREE.Group();
@@ -239,8 +254,11 @@ export function createBrain() {
   const windowCaps = []; // grey/white caps of the level-1 cut
   const meninges = [];
   const bodyLabelOnly = []; // body.glb meshes registered for labels/glow (cranium, vertebrae, quadriceps)
-  let ctCNS = [], hemiL, hemiR, hemiLMat, hemiRMat, cingulate, built = false;
-  const deep = []; // limbic, thalamus, hypothalamus 3D (revealed when the hemisphere turns see-through)
+  let ctCNS = [], hemiL, hemiR, hemiLMat, hemiRMat, built = false;
+  const deep = []; // shown only when selected (the right hemisphere turns see-through)
+  const core = []; // midline inner parts: also shown in the mid-sagittal section
+  const folds = [], spinalDura = [], inCord = []; // falx + tentorium; dural sac; grey matter + central canal inside the cord
+  let cordMesh;
 
   function build(ctRoot, bodyRoot) {
     if (built) return;
@@ -251,6 +269,7 @@ export function createBrain() {
     const R = buildHemisphere(-1, 96), Lh = buildHemisphere(1, 96);
     hemiRMat = mat(0xffffff, { vertexColors: true, roughness: 0.5, clearcoat: 0.3 });
     hemiLMat = hemiRMat.clone();
+    for (const m of [hemiRMat, hemiLMat]) grain(m, { bump: 0.12, mottle: 0.06, pattern: LOOK.brain.pattern, second: LOOK.brain.second });
     hemiLMat.clipIntersection = true;
     hemiR = reg('cerebrum', new THREE.Mesh(R.geo, hemiRMat));
     hemiL = reg('cerebrum', new THREE.Mesh(Lh.geo, hemiLMat));
@@ -374,21 +393,15 @@ export function createBrain() {
     midline.push(medulla, pons, midbrain);
     parts['brain-stem'] = [medulla, pons, midbrain];
 
-    // ---------- 4. Diencephalon, pituitary, limbic system (3D; deep inside the hemispheres) ----------
-    const ell = (c, s, m) => new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20).scale(...s).translate(...c), m);
-    const thalMat = mat(0xc8a39d, { roughness: 0.6 }), hypoMat = mat(0xd98d6f, { roughness: 0.5 }), limbMat = mat(0xd9a441, { roughness: 0.5 });
-    for (const s of [-1, 1]) {
-      deep.push(reg('thalamus', ell([MX + 1.05 * s, 31.55, -2.5], [0.95, 0.95, 1.6], thalMat)));
-      deep.push(reg('hypothalamus', ell([MX + 0.45 * s, 30.1, -0.7], [0.5, 0.5, 0.85], hypoMat)));
-      deep.push(reg('limbic-system', new THREE.Mesh(tube([V(MX + 2.7 * s, 28.75, 0.3), V(MX + 2.95 * s, 28.7, -1.6), V(MX + 2.6 * s, 29.55, -3.7), V(MX + 1.6 * s, 31.2, -4.9), V(MX + 0.6 * s, 32.5, -5.2)], 0.5, 0.2, 40, 14), limbMat)));
-      deep.push(reg('limbic-system', ell([MX + 2.45 * s, 28.95, 1.25], [0.65, 0.55, 0.75], limbMat)));
-      deep.push(reg('limbic-system', ell([MX + 0.35 * s, 29.75, -1.35], [0.3, 0.3, 0.3], limbMat)));
-    }
+    // ---------- 4. Hypothalamus and pituitary (the other inner parts load with brain-inside.glb) ----------
+    const hypoMat = mat(0xd98d6f, { roughness: 0.5 });
+    // hypothalamus and pituitary: the same meshes the Endocrine organ uses
+    const gland = (id, name, m) => reg(id, new THREE.Mesh(bake(ctRoot.getObjectByName(name)), m));
+    deep.push(gland('hypothalamus', 'hypothalamus', hypoMat));
     deep.forEach(m => (m.visible = false));
     midline.push(...deep);
-    const pitMat = mat(0xc77b8a, { roughness: 0.45 });
-    reg('pituitary', ell([MX, 28.82, 0.08], [0.62, 0.38, 0.48], pitMat));
-    reg('pituitary', new THREE.Mesh(tube([V(MX, 29.95, -0.25), V(MX, 29.5, -0.1), V(MX, 29.15, 0.0)], 0.13, 0.1, 8, 10), pitMat));
+    gland('pituitary', 'adenohypophysis', mat(0xc77b8a, { roughness: 0.45 }));
+    gland('pituitary', 'neurohypophysis', mat(0xd9a58c, { roughness: 0.45 }));
 
     // ---------- 5. Mid-sagittal section caps (level 2) ----------
     const xs = MX + 0.03;
@@ -398,143 +411,12 @@ export function createBrain() {
       return mesh;
     };
     const flat = (c, o = {}) => mat(c, { roughness: 0.7, clearcoat: 0.1, ...o });
-    const CC = [[1.55, 31.55], [2.35, 31.95], [2.7, 32.75], [2.25, 33.7], [0.8, 34.2], [-1.5, 34.35], [-3.6, 34.15], [-5.2, 33.65], [-6.05, 32.95]];
-    const ccW = u => (u < 0.22 ? lerp(0.32, 0.95, u / 0.22) : u < 0.45 ? lerp(0.95, 0.6, (u - 0.22) / 0.23) : u < 0.8 ? 0.6 : lerp(0.6, 1.2, (u - 0.8) / 0.2));
-    sag('corpus-callosum', band(CC, ccW), flat(0xf1ebe0));
-    sag('limbic-system', band([[-5.5, 32.55], [-4.2, 33.0], [-2.2, 33.15], [-0.4, 32.95], [0.35, 32.35], [0.3, 31.4], [-0.15, 30.55]], () => 0.42), flat(0xeadfcf));
-    sag(null, [[2.1, 32.6], [1.2, 33.75], [-1.5, 33.95], [-3.8, 33.75], [-4.3, 33.2], [-2.2, 33.42], [-0.3, 33.2], [0.55, 32.5], [1.0, 31.9]], flat(0xe3d3cc, { transparent: true, opacity: 0.9 }), false); // septum pellucidum
-    sag('thalamus', ellipse(-2.35, 31.6, 1.65, 0.9), flat(0xc59f98));
     sag('hypothalamus', [[0.35, 30.75], [-0.6, 30.85], [-1.5, 30.55], [-1.75, 29.95], [-1.25, 29.62], [-0.55, 29.78], [-0.1, 29.55], [0.25, 29.8], [0.55, 30.2]], flat(0xd98d6f));
-    sag('limbic-system', ellipse(-1.45, 29.75, 0.28, 0.28, 20), flat(0xd9a441)); // mammillary body
-    const ventricle = flat(0x6b5558);
-    sag(null, [[-3.5, 28.75], [-3.72, 27.85], [-3.95, 27.0], [-4.15, 26.25], [-4.5, 26.7], [-4.85, 27.45], [-4.3, 28.2], [-3.75, 28.8]], ventricle, false); // 4th ventricle
-    sag(null, band([[-3.15, 30.9], [-3.25, 30.0], [-3.45, 29.0]], () => 0.13, 16), ventricle, false); // cerebral aqueduct
     const bandOf = (pts, r0, r1) => band(pts.map(p => [p.z, p.y]), u => 2 * lerp(r0, r1, u));
     sag('medulla', bandOf(MED, 0.62, 0.95), flat(0xdcbcb1));
     sag('pons', ellipse(-2.5, 27.85, 1.2, 1.3), flat(0xc99f93));
     sag('midbrain', bandOf(MID, 0.95, 1.15), flat(0xe0c4ba));
-    cingulate = sag('limbic-system', band([[1.0, 31.5], [3.3, 32.4], [3.4, 33.6], [2.4, 34.9], [0.4, 35.3], [-1.8, 35.45], [-4.2, 35.2], [-6.2, 34.4], [-7.0, 33.1], [-6.4, 32.0]], () => 0.9), flat(0xd9a441, { transparent: true, opacity: 0.5, depthWrite: false }));
-
-    // ---------- 6. Spinal cord on the CT centreline + 31 pairs of spinal nerves ----------
-    // Above y 13 the CT drifts (~2 cm near the head): use the canal measured from the cervical vertebrae.
-    const TOP = [[24.0, -3.62], [22.5, -3.68], [21, -3.75], [18, -3.95], [15.5, -4.35], [13, -4.95]];
-    const EST = [[10.9, -6.05], [6.5, -7.65], [0.4, -8.35], [-5.9, -7.8], [-11.3, -6.7], [-17.2, -5.0], [-20.7, -4.3]];
-    const LOW = [[-23.5, -3.8], [-26.7, -3.7], [-29.5, -3.8], [-32.7, -4.4], [-36, -5.6], [-40, -7.6], [-43.5, -9.3]];
-    let ctPath = [];
-    const conusY = -22;
-    const ctCord = ctRoot?.getObjectByName('spinal_cord');
-    if (ctCord?.isMesh) {
-      ctCord.updateWorldMatrix(true, false);
-      const a = ctCord.geometry.attributes.position, p = new THREE.Vector3(), bins = new Map();
-      let minY = 1e9;
-      for (let i = 0; i < a.count; i++) {
-        p.fromBufferAttribute(a, i).applyMatrix4(ctCord.matrixWorld);
-        minY = Math.min(minY, p.y);
-        const b = Math.round(p.y / 1.5);
-        const s = bins.get(b) ?? [0, 0, 0];
-        s[0] += p.x; s[1] += p.z; s[2]++;
-        bins.set(b, s);
-      }
-      ctPath = [...bins].filter(([b, s]) => b * 1.5 < 11.5 && s[2] > 6).sort((u, v) => v[0] - u[0]).map(([b, s]) => [b * 1.5, s[1] / s[2], s[0] / s[2]]);
-      // shortcut: the CT patient's cord runs past L3 (taller patient); use the textbook end, the L1/L2 disc
-      console.info('[brain] CT cord centreline (y, z, x):', ctPath.map(r => r.map(v => +v.toFixed(2)).join(',')).join(' | '), 'lowest CT cord y', minY.toFixed(1));
-    }
-    const ctOk = ctPath.length > 10 && ctPath.every(([y, z, x]) => Math.abs(x - MX) < 1.5 && z < -2 && z > -11);
-    const cordRows = [...TOP, ...(ctOk ? ctPath.map(([y, z]) => [y, z]) : EST)].filter(([y]) => y > conusY);
-    const canal = [...cordRows, ...LOW].sort((u, v) => v[0] - u[0]);
-    const zCanal = y => {
-      for (let i = 0; i < canal.length - 1; i++) if (y <= canal[i][0] && y >= canal[i + 1][0]) return lerp(canal[i][1], canal[i + 1][1], (canal[i][0] - y) / (canal[i][0] - canal[i + 1][0]));
-      return y > canal[0][0] ? canal[0][1] : canal.at(-1)[1];
-    };
     api.zCanal = zCanal; // used by the reflex arc
-    const cordPts = [...cordRows.map(([y]) => y).filter((y, i, a) => i === 0 || a[i - 1] - y > 1.2), conusY].map(y => V(MX, y, zCanal(y)));
-    const cordR = y => (y > 18.5 ? lerp(0.62, 0.55, ss(y, 18.5, 23)) : y > 11.5 ? 0.62 : y > -9 ? lerp(0.45, 0.62, ss(y, 9, 11.5)) : y > conusY + 4 ? lerp(0.45, 0.55, ss(-y, 9, 12)) : lerp(0.14, 0.55, ss(y, conusY, conusY + 4)));
-    const cordCurve = new THREE.CatmullRomCurve3(cordPts);
-    const cordGeo = buildTaperedTube(cordPts.map(p => p.toArray()), u => cordR(cordCurve.getPointAt(u).y), 260, 18);
-    const cordMat = mat(0xe8d3c8, { roughness: 0.55 });
-    const cord = reg('spinal-cord', new THREE.Mesh(cordGeo, cordMat));
-    // Fit the CT cord surface to the vertebral canal, retaining its cross-section.
-    if (ctCord?.isMesh) {
-      ctCord.updateWorldMatrix(true, false);
-      const src = ctCord.geometry, a = src.attributes.position, p = V(0, 0, 0);
-      const points = [], bins = new Map();
-      for (let i = 0; i < a.count; i++) {
-        p.fromBufferAttribute(a, i).applyMatrix4(ctCord.matrixWorld);
-        points.push(p.clone());
-        const k = Math.round(p.y), b = bins.get(k) ?? { sum: V(0, 0, 0), n: 0 };
-        b.sum.add(p); b.n++; bins.set(k, b);
-      }
-      const out = new Float32Array(a.count * 3);
-      for (let i = 0; i < points.length; i++) {
-        const q = points[i], b = bins.get(Math.round(q.y)), c = b.sum.clone().divideScalar(b.n);
-        const y = THREE.MathUtils.clamp(q.y, conusY, 24);
-        out.set([MX + q.x - c.x, y, zCanal(y) + q.z - c.z], i * 3);
-      }
-      const idx = src.index ? Array.from(src.index.array) : Array.from({ length: a.count }, (_, i) => i);
-      const keep = [];
-      for (let i = 0; i + 2 < idx.length; i += 3) {
-        const y = (points[idx[i]].y + points[idx[i+1]].y + points[idx[i+2]].y) / 3;
-        if (y >= conusY && y <= 24) keep.push(idx[i], idx[i+1], idx[i+2]);
-      }
-      if (keep.length > 30) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(out, 3)); g.setIndex(keep); g.computeVertexNormals();
-        cord.geometry = g;
-      }
-    }
-    reg('spinal-cord', new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8).translate(MX, conusY, zCanal(conusY)), cordMat));
-    reg('spinal-cord', new THREE.Mesh(tube([V(MX, conusY, zCanal(conusY)), ...[-28, -34, -39, -43.6].map(y => V(MX, y, zCanal(y) - 0.3))], 0.05, 0.04, 40, 6), cordMat)); // filum terminale
-    midline.push(...parts['spinal-cord']);
-    sagCaps.push(reg('spinal-cord', new THREE.Mesh(sagGeo(band(cordPts.filter(p => p.y > 18).map(p => [p.z, p.y]), u => 2 * cordR(lerp(24, 18, u))), MX + EPS), mat(0xf0e2d8, { roughness: 0.7 }))));
-
-    // Foramina between vertebral centres (body.glb): C1–C8 above/below cervical vertebrae, T1–L5 below each vertebra
-    const VC = [24.4, 23.2, 21.9, 19.6, 18.3, 16.9, 15.6, 14.1, 12.7, 10.9, 8.8, 6.5, 3.7, 0.4, -2.4, -5.9, -8.2, -11.3, -14.1, -17.2, -20.7, -23.5, -26.7, -29.5, -32.7, -35.6];
-    const foramina = VC.slice(0, -1).map((y, i) => (y + VC[i + 1]) / 2); // 25: C1 … L5/S1
-    foramina.push(-37.4, -39.6, -41.6, -43.3, -44.6, -45.6); // S1–S4 sacral foramina, S5, coccygeal
-    const segY = k => (k < 8 ? lerp(23.6, 13.0, k / 7) : k < 20 ? lerp(12.0, -11.5, (k - 8) / 11) : k < 25 ? lerp(-12.3, -16.6, (k - 20) / 4) : lerp(-17.4, conusY + 0.2, (k - 25) / 5));
-    const nerveGeos = [], caudaGeos = [];
-    for (let k = 0; k < 31; k++) {
-      const yc = segY(k), yf = foramina[k], r = k >= 20 ? 0.16 : k >= 4 && k < 9 ? 0.15 : 0.11, sacral = k >= 25;
-      for (const s of [-1, 1]) {
-        const out = [V(MX + 0.9 * s, yf + 0.4, zCanal(yf + 0.4)), V(MX + (sacral ? 1.7 : 2.1) * s, yf, zCanal(yf) + (sacral ? 1.9 : 0.5)), V(MX + (sacral ? 3.2 : 3.9) * s, yf - 0.8, zCanal(yf) + (sacral ? 3.4 : 1.3))];
-        const start = V(MX + cordR(yc) * 0.9 * s, yc, zCanal(yc));
-        // Posterior rootlets pass through the dorsal ganglion. Anterior
-        // rootlets bypass it and join the mixed nerve distal to the ganglion.
-        for (const dz of [-1, 1]) for (const dy of [-0.42, 0, 0.42]) {
-          const y0 = yc + dy, z0 = zCanal(y0) + dz * cordR(y0) * 0.72;
-          const p0 = V(MX + s * cordR(y0) * 0.65, y0, z0);
-          const end = dz < 0 ? out[1].clone() : out[1].clone().lerp(out[2], 0.35);
-          const p1 = p0.clone().lerp(end, 0.55);
-          p1.z += dz * 0.3;
-          nerveGeos.push(tube([p0, p1, end], 0.045, 0.075, 10, 6));
-        }
-        const ganglion = new THREE.SphereGeometry(1, 14, 10).scale(0.36, 0.19, 0.22);
-        ganglion.translate(out[1].x, out[1].y + 0.12, out[1].z);
-        nerveGeos.push(ganglion);
-        if (yc - yf < 1.6) nerveGeos.push(tube([start, ...out.slice(1)], r * 0.9, r, 10, 6));
-        else {
-          const inCanal = [start, V(MX + 0.55 * s, yc - 1.2, zCanal(yc - 1.2)), V(MX + 0.7 * s, (yc + yf) / 2, zCanal((yc + yf) / 2) + 0.1), out[0]];
-          (k >= 21 ? caudaGeos : nerveGeos).push(tube(inCanal, r * 0.8, r, 24, 6));
-          nerveGeos.push(tube(out, r, r, 10, 6));
-        }
-      }
-    }
-    console.assert(foramina.length === 31, '31 pairs of spinal nerves');
-    const nerveMat = mat(0xf2c94c, { roughness: 0.45 });
-    reg('spinal-nerves', new THREE.Mesh(mergeGeometries(nerveGeos), nerveMat));
-    reg('cauda-equina', new THREE.Mesh(mergeGeometries(caudaGeos), mat(0xf2c94c, { roughness: 0.45 })));
-    midline.push(...parts['spinal-nerves'], ...parts['cauda-equina']);
-
-    const spinalSection = createSpinalSection(V(MX + 15, -2, zCanal(-2) + 4));
-    group.add(spinalSection.group);
-    api.spinalSection = spinalSection;
-    for (const m of spinalSection.meshes) {
-      const id = m.userData.id;
-      (parts[id] ??= []).push(m); targets.push(m);
-      m.userData.baseEmissive = 0;
-    }
-    Object.assign(anchors, spinalSection.anchors);
-    notes.push(...spinalSection.notes);
 
     // ---------- 7. Real bones as label-only context (cranium, vertebral column) ----------
     const crRe = /^(Frontal|Parietal|Occipital|Temporal|Sphenoid|Ethmoid)_bone/, vcRe = /^(Vertebra_|Atlas|Axis|Sacrum|Coccy)/;
@@ -542,7 +424,6 @@ export function createBrain() {
       if (!o.isMesh) return;
       const id = crRe.test(o.name) ? 'cranium' : vcRe.test(o.name) ? 'vertebral-column' : null;
       if (!id) return;
-      o.userData.id = id;
       o.userData.baseEmissive = 0;
       (parts[id] ??= []).push(o);
       bodyLabelOnly.push(o);
@@ -555,7 +436,6 @@ export function createBrain() {
     // ---------- 8. Labels ----------
     const S = (id, x, y, z, left, levels) => anchor(id, V(x, y, z), left, levels);
     S('brain', MX + 6.6, 36.5, -1, false, [0]);
-    S('spinal-cord', MX + 0.8, -2, zCanal(-2), false, [0]);
     // level 1 (viewed from front-left)
     S('cerebrum', MX + 5.2, 31.0, -3.5, true, [1]);
     S('cerebral-cortex', CUT.brain[0] + 0.02, 37.2, 1.2, false, [1]);
@@ -567,26 +447,18 @@ export function createBrain() {
     S('cerebellum', MX + 4.6, 26.6, -8.0, false, [1]);
     S('pons', MX + 1.7, 27.7, -1.7, false, [1]);
     S('medulla', MX + 0.9, 25.2, -2.9, false, [1]);
-    S('spinal-cord', MX + 0.6, 21.5, zCanal(21.5), false, [1]);
     S('pituitary', MX + 0.6, 28.75, 0.5, false, [1]);
     // level 2: mid-sagittal (viewed from +x: anterior = screen left)
     const sx = MX + 0.05;
     S('cerebrum', sx, 37.0, -3.0, false, [2]);
-    S('corpus-callosum', sx, 34.35, -1.0, false, [2]);
-    S('limbic-system', sx, 33.05, -3.6, false, [2]);
-    S('thalamus', sx, 31.6, -2.6, false, [2]);
     S('hypothalamus', sx, 30.2, -0.4, true, [2]);
     S('pituitary', sx, 28.8, 0.2, true, [2]);
     S('midbrain', sx, 30.0, -3.1, false, [2]);
     S('pons', sx, 27.6, -2.2, true, [2]);
     S('medulla', sx, 25.3, -3.4, true, [2]);
     S('cerebellum', sx, 27.6, -7.6, false, [2]);
-    S('spinal-cord', sx, 22.3, zCanal(22.3), true, [2]);
     S('brain-stem', sx, 26.4, -1.4, true, [2]);
     // level 3: cord + nerves (viewed from the left side)
-    S('spinal-cord', MX + 0.6, 6, zCanal(6), false, [3]);
-    S('spinal-nerves', MX + 3.9, foramina[16] - 0.8, zCanal(foramina[16]) + 1.3, false, [3]);
-    S('cauda-equina', MX + 0.8, -30, zCanal(-30), false, [3]);
     S('vertebral-column', MX + 3.0, -27, zCanal(-27) + 3.5, false, [3]);
     S('brain', MX + 5.5, 35, -2, false, [3]);
     notes.push({ text: 'Mid-sagittal section · left hemisphere removed', pos: V(MX, 40.2, -2.2), levels: [2] });
@@ -594,7 +466,7 @@ export function createBrain() {
 
     // Replace the sculpted surfaces with the fitted BodyParts3D anatomy.
     // The original meshes remain usable while the asset loads or if it fails.
-    loadBP3D('./assets/brain-bp3d.glb').then(records => {
+    const real = loadBP3D('./assets/brain-bp3d.glb').then(records => {
       const get = name => records.find(r => r.name === name)?.geometry;
       const colour = (g, hex) => {
         const c = new THREE.Color(hex), n = g.attributes.position.count;
@@ -605,8 +477,8 @@ export function createBrain() {
       };
       const join = names => mergeGeometries(names.map(n => get(n).clone()));
       const hemisphere = side => mergeGeometries([
-        colour(get('ctx|' + side).clone(), 0xd59c92),
-        colour(get('limb|' + side).clone(), 0xd59c92),
+        colour(get('ctx|' + side).clone(), LOOK.brain.color),
+        colour(get('limb|' + side).clone(), LOOK.brain.color),
         colour(get('wm|' + side).clone(), 0xeee2d2),
       ]);
       const right = hemisphere('R'), left = hemisphere('L');
@@ -631,6 +503,7 @@ export function createBrain() {
       parts.cerebellum[0].material.vertexColors = false;
       parts.cerebellum[0].material.color.setHex(0xc99d91);
       parts.cerebellum[0].material.side = THREE.DoubleSide;
+      grain(parts.cerebellum[0].material, { bump: 0.12, mottle: 0.06, pattern: LOOK.brain.pattern, second: 0x94655c });
       sagCaps[0].geometry = get('cb|cut').clone();
       sagCaps[1].geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([], 3));
       for (const [id, key, mesh] of [['medulla','med',medulla], ['pons','pons',pons], ['midbrain','mid',midbrain]]) {
@@ -639,18 +512,71 @@ export function createBrain() {
         mesh.material.color.setHex(0xd9b4ab);
         for (const cap of sagCaps) if (cap.userData.id === id) cap.geometry = get(key + '|cut').clone();
       }
-      const hyp = join(['hyp|L', 'hyp|R']);
-      const hm = deep.find(m => m.userData.id === 'hypothalamus');
-      if (hm) {
-        hm.geometry = hyp;
-        for (const m of deep) if (m !== hm && m.userData.id === 'hypothalamus') m.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([], 3));
-      }
-      const pit = parts.pituitary[0];
-      pit.geometry = get('pit').clone();
-      const hip = join(['hip|L', 'hip|R']);
-      const hm2 = reg('limbic-system', new THREE.Mesh(hip, stem(0xd9a441)));
-      deep.push(hm2); midline.push(hm2);
+      for (const cap of sagCaps) if (cap.userData.id === 'hypothalamus') cap.geometry = get('hyp|cut').clone();
+      const cingulate = reg('limbic-system', new THREE.Mesh(get('limb|R').clone(), flat(0xd9a441, { polygonOffset: true, polygonOffsetFactor: -1 })));
+      deep.push(cingulate); midline.push(cingulate);
     }).catch(e => console.warn('Using sculpted brain surfaces', e));
+
+    const inside = loadBP3D('./assets/brain-inside.glb').then(records => {
+      // id → [colour, extra material options]
+      const clear = o => ({ transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, ...o });
+      const LOOK = {
+        ventricles: [0x69b9d3], 'corpus-callosum': [0xf1ebe0], thalamus: [0xc59f98], septum: [0xe3d3cc],
+        'limbic-system': [0xd9a441], 'dura-mater': [0xd5dbe2, clear()], 'spinal-cord': [0xe8d3c8],
+        'cord-grey-matter': [0x9a6454], 'cord-central-canal': [0x69b9d3], 'cauda-equina': [0xf2c94c],
+        'cord-dorsal-root': [0xf2c94c], 'cord-ventral-root': [0xe8a83c], 'cord-dorsal-ganglion': [0xd19a4b],
+      };
+      const get = {};
+      for (const { name, geometry } of records) {
+        if (name.startsWith('section|')) continue;
+        const [id, part] = name.split('|'), cap = part.endsWith('cut'), [hex, extra] = LOOK[id];
+        const m = mat(name === 'ventricles|choroid' ? 0xa8434f : hex, {
+          roughness: 0.6, side: THREE.DoubleSide, ...extra,
+          ...(cap && { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: 0.75 }),
+        });
+        const nerve = /root|ganglion/.test(id); // the roots are the spinal nerves of this view; each kind also has its own card
+        const mesh = get[name] = reg(nerve ? 'spinal-nerves' : id === 'septum' ? null : id, new THREE.Mesh(geometry, m), group, id !== 'septum');
+        if (nerve) (parts[id] ??= []).push(mesh);
+        mesh.userData.part = part;
+        if (cap) { mesh.position.x = 0.01; sagCaps.push(mesh); }
+        else if (id === 'dura-mater') (part === 'spinal' ? spinalDura : folds).push(mesh);
+        else if (id === 'spinal-cord' || id === 'cauda-equina' || nerve) midline.push(mesh);
+        else if (/^cord-/.test(id)) inCord.push(mesh);
+        else {
+          (part === 'hippocampus' || part === 'amygdala' ? deep : core).push(mesh);
+          midline.push(mesh);
+        }
+      }
+      for (const m of spinalDura) m.material.clippingPlanes = SAGITTAL; // near half removed: cord and roots show inside
+      cordMesh = get['spinal-cord|'];
+      (parts['cord-white-matter'] ??= []).push(cordMesh);
+
+      const sx = MX + 0.05;
+      const label = (id, name, x, y, z, levels, left = false) => anchor(id, on(get[name], x, y, z), left, levels);
+      label('spinal-cord', 'spinal-cord|', MX + 0.8, -2, zCanal(-2), [0]);
+      label('spinal-cord', 'spinal-cord|', MX + 0.6, 21.5, zCanal(21.5), [1]);
+      label('spinal-cord', 'spinal-cord|', MX, 22.3, zCanal(22.3), [2], true);
+      label('spinal-cord', 'spinal-cord|', MX + 0.8, 6, zCanal(6), [3]);
+      label('spinal-nerves', 'cord-ventral-root|', MX + 2, -5, zCanal(-5) + 1, [3]);
+      label('cauda-equina', 'cauda-equina|', MX + 1, -31, zCanal(-31), [3]);
+      label('corpus-callosum', 'corpus-callosum|-cut', sx, 34.35, -1.0, [2]);
+      label('thalamus', 'thalamus|', sx, 31.6, -2.6, [2]);
+      label('limbic-system', 'limbic-system|fornix', sx, 32.6, -3.2, [2]);
+      label('ventricles', 'ventricles|fourth-cut', sx, 27.2, -4.1, [2], true);
+      label('dura-mater', 'dura-mater|falx', sx, 37.8, 1.0, [2]);
+      label('dura-mater', 'dura-mater|spinal', MX - 1, -10, zCanal(-10) - 1, [3]);
+
+      const section = createSpinalSection(records, V(MX, -20, -6).addScaledVector(V(0.52, 0, -0.85), innerWidth / innerHeight < 0.7 ? 13 : 17), innerWidth / innerHeight < 0.7 ? 1.3 : 2); // right of the cord in the cord view
+      group.add(section.group);
+      api.spinalSection = section;
+      for (const m of section.meshes) {
+        (parts[m.userData.id] ??= []).push(m); targets.push(m);
+        m.userData.baseEmissive = 0;
+      }
+      for (const [id, list] of Object.entries(section.anchors)) (anchors[id] ??= []).push(...list);
+      notes.push(...section.notes);
+      lastKey = ''; // apply the current view to the new meshes
+    }).catch(e => console.warn('[brain] inner parts and spinal cord did not load', e));
 
     // ---------- 9. Self-checks ----------
     if (bodyRoot) {
@@ -674,6 +600,7 @@ export function createBrain() {
       console.info(`[brain] built in ${(performance.now() - t0).toFixed(0)} ms; ${near}/${tested} sampled cortex points within 1.5 mm of (or through) the skull`);
       console.assert(near <= tested * 0.04, 'brain pokes through the skull', near, tested, 'at (dx,y,z):', pokes.join(' '));
     }
+    return Promise.all([real, inside]);
   }
 
   // ---------- display state per zoom level ----------
@@ -694,9 +621,14 @@ export function createBrain() {
       for (const m of windowCaps) m.visible = level === 1;
       for (const m of midline) m.material.clippingPlanes = inside ? SAGITTAL : [];
       for (const m of sagCaps) m.visible = inside;
+      for (const m of folds) {
+        m.visible = level === 1 || level === 2;
+        if (m.userData.part !== 'falx') m.material.clippingPlanes = inside ? SAGITTAL : [];
+      }
+      for (const m of spinalDura) m.visible = level === 2 || level === 3;
     }
     // Deep structures: the right hemisphere turns see-through when one is selected (or the whole brain is, at level 2)
-    const reveal = on && ['limbic-system', 'thalamus', 'hypothalamus'].includes(selected);
+    const reveal = on && ['limbic-system', 'thalamus', 'hypothalamus', 'ventricles', 'corpus-callosum'].includes(selected);
     if (hemiRMat.transparent !== reveal) {
       hemiRMat.transparent = reveal;
       hemiRMat.opacity = reveal ? 0.28 : 1;
@@ -704,7 +636,13 @@ export function createBrain() {
       hemiRMat.needsUpdate = true;
     }
     for (const m of deep) m.visible = reveal;
-    cingulate.visible = reveal && level === 2;
+    for (const m of core) m.visible = reveal || (on && level === 2);
+    // Grey matter and central canal lie inside the cord: see through it when one of them is selected
+    const peek = on && (selected === 'cord-grey-matter' || selected === 'cord-central-canal');
+    for (const m of inCord) m.visible = peek;
+    if (cordMesh && cordMesh.material.transparent !== peek) {
+      Object.assign(cordMesh.material, { transparent: peek, opacity: peek ? 0.28 : 1, depthWrite: !peek, needsUpdate: true });
+    }
     // Label-only body bones: lift them while selected
     for (const o of bodyLabelOnly) o.renderOrder = 0;
     if (on && (selected === 'cranium' || selected === 'vertebral-column')) {

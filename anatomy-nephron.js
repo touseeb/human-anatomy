@@ -49,7 +49,7 @@ export function createNephron() {
   for (const [txt, y] of [['300', -1.2], ['600', -12], ['900', -23], ['1200 mOsm/L', -33.5]])
     notes.push({ text: txt, pos: W(-31.5, y, -2), levels: [3], cls: 'osm' });
   notes.push({ text: 'Osmolarity of the medulla ↓', pos: W(-24, -7, -2), levels: [3], cls: 'osm' });
-  notes.push({ text: 'Magnified · schematic · not to scale', pos: W(-10, -39.5, 2), levels: [3], cls: 'wide' });
+  notes.push({ text: 'Nephron · magnified ×330, model · tubules drawn shorter', pos: W(-10, -39.5, 2), levels: [3], cls: 'cap' });
 
   // ---------- materials ----------
   const M = {
@@ -73,7 +73,7 @@ export function createNephron() {
     const d = p1.clone().sub(p0), nrm = new THREE.Vector3(-d.y, d.x, 0).normalize(), pts = [];
     for (let i = 0; i <= n; i++) {
       const u = i / n, a = u * turns * Math.PI * 2, end = u === 0 || u === 1 ? 0 : 1; // ends sit on the axis
-      pts.push(p0.clone().addScaledVector(d, u).addScaledVector(nrm, Math.sin(a) * amp * end).add(V(0, 0, Math.cos(a) * zAmp * end)));
+      pts.push(p0.clone().addScaledVector(d, u).addScaledVector(nrm, Math.sin(a) * amp * end * (0.85 + 0.25 * Math.sin(i * 1.3))).add(V(0, 0, Math.cos(a) * zAmp * end * (0.9 + 0.2 * Math.sin(i * 0.9)))));
     }
     return pts;
   };
@@ -120,9 +120,9 @@ export function createNephron() {
     tube('efferent-arteriole', eff, 0.38 * S, M.efferent, 24);
     // PCT: convoluted, in the cortex
     const pct0 = P(-14, 7.7), pct1 = P(2, 3.5, 0);
-    const pctPts = winding(pct0, pct1, 5, 1.6 * S, 0.7 * S, 40);
+    const pctPts = winding(pct0, pct1, 6, 2.2 * S, 1.9 * S, 54);
     const pctCurve = new THREE.CatmullRomCurve3(pctPts);
-    tube('pct', pctPts, 0.62 * S, M.pct, 160);
+    tube('pct', pctPts, 0.62 * S, M.pct, 240);
     const pctEnd = P(2, 1.0);
     // loop of Henle
     const desc = [P(2, 1.0), P(2, -26)];

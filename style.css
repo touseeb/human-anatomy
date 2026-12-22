@@ -6,24 +6,25 @@ button { font: inherit; color: inherit; }
 #app, #app canvas, .labels { position: fixed; inset: 0; }
 .labels { pointer-events: none; }
 
-/* Map-style labels: a dot at the anchor, text beside it with a white halo */
+/* Map-style labels: a dot at the anchor, text beside it with a white halo; label-layout.js slides texts apart */
 .label { width: 0; height: 0; padding: 0; border: 0; background: none; overflow: visible;
   opacity: 0; transition: opacity .25s; }
-.label span { position: absolute; top: -.7em; left: -4px; display: flex; align-items: center; gap: 6px;
-  white-space: nowrap; font-size: 13px; font-weight: 600; cursor: pointer; pointer-events: none;
+.label span { position: absolute; left: 0; top: 0; transition: transform .18s ease-out, opacity .18s;
+  white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; pointer-events: none;
   text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 4px #fff, 0 0 4px #fff; }
-.label.left span { left: auto; right: -4px; flex-direction: row-reverse; }
-.label span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+.label .dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; cursor: pointer; pointer-events: none;
   background: var(--c, #555); box-shadow: 0 0 0 2px #fff; }
+.label .line { position: absolute; left: 0; top: -.5px; height: 1.2px; background: var(--c, #555); transform-origin: 0 50%; pointer-events: none; box-shadow: 0 0 2px #fff; }
+.label.crowded span, .label.crowded .line { opacity: 0; pointer-events: none !important; }
 .label.show { opacity: 1; }
-.label.show span { pointer-events: auto; }
+.label.show span, .label.show .dot { pointer-events: auto; }
 .label.selected span { color: #b3261e; }
-.k-organ { --c: #b3261e; } .k-chamber { --c: #7a3b8f; } .k-vessel { --c: #2f5597; }
+.k-system { --c: #607d8b; } .k-organ { --c: #b3261e; } .k-chamber { --c: #7a3b8f; } .k-vessel { --c: #2f5597; }
 .k-airway { --c: #8c7b5e; } .k-lobe { --c: #c0607a; } .k-membrane { --c: #4f8fb3; }
 .k-muscle { --c: #a84c45; } .k-exchange { --c: #0f8fa8; } .k-cell { --c: #8a5db0; }
 /* Plain call-outs in the alveolus inset (not clickable) */
 .k-note span { font-weight: 500; font-size: 12px; color: #3c4043; pointer-events: none !important; }
-.k-note span::before { display: none; }
+@media (max-width: 600px) { .k-note span { width: max-content; max-width: 88vw; white-space: normal; } }
 .k-note.o2 span { color: #1793bf; font-weight: 700; } .k-note.co2 span { color: #4a4d52; font-weight: 700; }
 .k-bone { --c: #9c8a63; } .k-nerve { --c: #c79a00; } .k-nerve-centre { --c: #d18b00; } .k-receptor { --c: #8e44ad; }
 .k-valve { --c: #b08a2e; } .k-septum { --c: #8a4b45; } .k-conducting-tissue { --c: #d19a00; }
@@ -81,6 +82,7 @@ select.tool { appearance: none; padding-right: 28px;
   padding: 20px 22px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
 .card .kind { margin: 0; font-size: 12px; color: #5f6368; text-transform: none; font-weight: 600; }
 .card h2 { margin: 2px 32px 6px 0; font-size: 22px; line-height: 1.25; }
+.card canvas { width: 100%; height: auto; display: block; margin: 0 0 10px; border-radius: 8px; background: #fdf3f1; }
 .card .specs { margin: 6px 0 10px; padding: 7px 10px; border-radius: 8px; background: #f6f8fa;
   border: 1px solid #e1e4e8; font-size: 12.5px; color: #3c4043; font-weight: 500; }
 .card h3 { margin: 14px 0 4px; font-size: 13px; color: #5f6368; }
@@ -108,6 +110,7 @@ select.tool { appearance: none; padding-right: 28px;
 .k-hormone { --c: #7a4fb0; } .k-part { --c: #8c7b5e; } .k-disorder { --c: #b3261e; }
 .k-note.osm span { color: #8a4a1c; font-weight: 700; } .k-note.blue span { color: #3b5e96; font-weight: 700; }
 .k-note.wide span { font-style: italic; }
+.k-note.cap span { width: max-content; max-width: min(88vw, 480px); white-space: normal; text-align: center; font-style: italic; }
 .k-joint { --c: #d9791a; }
 
 /* ---------- organ menu: Organ › structure › what it does ---------- */
@@ -224,7 +227,7 @@ html, body { overscroll-behavior: none; }
   .intro-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #b3261e; animation: intro-bar 1.1s ease-in-out infinite; }
   .intro.enter { opacity: 0; pointer-events: none; }
   .intro.enter .intro-txt, .intro.enter .intro-bar { opacity: 0; }
-  .loading { display: none; }
+  .intro ~ .loading { display: none; } /* once the intro is gone, the pill shows while an organ loads */
 }
 @keyframes intro-bar { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 @media (prefers-reduced-motion: reduce) { .intro { transition-duration: .2s; } .intro-bar i { animation: none; } }

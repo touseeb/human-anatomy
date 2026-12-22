@@ -152,7 +152,7 @@ export const KIDNEY_STRUCTURES = [
   },
   {
     id: 'medulla', name: 'Medullary pyramids', short: 'Medulla (pyramids)', kind: 'Region', levels: [2, 3], dist: 18,
-    specs: '8–18 per kidney (7 shown) · darker, striped · osmolarity rises to ~1200 mOsm/L at the tip',
+    specs: '8–18 per kidney (9 shown) · darker, striped · osmolarity rises to ~1200 mOsm/L at the tip',
     func: 'Holds the loops of Henle and collecting ducts: the part of the kidney that makes concentrated urine.',
     how: 'The striped look comes from the long, straight loops of Henle, collecting ducts and vasa recta running side by side towards the tip (papilla) of each pyramid. Urine drips from the papilla into a calyx.',
     points: [

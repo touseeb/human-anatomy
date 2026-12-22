@@ -207,7 +207,7 @@ export const LUNG_STRUCTURES = [
   },
   {
     id: 'alveoli', name: 'Alveoli (air sacs)', short: 'Alveoli', kind: 'Exchange', levels: [1, 3],
-    specs: 'Diameter ~0.2 mm · ~480 million · ~70 m² total surface · View magnified ~×150 (schematic, not to scale)',
+    specs: 'Diameter ~0.2 mm · ~480 million · ~70 m² total surface · Magnified ×70 here, model',
     func: 'Tiny, thin-walled air sacs where oxygen enters the blood and carbon dioxide leaves it. This is the exchange part of the respiratory system.',
     how: 'Air reaches an alveolus through the respiratory bronchiole and alveolar duct. The alveolar air has a high pO₂ (104 mmHg) and the blood arriving in the capillaries has a low pO₂ (40 mmHg), so O₂ diffuses into the blood. CO₂ is higher in the blood (45) than in the air (40), so it diffuses out. A huge surface and a very thin wall make this fast.',
     points: [

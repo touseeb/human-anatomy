@@ -5,7 +5,7 @@ import { fibre } from './realism.js';
 // Muscular system: every named muscle mesh of body.glb (Z-Anatomy), grouped into one tappable structure per muscle
 // (heads and parts share a card, left and right glow together). The body module draws these meshes as faint ghosts;
 // here each mesh also gets its own solid material, swapped in while the Muscles organ is open (level ≥ 1).
-// Meshes the lungs module already claims (diaphragm, intercostals) are left alone and only have text cards.
+// Diaphragm and intercostals belong to the lungs module (not in MUSCLE_KEYS) and only have text cards here.
 // GLTFLoader turns "." into "" and spaces into "_"; this must stay in step with norm() in gen_muscles.py.
 const clean = n => n.toLowerCase().replace(/_/g, ' ').replace(/\d{3}$/, '').replace(/[()]/g, '').replace(/ muscles?$/, '').trim();
 
@@ -17,10 +17,10 @@ export function createMuscles() {
     bodyRoot.updateMatrixWorld(true);
     const midX = bodyRoot.position.x, byId = {};
     bodyRoot.traverse(o => {
-      if (!o.isMesh || !o.visible || o.userData.id) return;
+      if (!o.isMesh || !o.visible) return;
       const id = MUSCLE_KEYS[clean(o.name)];
       if (!id) return;
-      o.userData.id = id;
+      o.userData.muscle = id; // not userData.id: the reflex arc has its own id on the right quadriceps
       o.userData.baseMat = o.material;
       // one material per mesh: its fibre direction and tendon ends come from that mesh's own long axis (see realism.js)
       o.userData.mineMat = fibre(new THREE.MeshPhysicalMaterial({

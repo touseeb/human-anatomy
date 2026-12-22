@@ -171,7 +171,7 @@ export const DIGESTIVE_STRUCTURES = [
     func: 'Absorbs water and minerals and forms the faeces.',
     how: 'The colon (ascending, transverse, descending, sigmoid) takes back water, leaving a semi-solid waste. Gut bacteria make some vitamins. Mucus helps the faeces slide, and the rectum stores them until egestion.',
     points: ['Caecum, colon and rectum', 'No digestive enzymes are secreted here', 'The colon absorbs water and some minerals', 'Faeces are stored in the rectum and leave through the anus'],
-    related: ['caecum', 'appendix', 'rectum', 'constipation', 'diarrhoea'],
+    related: ['caecum', 'appendix', 'taeniae-coli', 'rectum', 'constipation', 'diarrhoea'],
   },
   {
     id: 'caecum', name: 'Caecum', kind: 'Tract', levels: [1], card: true, dist: 30,
@@ -188,6 +188,22 @@ export const DIGESTIVE_STRUCTURES = [
     how: 'It may get infected and swollen (appendicitis).',
     points: ['Vestigial'],
     related: ['caecum', 'large-intestine'],
+  },
+  {
+    id: 'taeniae-coli', name: 'Taeniae coli (colon bands)', short: 'Taeniae coli', kind: 'Part', levels: [1], dist: 34,
+    specs: 'Three narrow bands of longitudinal muscle along the colon',
+    func: 'Gather the colon wall into pouches.',
+    how: 'In most of the gut the longitudinal muscle is a full layer. In the colon it is collected into three bands. They are shorter than the colon, so the wall puckers into pouches called haustra.',
+    points: ['Three bands: free, mesocolic and omental', 'They meet at the base of the appendix', 'They are not found on the rectum'],
+    related: ['large-intestine', 'appendix', 'caecum', 'gut-wall'],
+  },
+  {
+    id: 'greater-omentum', name: 'Omentum (greater and lesser)', short: 'Omentum', kind: 'Part', levels: [1], dist: 50,
+    specs: 'Folds of peritoneum · the greater omentum hangs from the stomach like an apron',
+    func: 'Stores fat, cushions the abdominal organs and helps limit the spread of infection.',
+    how: 'The greater omentum hangs from the lower border of the stomach in front of the intestines. The lesser omentum joins the stomach and duodenum to the liver. Switch it off to see the organs behind it.',
+    points: ['Made of peritoneum, the lining of the abdomen', 'Greater omentum: from the stomach, over the intestines', 'Lesser omentum: between the liver and the stomach'],
+    related: ['stomach', 'liver', 'large-intestine', 'small-intestine'],
   },
   {
     id: 'rectum', name: 'Rectum', kind: 'Tract', levels: [1], card: true, dist: 30,
@@ -222,7 +238,7 @@ export const DIGESTIVE_STRUCTURES = [
     related: ['gall-bladder', 'duodenum', 'pancreas-digestive'],
   },
   {
-    id: 'pancreas-digestive', name: 'Pancreas (digestive juice)', short: 'Pancreas', kind: 'Gland', levels: [1], dist: 34,
+    id: 'pancreas-digestive', name: 'Pancreas (digestive juice)', short: 'Pancreas', kind: 'Gland', levels: [1], dist: 34, view: [0.2, 0.1, -1],
     specs: 'A long, soft gland behind the stomach · ~15 cm · its duct joins the bile duct',
     func: 'Makes pancreatic juice, rich in enzymes, which digests proteins, carbohydrates, fats and nucleic acids.',
     how: 'Pancreatic juice has inactive enzymes (trypsinogen, chymotrypsinogen, procarboxypeptidases) and active amylases, lipases and nucleases. Enterokinase from the duodenum turns trypsinogen into trypsin, which activates the rest.',
@@ -233,7 +249,7 @@ export const DIGESTIVE_STRUCTURES = [
   // ---------- level 3: villus ----------
   {
     id: 'villus', name: 'Intestinal villus', kind: 'Part', levels: [3], dist: 40,
-    specs: 'Magnified ×100 · schematic · a real villus is ~0.5–1 mm tall · ~5 million in the small intestine',
+    specs: 'Magnified ×450 here, model · a real villus is ~0.5–1 mm tall · ~5 million in the small intestine',
     func: 'Finger-like folds of the intestinal lining that vastly increase the surface for absorption.',
     how: 'A single layer of columnar cells covers the villus. Inside is a network of blood capillaries and a lymph vessel (lacteal). Digested sugars and amino acids enter the capillaries, and fats enter the lacteal.',
     points: ['Villi are the finger-like folds in the mucosa', 'Each has a network of capillaries and a large lymph vessel called a lacteal', 'Absorbed fats reach the blood through the lymph'],

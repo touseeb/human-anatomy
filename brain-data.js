@@ -35,10 +35,10 @@ export const BRAIN_STRUCTURES = [
     related: ['cerebral-cortex', 'corpus-callosum', 'myelin-sheath'],
   },
   {
-    id: 'dura-mater', name: 'Dura mater', kind: 'Meninges', levels: [1],
+    id: 'dura-mater', name: 'Dura mater', kind: 'Meninges', levels: [1, 2, 3],
     specs: 'Outermost meninx · tough fibrous layer ≈ 1 mm · folds: falx cerebri, tentorium cerebelli',
     func: 'Tough outer covering of the brain, lining the inside of the cranium.',
-    how: 'Shown as the grey-white outer film over the left hemisphere, peeled back first. Its folds separate the two hemispheres and the cerebrum from the cerebellum.',
+    how: 'Shown as the grey-white outer film over the left hemisphere, peeled back first. Its folds (seen in the section) separate the two hemispheres, and the cerebrum from the cerebellum; it continues as a sac around the spinal cord.',
     points: ['The brain is covered by cranial meninges', 'Outer layer: dura mater · very thin middle layer: arachnoid · inner layer in contact with the brain tissue: pia mater', 'Cutaway steps: dura → arachnoid → pia → brain'],
     related: ['arachnoid', 'pia-mater', 'cranium'],
   },
@@ -73,6 +73,14 @@ export const BRAIN_STRUCTURES = [
     how: 'Seen cut in the mid-line as a white C-shaped band (rostrum, genu, body, splenium). It lets the two hemispheres share information.',
     points: ['The hemispheres are connected by a tract of nerve fibres called corpus callosum', 'Made of white matter (myelinated fibres)'],
     related: ['cerebrum', 'white-matter'],
+  },
+  {
+    id: 'ventricles', name: 'Ventricles and cerebrospinal fluid', short: 'Ventricles · CSF', kind: 'Brain cavities', levels: [2],
+    specs: '4 ventricles · ≈ 150 mL of CSF in all, renewed about 3 times a day',
+    func: 'Fluid-filled cavities of the brain that hold cerebrospinal fluid (CSF).',
+    how: 'The choroid plexus in the ventricles makes CSF. It flows from the two lateral ventricles to the third, down the cerebral aqueduct to the fourth, then into the subarachnoid space around the brain and spinal cord.',
+    points: ['CSF cushions the brain and spinal cord against shocks', 'It carries nutrients and removes wastes', 'The fourth ventricle continues into the central canal of the spinal cord'],
+    related: ['arachnoid', 'pia-mater', 'cord-central-canal'],
   },
   {
     id: 'thalamus', name: 'Thalamus', kind: 'Forebrain', levels: [2],
@@ -182,7 +190,7 @@ export const BRAIN_STRUCTURES = [
   // ---------- neuron level (magnified inset) ----------
   {
     id: 'neuron', name: 'Neuron (multipolar, myelinated)', short: 'Neuron', kind: 'Neuron', levels: [4],
-    specs: 'Magnified ≈ ×1000, schematic · real cell body 20–100 µm · axon up to ≈ 1 m',
+    specs: 'Magnified ×1 500 here, model · dendrites traced from a real human neuron · real cell body 20–100 µm · axon up to ≈ 1 m',
     func: 'Structural and functional unit of the neural system.',
     how: 'A neuron has three major parts: cell body, dendrites and axon. Impulses travel dendrites → cell body → axon → synaptic knobs.',
     points: ['A neuron is a microscopic structure of cell body, dendrites and axon', 'Multipolar: one axon and two or more dendrites (cerebral cortex)', 'Bipolar: one axon and one dendrite (retina)', 'Unipolar: cell body with one axon only (embryonic stage)'],
@@ -360,5 +368,5 @@ for (const [id, name, func, how] of [
   ['cord-ventral-root', 'Ventral root', 'Carries motor signals out of the cord.', 'Motor axons leave the anterior side and join the dorsal root.'],
   ['cord-dorsal-ganglion', 'Dorsal root ganglion', 'Contains sensory neuron cell bodies.', 'The ganglion lies on the dorsal root before it joins the ventral root.'],
 ]) BRAIN_STRUCTURES.push({ id, name, kind: 'Spinal cord', levels: [3], dist: 24,
-  specs: 'Spinal cord transverse section · schematic ×5', func, how,
+  specs: 'Spinal cord transverse slice · magnified slice of the 3D model', func, how,
   points: [how], related: ['spinal-cord', 'spinal-nerves'] });

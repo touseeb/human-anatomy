@@ -1,6 +1,6 @@
 // Content for each tappable skeletal / muscle structure, aligned with NCERT Class 11
 // (chapter "Locomotion and Movement") plus real adult measurements (1 unit = 1 cm).
-// organ: 'bone'. levels: 0 = body, 1 = skeleton, 2 = joints (coloured markers), 3 = muscle inset (fibre + sarcomere, magnified).
+// organ: 'bone'. levels: 0 = body, 1 = skeleton, 2 = joints (their ligaments, cartilage and capsules), 3 = muscle inset (fibre + sarcomere, magnified).
 // levels: [] = text card reached via Related links. card: true = no mesh of its own (label or text only).
 // Anchors are computed in anatomy-bones.js / anatomy-muscle.js.
 
@@ -318,7 +318,7 @@ export const BONE_STRUCTURES = [
   },
   {
     id: 'synovial-joint', name: 'Synovial joint (freely movable)', short: 'Synovial joints', kind: 'Joint', levels: [2], card: true, dist: 40,
-    specs: 'Fluid-filled cavity · articular cartilage · capsule · the joints shown in colour below are synovial',
+    specs: 'Fluid-filled cavity · articular cartilage · capsule · ball-and-socket, hinge, pivot, gliding and saddle joints are all synovial',
     func: 'Allow wide, smooth movement, so these joints do most of the work in locomotion.',
     how: 'The ends of the bones are covered with smooth cartilage, held in a capsule, and a fluid-filled synovial cavity between them acts as a lubricant. Muscles pull on the bones and the joint is the fulcrum of the lever.',
     points: [
@@ -373,7 +373,7 @@ export const BONE_STRUCTURES = [
   // ---------- muscle (level 3, magnified) ----------
   {
     id: 'muscle-fibre', name: 'Skeletal muscle fibre', short: 'Muscle fibre', kind: 'Muscle', levels: [3], dist: 22,
-    specs: '10–100 µm across, up to 30 cm long · cut open here (magnified ~×1000)',
+    specs: '10–100 µm across, up to 30 cm long · cut open here (magnified ×2 000)',
     func: 'A single muscle cell. Many fibres bundled together make a muscle that contracts and pulls on a bone.',
     how: 'A muscle is made of bundles (fascicles) wrapped in fascia; each fascicle contains many fibres. A fibre is wrapped in its plasma membrane (sarcolemma), has many nuclei and is filled with myofibrils.',
     points: [
@@ -420,7 +420,7 @@ export const BONE_STRUCTURES = [
   },
   {
     id: 'sarcomere', name: 'Sarcomere (functional unit)', short: 'Sarcomere', kind: 'Muscle', levels: [3], card: true, dist: 28,
-    specs: '~2.5 µm at rest (magnified ~×60 000 here) · Z line to Z line',
+    specs: '~2.5 µm at rest (magnified ×160 000 here) · Z line to Z line',
     func: 'The functional unit of contraction. When all the sarcomeres in a muscle shorten, the muscle shortens.',
     how: 'Thin filaments (actin) are fixed to the Z lines; thick filaments (myosin) are held together at the M line. During contraction the thin filaments slide towards the centre, so the sarcomere shortens: the I bands and the H zone get smaller, but the A band keeps its length.',
     points: [

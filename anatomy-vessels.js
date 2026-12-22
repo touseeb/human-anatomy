@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
+import { loadShaded } from './load-bp3d.js';
 
 /**
  * Blood vessels (1 unit = 1 cm).
@@ -104,7 +105,7 @@ export function createVessels() {
     // =============== real meshes from BodyParts3D ===============
     const G = {}; // group → [{ kind, geo, verts, side, len }]
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return loader.loadAsync('./assets/vessels.glb').then(gltf => {
+    return loadShaded(loader, './assets/vessels.glb').then(gltf => {
       gltf.scene.updateWorldMatrix(true, true);
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
@@ -112,6 +113,7 @@ export function createVessels() {
         const a = o.geometry.attributes.position, pos = new Float32Array(a.count * 3), v = new THREE.Vector3();
         for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); pos.set([v.x, v.y, v.z], i * 3); }
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(o.geometry.index.array), 1));
+        if (o.geometry.attributes.occ) geo.setAttribute('occ', o.geometry.attributes.occ);
         geo.computeVertexNormals(); geo.computeBoundingBox();
         const verts = toVecs(pos, Math.max(1, Math.floor(a.count / 1500))), c = geo.boundingBox.getCenter(V3());
         (G[id] ??= []).push({ kind, geo, verts, side: c.x < cx ? 'R' : 'L', len: geo.boundingBox.getSize(V3()).length() });
@@ -162,7 +164,7 @@ export function createVessels() {
           tube('axillary-artery', [ends.Es, mid, top], 0.42, 0.34, true, { label: S === 'R', t: 0.5 });
         }
         if (bv && sv) {
-          const svEnd = endOf(sv.verts, p => sx * p.x, 1), top = bv[0], mid = svEnd.clone().lerp(top, 0.5).add(V3(0, -0.5, -0.4));
+          const svEnd = endOf(G['subclavian-vein'].filter(l => l.side === S).flatMap(l => l.verts), p => sx * p.x, 1) /* the vein itself, not its long chest branch */, top = bv[0], mid = svEnd.clone().lerp(top, 0.5).add(V3(0, -0.5, -0.4));
           tube('axillary-vein', [top, mid, svEnd], 0.4, 0.48, false, { label: S === 'R', t: 0.5 });
         }
         // median cubital vein: oblique link between the cephalic and basilic veins at the elbow
@@ -249,7 +251,7 @@ export function createVessels() {
   }
 
   function update(dt, { on, active, level }) {
-    const show = active && level >= 1 && artM;
+    const show = active && level === 1 && artM;
     if (artM) artM.visible = veinM.visible = !!show;
     if (!active) return { text: '' };
     clock += on ? dt : 0;

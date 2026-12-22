@@ -186,7 +186,7 @@ export function createReflex() {
     if (!built) return '';
     if (!active) {
       setKick(0);
-      if (selected !== 'effector') for (const o of quads) o.material.emissive.setHex(0);
+      if (selected !== 'effector') for (const o of quads) (o.userData.baseMat ?? o.material).emissive.setHex(0); // baseMat: the Muscles organ may have its own material on
       return '';
     }
     if (on) time += dt;

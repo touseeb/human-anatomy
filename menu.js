@@ -1,7 +1,11 @@
 // Organ menu: one button that opens Organ → structures (grouped by kind) → preview of what that structure does.
 // Same path as the 3D view and the card ("Heart › Chamber › Left ventricle"), so the hierarchy is easy to memorise.
 export const NAMES = {
+  nerves: ['Nerves (PNS)', 'Neural control'],
+  ear: ['Ear', 'Sensory reception'],
+  lymph: ['Lymphatic system', 'Body fluids & immunity'],
   eyes: ['Eyes', 'Sensory reception'],
+  reproductive: ['Reproductive system', 'Reproduction'],
   heart: ['Heart', 'Body fluids & circulation'], lungs: ['Lungs', 'Breathing & gas exchange'], brain: ['Brain & spinal cord', 'Neural control'],
   kidney: ['Kidneys', 'Excretion'], bone: ['Bones & muscle', 'Locomotion & movement'], endo: ['Endocrine glands', 'Chemical coordination'], muscle: ['Muscular system', 'Locomotion & movement'], digestive: ['Digestive system', 'Digestion & absorption'], vessel: ['Blood vessels', 'Body fluids & circulation'],
 };
@@ -15,7 +19,7 @@ export function createMenu({ ORGANS, ALL, byId, onOrgan, onBody, onSelect }) {
   const touch = () => matchMedia('(hover: none), (max-width: 720px)').matches; // no hover: structures are browsed step by step via each organ's Parts button
   let current = 'heart', shownOrgan = null, step = 0;
   const setStep = n => (pop.dataset.step = step = n);
-  const levelName = s => (s.levels.length ? ORGANS[s.organ].crumbs[s.levels[0]] : 'Notes'); // where to zoom to see it
+  const levelName = s => (s.levels.length ? ORGANS[s.organ].crumbs[ORGANS[s.organ].tabs?.[s.levels[0]] ?? s.levels[0]] : 'Notes'); // where to zoom to see it
 
   // ---- column 1: organs ----
   const body = h('button', 'm-item m-body');

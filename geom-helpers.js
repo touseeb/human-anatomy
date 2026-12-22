@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const v3 = a => new THREE.Vector3(...a);
 
@@ -225,4 +226,35 @@ export function buildTaperedTube(pts, radiusFn, tubularSegs = 48, radialSegs = 1
   geo.computeVertexNormals();
   weldSeamNormals(geo, tubularSegs, radialSegs);
   return geo;
+}
+
+/**
+ * Cells packed like soap bubbles: how far the wall of `cell` ({c: Vector3, r}) lies from its centre along the unit vector d.
+ * The wall flattens where it meets a neighbour, edges stay rounded. `rough` = small wobble of the free wall.
+ */
+export function packedReach(cell, all, d, gap = 0.04, rough = 0.05) {
+  const s = cell.s ?? 0, r = cell.r * (1 + rough * (Math.sin(d.x * 3.1 + s) * Math.sin(d.y * 2.7 + s * 1.7) + 0.6 * Math.sin(d.z * 4.3 + d.x * 2 + s * 0.6)));
+  let sum = r ** -12;
+  for (const o of cell.near ??= all.filter(o => o !== cell && o.c.distanceTo(cell.c) < o.r + cell.r)) {
+    const x = o.c.x - cell.c.x, y = o.c.y - cell.c.y, z = o.c.z - cell.c.z, L = Math.hypot(x, y, z), along = (d.x * x + d.y * y + d.z * z) / L;
+    if (along > 0.05) sum += (((L * L + cell.r ** 2 - o.r ** 2) / (2 * L) - gap) / along) ** -12;
+  }
+  return sum ** (-1 / 12);
+}
+
+/** Mesh geometry of one packed cell; tint(point, d, vertexNumber) may return a THREE.Color per vertex. */
+export function packedCell(cell, all, { detail = 5, gap, rough, tint } = {}) {
+  let g = new THREE.IcosahedronGeometry(1, detail);
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  g = mergeVertices(g, 1e-4);
+  const p = g.attributes.position, d = new THREE.Vector3(), col = tint && new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i).normalize();
+    const q = d.clone().multiplyScalar(packedReach(cell, all, d, gap, rough)).add(cell.c);
+    p.setXYZ(i, q.x, q.y, q.z);
+    if (tint) tint(q, d, i).toArray(col, i * 3);
+  }
+  if (tint) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
 }

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
+import { NEURON_TREE } from './neuron-tree.js';
 
 /**
- * Magnified neuron inset (schematic, ≈ ×1000), floating to the body's right at NEURON_CENTER.
+ * Magnified neuron inset (model, ×1 500), floating to the body's right at NEURON_CENTER.
  * Row 1: multipolar myelinated neuron (dendrites, cell body + Nissl's granules, axon hillock, myelin sheath /
  *        Schwann cells, nodes of Ranvier, axon terminals, synaptic knobs) with saltatory conduction.
  * Row 2: non-myelinated fibre: continuous conduction with +/− membrane charges and Na⁺ in / K⁺ out.
@@ -61,14 +62,20 @@ export function createNeuron() {
 
   // ---------- 1. multipolar myelinated neuron ----------
   const S = V(-90, Y1, 0);
-  const dDirs = [95, 140, 185, 230, 50, 290].map(a => V(Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180), (rnd() - 0.5) * 0.3).normalize());
+  // Dendrites traced from a real human neuron (neuron-tree.js, µm). Real thickness and branching; the far ends are drawn pulled in.
+  const TURN = 0.75, MU = 0.16;
+  const place = (x, y, z) => { const p = V(x, y, z).applyAxisAngle(V(0, 0, 1), TURN), r = p.length(); return p.setLength(r < 13 ? r * MU : 13 * MU + 0.24 * (r - 13) ** 0.6); };
+  const branches = NEURON_TREE.map(b => { const pts = []; for (let i = 0; i < b.length; i += 4) pts.push({ p: place(b[i], b[i + 1], b[i + 2]), r: Math.max(b[i + 3] * MU, 0.09) }); return pts; });
+  const stems = branches.filter(b => b[0].p.length() < 0.01);
+  for (const b of stems) { b[0].p.copy(b[1].p).setLength(1.3); b[0].r = b[1].r * 1.7; }
+  const dDirs = stems.map(b => b[1].p.clone().normalize());
   const somaGeo = new THREE.IcosahedronGeometry(1, 5);
   {
     const p = somaGeo.attributes.position, n = V(0, 0, 0);
     for (let i = 0; i < p.count; i++) {
       n.fromBufferAttribute(p, i);
       let b = 0.45 * Math.max(0, n.x) ** 4;
-      for (const d of dDirs) b += 0.5 * Math.max(0, n.dot(d)) ** 6;
+      for (const d of dDirs) b = Math.max(b, 0.4 * Math.max(0, n.dot(d)) ** 8);
       p.setXYZ(i, S.x + n.x * 2 * (1 + b), S.y + n.y * 2 * (1 + b), n.z * 1.6 * (1 + b));
     }
     somaGeo.computeVertexNormals();
@@ -83,7 +90,8 @@ export function createNeuron() {
   }
   reg('nissl-granules', nissl);
   const dGeos = [];
-  const tips = dDirs.map(d => tree(dGeos, S.clone().addScaledVector(d, 2.3), d, 3.2, 0.5, 2));
+  for (const b of branches) dGeos.push(buildTaperedTube(b.map(q => q.p.clone().add(S).toArray()), u => { const f = u * (b.length - 1), i = Math.min(b.length - 2, Math.floor(f)); return lerp(b[i].r, b[i + 1].r, f - i); }, b.length * 4, 9), ball(b.at(-1).r, b.at(-1).p.clone().add(S), 8));
+  const tip = branches.reduce((m, b) => (b.at(-1).p.y > m.y ? b.at(-1).p : m), V(0, 0, 0)).clone().add(S);
   reg('dendrites', new THREE.Mesh(mergeGeometries(dGeos), cellMat));
 
   // Axon: hillock → initial segment → 5 myelin segments (Schwann cells) with nodes of Ranvier → terminals
@@ -195,7 +203,7 @@ export function createNeuron() {
   anchor('neuron', S.x + 0.6, Y1 + 3.4, 0);
   anchor('cell-body', S.x - 1.6, Y1 - 1.6, 1, true);
   anchor('nissl-granules', S.x + 0.6, Y1 + 0.9, 1.4);
-  anchor('dendrites', tips[1].x, tips[1].y, tips[1].z, true);
+  anchor('dendrites', tip.x, tip.y, tip.z, true);
   anchor('axon', -86.4, Y1 - 0.45, 0.3);
   anchor('myelin-sheath', segX(1) + SEG / 2, Y1 - 0.7, 0.4);
   anchor('schwann-cell', segX(2) + SEG / 2, Y1 + 1.0, 0.3);
@@ -206,7 +214,7 @@ export function createNeuron() {
   anchor('chemical-synapse', CX + 0.25, Y3 + 3.4, 0);
   anchor('electrical-synapse', EX, Y3 + 3.4, 0);
   for (const [id, x] of [['multipolar', -90], ['bipolar', -78.5], ['unipolar', -66]]) anchor(id, x, Y4 - 2.2, 0);
-  note('Myelinated fibre · saltatory conduction (node to node) · magnified', -72, Y1 + 5.6);
+  note('Myelinated fibre · saltatory conduction (node to node) · magnified ×1 500, model', -72, Y1 + 5.6, 'cap');
   note('Non-myelinated fibre · continuous conduction · at rest: outside +, inside −', -75, Y2 + 2.4);
   note('Synaptic vesicles', CX - 4.2, Y3 - 3.6);
   note('Cleft', CX + 0.3, Y3 - 5.0);
