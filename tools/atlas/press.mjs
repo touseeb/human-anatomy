@@ -35,6 +35,7 @@ const STEPS = [
   { name: 'colon', of: /^digestive-(extras|bp3d):(large-intestine|appendix)/, with: /^digestive-extras:(taeniae|greater-omentum)/, to: ['@kidneys', '@liver', '@spleen', '@duodenum', '@stomach', '@pancreas', BONES, WALL, /^(iliac-artery|iliac-vein)\|/], clear: 0.06, s: 1 },
   { name: 'small intestine', of: /^digestive-bp3d:small-intestine/, to: ['@colon', '@liver', '@stomach', '@duodenum', '@pancreas', '@kidneys', /^bladder\|/, BONES, WALL, /^(iliac-artery|iliac-vein|abdominal-aorta|ivc-abd)\|/], clear: 0.04, s: 0.7 },
   { name: 'chest veins', of: /^vessels:(axillary-vein|subclavian-vein|external-jugular-vein|subclavian-artery)\b/, to: ['lungs'], max: 3, clear: 0.15, s: 1.6 },
+  { name: 'limb vessels', of: /^vessels:(popliteal-artery|brachial-vein|femoral-artery)\b/, with: /^vessels:(brachial-artery|basilic-vein|cephalic-vein|anterior-tibial|posterior-tibial|fibular)/, to: [/\|(Tibia|Fibula|Femur|Humerus)/i, /Short_head_of_biceps_brach|Long_head_of_biceps_brach|Vastus_medialis/], max: 2.5, clear: 0.05, s: 1.4 },
   { name: 'thymus', of: /^organs:thymus/, to: [HEART, /^\|brachiocephalic_vein|^brachiocephalic-vein/, /^lung-arteries/, BONES], clear: 0.04, s: 0.7 },
   { name: 'lungs', of: /^organs:lung_/, to: [HEART, BONES, '@thymus', '@chest veins', '@liver', '@spleen', '@stomach', /\|?Diaphragm$/, /ntercostal/, /Transversus_abd|Sternocostal_head|Pectoralis_minor|Transversus_thor/, /^(abdominal-aorta|descending-aorta|ivc-abd|azygos-vein|brachiocephalic|oesophagus|trachea|common-carotid)/, /\|subclavian_artery/], clear: 0.12, s: 0.8 },
 ];

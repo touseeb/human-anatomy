@@ -3,6 +3,7 @@ import { tissue, LOOK } from './realism.js';
 import { loadBP3D } from './load-bp3d.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTaperedTube } from './geom-helpers.js';
+import { epithelial, connective, muscleNeural, TISSUE_SIZE } from './anatomy-tissues.js';
 
 /**
  * Extra teaching views that stand beside the body, each one more tab of an organ: double circulation (Blood vessels), adrenal gland cut open
@@ -251,6 +252,9 @@ export const createTopics = () => [
   topic('reproductive', 4, 'Ovary & testis', V(140, 0), innerWidth / innerHeight < 0.7 ? [22, 40] : [38, 28], 'Ovary with all follicle stages · testis with its lobules and tubules', gonads),
   topic('reproductive', 5, 'Pregnancy', V(140, 160), [24, 32], 'Foetus in the uterus with placenta, cord and amniotic sac', pregnancy),
   topic('reproductive', 6, 'Birth control', V(140, 80), innerWidth / innerHeight < 0.7 ? [28, 60] : [54, 32], 'Vasectomy and tubectomy · a piece of each tube is taken out and the ends tied', birthControl),
+  topic('tissues', 1, 'Epithelial', V(140, 0), TISSUE_SIZE.six(), 'Epithelial tissue · covers surfaces, lines tubes and cavities', epithelial),
+  topic('tissues', 2, 'Connective', V(140, 80), TISSUE_SIZE.six(), 'Connective tissue · links, supports and protects', connective),
+  topic('tissues', 3, 'Muscle & neural', V(140, 160), TISSUE_SIZE.four(), 'Muscle tissue moves the body · neural tissue controls it', muscleNeural),
 ];
 
 /** A mesh cut by the plane axis = at: [part below, part above], new points on the plane. */

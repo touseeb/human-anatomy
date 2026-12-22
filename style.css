@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; }
 .k-note.o2 span { color: #1793bf; font-weight: 700; } .k-note.co2 span { color: #4a4d52; font-weight: 700; }
 .k-bone { --c: #9c8a63; } .k-nerve { --c: #c79a00; } .k-nerve-centre { --c: #d18b00; } .k-receptor { --c: #8e44ad; }
 .k-valve { --c: #b08a2e; } .k-septum { --c: #8a4b45; } .k-conducting-tissue { --c: #d19a00; }
-.k-forebrain { --c: #b0506a; } .k-midbrain { --c: #8f5a9e; } .k-hindbrain { --c: #6a5acd; } .k-tissue { --c: #7d6b6b; }
+.k-forebrain { --c: #b0506a; } .k-midbrain { --c: #8f5a9e; } .k-hindbrain { --c: #6a5acd; } .k-tissue { --c: #7d6b6b; } .k-epithelial-tissue { --c: #c0607a; } .k-connective-tissue { --c: #b08a2e; } .k-muscle-tissue { --c: #a84c45; } .k-neural-tissue { --c: #c79a00; } .k-lymph-vessel { --c: #5f9a35; }
 .k-meninges { --c: #4f8fb3; } .k-gland { --c: #b4557a; } .k-spinal-cord { --c: #a0703c; }
 .k-neuron, .k-neuron-part, .k-neuron-type { --c: #8a5db0; } .k-impulse { --c: #d17a00; } .k-synapse { --c: #0f8fa8; }
 .k-reflex { --c: #c0392b; }

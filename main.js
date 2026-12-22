@@ -200,6 +200,7 @@ const ORGANS = {
       { target: v([-24, -18, 0]), dist: 92, dir: FRONT_DIR }, { target: v([-2.2, -10, 0]), dist: 104, dir: FRONT_DIR }, { target: v([-9, -82, 0]), dist: 128, dir: FRONT_DIR }],
     tools: [],
   },
+  tissues: { title: 'Animal tissues', crumbs: ['Body'], dist: [80], views: [BODY_VIEW], tools: [] }, // its views come from anatomy-topics.js
   lymph: {
     title: 'Lymphatic system', crumbs: ['Body', 'Lymph organs', 'Lymph node'], dist: [80, 40, 30],
     views: [BODY_VIEW, { target: v([-2.2, -14, 0]), get dist() { return 135 * Math.max(1, 0.5 / camera.aspect); }, dir: v([0, 0.04, 1]).normalize() },
@@ -282,7 +283,7 @@ scene.add(bodyCtrl.group);
 
 // A structure's meshes come from its own organ: two ids (cranium, medulla) exist in more than one module
 const MODS = { eyes: [eyes], nerves: [nerves], ear: [ear], lymph: [lymph], heart: [{ parts }], lungs: [lungs], brain: [brain, neuron, reflex], kidney: [kidney], bone: [bones], endo: [endo],
-  muscle: [muscles], digestive: [digestive], vessel: [vessels, blood], reproductive: [reproductive] };
+  muscle: [muscles], digestive: [digestive], vessel: [vessels, blood], reproductive: [reproductive], tissues: [] };
 for (const T of topics) MODS[T.organ].push(T);
 const partsOf = id => MODS[byId[id].organ].map(m => m.parts[id]).find(Boolean) ?? [];
 
@@ -307,6 +308,7 @@ const BUILD = {
   ear: () => ear.build(...roots).then(addEarLabels),
   nerves: () => nerves.build().then(addNerveLabels),
   lymph: () => lymph.build(...roots).then(addLymphLabels),
+  tissues: async () => {},
 };
 async function addTopics(o) { // the views of this organ, once the organ itself is there
   for (const T of topics.filter(T => T.organ === o)) {
@@ -610,7 +612,7 @@ async function select(id) {
   if (s.organ === 'brain' && lvl === 5) return level === 5 ? undefined : flyTo(REFLEX_VIEW.target, REFLEX_VIEW.dist, REFLEX_VIEW.dir);
   // Head and neck parts: approach from the front-side view unless already there; brain parts: that level's view
   const dir = s.view ? v(s.view).normalize()
-    : s.organ === 'ear' ? FRONT
+    : s.organ === 'ear' || s.organ === 'tissues' ? FRONT
     : s.organ === 'lymph' || s.organ === 'nerves' ? FRONT
     : s.organ === 'kidney' ? (lvl >= 2 ? FRONT : null)
     : s.organ === 'bone' ? (lvl === 3 ? FRONT : null)
@@ -976,6 +978,14 @@ renderer.setAnimationLoop(() => {
     setDisplayState(0, false);
     for (const m of layer.inner) m.visible = false;
     heart.visible = lv === 0;
+    lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
+  } else if (organ === 'tissues') { // on the way to a view: just the body
+    lv = 0;
+    far = smooth(d, 165, 215);
+    bodyCtrl.setOpacityFactor(far, far, far, far, { bone: 1, muscle: 0.55 * far });
+    setDisplayState(0, false);
+    for (const m of layer.inner) m.visible = false;
+    heart.visible = true;
     lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
   } else if (organ === 'lymph') {
     // body > parts in place (soft body hidden, skeleton ghosted) > magnified inset beside the body

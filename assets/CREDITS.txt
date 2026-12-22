@@ -4,12 +4,12 @@ body.glb: Z-Anatomy, CC BY-SA 4.0
 
 assets/extras.glb (intervertebral discs, cornea positions): BodyParts3D, DBCLS, CC BY 4.0.
 
-lungs-bp3d.glb, digestive-bp3d.glb, endocrine-bp3d.glb (airways, pulmonary vessels, digestive tract, glands): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_*.py with tools/bp3d/bp3dlib.py.
+lungs-bp3d.glb, digestive-bp3d.glb (airways, pulmonary vessels, digestive tract, glands): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_*.py with tools/bp3d/bp3dlib.py.
 
 heart-interior-bp3d.glb (valve leaflets and papillary muscles): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_heart.py.
 heart-vessels-bp3d.glb (heart-adjacent vessels): BodyParts3D, DBCLS, CC BY 4.0.
 eyes-bp3d.glb (eye structures): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_eyes.py, simplified and meshopt-compressed.
-brain-bp3d.glb and kidneys-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0.
+brain-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0.
 
 knee-spl.glb: derived from the SPL Knee Atlas (Jen Richolt, Marianna Jakab,
 Ron Kikinis, Surgical Planning Laboratory, Brigham and Women's Hospital),

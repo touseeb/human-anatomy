@@ -76,6 +76,8 @@ await collect(`${SRC}/reproductive/3d-vh-f-urinary-bladder.glb`,n=>/fundus|neck/
 await addBreasts();
 // testis and prostate are coarse in the source and looked faceted: Loop rounds that keep their size
 for(const o of out){const n=/^rep-prostate\|/.test(o.name)?2:/^rep-testis\|/.test(o.name)?1:0;if(!n)continue;let m=o;for(let i=0;i<n;i++)m=smooth(m);o.pos=Float32Array.from(m.pos);o.idx=Uint32Array.from(m.idx)}
+// the two source files leave 0.33 cm between cervix and vagina, which in life holds the cervix tip: its top 2 cm stretch up by that and a little more
+for(const o of out)if(/^rep-vagina/.test(o.name)){let top=-1e9;for(let i=1;i<o.pos.length;i+=3)top=Math.max(top,o.pos[i]);for(let i=1;i<o.pos.length;i+=3){const t=Math.max(0,1-(top-o.pos[i])/2);o.pos[i]+=.6*t*t*(3-2*t)}}
 if(!out.some(o=>o.name.startsWith('rep-testis|'))||!out.some(o=>o.name.startsWith('rep-uterus|'))) throw new Error('source mesh missing');
 const bin=[];let offset=0;const views=[],accessors=[],meshes=[],nodes=[];
 function addBytes(bytes,target,stride){while(offset%4){bin.push(0);offset++}const start=offset;for(const b of bytes)bin.push(b);offset+=bytes.byteLength;const v={buffer:0,byteOffset:start,byteLength:bytes.byteLength,target};if(stride)v.byteStride=stride;views.push(v);return views.length-1}

@@ -86,8 +86,8 @@ export const EAR_STRUCTURES = [
 
   // ---------- text cards: no mesh ----------
   {
-    id: 'ear-pinna', name: 'Outer ear (pinna and auditory canal)', short: 'Outer ear', kind: 'Outer ear', levels: [], card: true,
-    specs: 'Pinna plus external auditory meatus, which ends at the eardrum · no 3D mesh',
+    id: 'ear-pinna', name: 'Outer ear (pinna and auditory canal)', short: 'Outer ear', kind: 'Outer ear', levels: [1], dist: 24,
+    specs: 'Pinna about 6 cm tall plus a 2.5 cm canal that ends at the eardrum · drawn, not a scan',
     func: 'Collects sound waves and channels them to the eardrum.',
     how: 'The skin of the pinna and canal has fine hairs and wax-secreting glands that trap dust.',
     points: ['The canal leads inwards up to the tympanic membrane'],

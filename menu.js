@@ -1,6 +1,7 @@
 // Organ menu: one button that opens Organ → structures (grouped by kind) → preview of what that structure does.
 // Same path as the 3D view and the card ("Heart › Chamber › Left ventricle"), so the hierarchy is easy to memorise.
 export const NAMES = {
+  tissues: ['Animal tissues', 'Structural organisation'],
   nerves: ['Nerves (PNS)', 'Neural control'],
   ear: ['Ear', 'Sensory reception'],
   lymph: ['Lymphatic system', 'Body fluids & immunity'],
