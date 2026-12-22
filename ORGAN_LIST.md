@@ -21,11 +21,11 @@ Has 20 parts: 4 chambers, SVC, IVC, aorta, pulmonary artery and veins, 4 valves,
 - [x] Coronary arteries as tappable parts
 - [x] ECG trace (P, QRS, T) synced to the beat, in its card
 - [x] Double circulation (scheme with moving blood; Blood vessels, tab "Double circulation")
-- [ ] Hepatic portal system
+- [x] Hepatic portal system
 - [x] Blood cells view (Blood vessels, tab "Blood cells"): plasma, RBC, WBCs (neutrophil, eosinophil, basophil, lymphocyte, monocyte), platelets; ABO / Rh card
 - [x] Vessel ends joined to the body's vessels; real branching chordae tendineae
 - [x] Lymph and the lymphatic system (own viewer, section 10)
-- [ ] Disorders: hypertension, coronary artery disease, angina, heart failure
+- [x] Disorders: hypertension, coronary artery disease, angina, heart failure
 
 ## 2. Lungs: Breathing and Exchange of Gases ✅
 Has the 5 lobes, larynx, epiglottis, trachea, bronchi down to bronchioles, pulmonary vessels, pleura, diaphragm, alveolus inset, diffusion membrane, breathing and air flow.
@@ -104,7 +104,7 @@ Mesh: reproductive-bp3d.glb (male Z-Anatomy; female HuBMAP organs, pelvis and bl
 - Implemented: separate fitted male and female reproductive views using source meshes, mammary ducts, magnified organ copies and uterine wall/seminiferous tubule/sperm/ovarian follicle/corpus luteum teaching details, plus linked process cards. Reproductive processes remain explanatory cards; they are not animated.
 - Extra views: ovary with every follicle stage and testis with lobules, both cut open; pregnancy (foetus, placenta, cord, amniotic sac); vasectomy, tubectomy and the parts of the uterine tube
 
-## 9. Animal tissues: Structural Organisation in Animals ⬜
+## 9. Animal tissues: Structural Organisation in Animals ✅
 These are small micro insets that the organs above can reuse:
 - epithelial tissue (squamous, cuboidal, columnar, ciliated)
 - connective tissue (areolar, adipose, cartilage, bone, blood)
@@ -115,7 +115,7 @@ These are small micro insets that the organs above can reuse:
 Real spleen, tonsils, thymus, lymph node groups and a cut-open node (lymph.glb). Lymph vessels and thoracic duct: text only, no free mesh found.
 
 ## App-wide features (ideas, not organs)
-- [ ] Quiz mode: hide the labels, ask "tap the aortic valve", keep a score
-- [ ] Search box for any part
-- [ ] Systems on/off (show the skeleton with the heart, etc.)
-- [ ] Hindi labels toggle
+- [x] Quiz mode: hide the labels, ask "tap the aortic valve", keep a score
+- [x] Search box for any part
+- [x] Systems on/off (show the skeleton with the heart, etc.)
+- [x] Hindi labels toggle

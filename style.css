@@ -103,6 +103,7 @@ select.tool { appearance: none; padding-right: 28px;
   body.card-open .hud { display: none; } /* the card is a bottom sheet here */
   .graphs canvas { height: 150px; }
   .hud { gap: 6px; }
+  #layers { max-width: 156px; }
 }
 @media (max-width: 1100px) { .title span { display: none; } }
 
@@ -186,7 +187,20 @@ select.tool { appearance: none; padding-right: 28px;
 .k-artery { --c: #b83530; } .k-vein { --c: #3b5e96; }
 
 /* Tutorial */
-.help-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1f2328; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; margin-left: auto; }
+.help-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1f2328; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.find { margin-left: auto; }
+.help-btn[aria-pressed="true"], .find .help-btn[aria-expanded="true"] { background: #b3261e; }
+.find-pop { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: min(340px, calc(100vw - 24px)); padding: 10px; background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.find-pop input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 16px; border: 1px solid #c9ced4; border-radius: 10px; }
+#find-out { margin-top: 6px; max-height: min(340px, 50vh); overflow-y: auto; font-size: 14px; color: #5f6368; }
+#find-out button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; cursor: pointer; font: inherit; color: #1f2328; }
+#find-out button:hover, #find-out button:focus-visible { background: #f1f3f4; }
+#find-out small { display: block; color: #5f6368; }
+.quiz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; padding: 10px 16px; background: #1f2328; color: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.quiz-bar span { color: #d5dade; font-size: 14px; }
+.quiz-bar button { border: 0; background: #fff; color: #1f2328; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+body.quiz .label { visibility: hidden !important; }
+body.quiz .label * { visibility: hidden !important; }
 .tour-ring { position: fixed; z-index: 40; border-radius: 12px; border: 3px solid #b3261e; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); pointer-events: none; transition: all .25s; }
 .tour-box { position: fixed; z-index: 41; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(380px, calc(100vw - 24px));
   background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 6px 28px rgba(0,0,0,.32); }
@@ -233,3 +247,4 @@ html, body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .intro { transition-duration: .2s; } .intro-bar i { animation: none; } }
 
 .k-eye-structure { --c: #47877c; }
+.quiz-bar[hidden], .find-pop[hidden] { display: none; }

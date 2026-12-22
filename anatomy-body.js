@@ -244,6 +244,7 @@ export function createHumanBody(onLoaded, onAligned) {
     },
   );
 
+  let systems = null;
   return {
     group,
     register: registerMat, // lets other modules add managed (fading) meshes, e.g. the vessel extensions
@@ -278,6 +279,17 @@ export function createHumanBody(onLoaded, onAligned) {
         item.mat.depthWrite = f > item.solidThreshold;
         item.mat.visible = f > 0.01;
       }
+      // the viewer's own choice of systems comes last: { bone, muscle, vessel } true = at least a ghost of it, false = hidden
+      if (!systems) return;
+      for (const item of managed) {
+        const want = systems[item.vessel ? 'vessel' : item.bone ? 'bone' : item.muscle ? 'muscle' : ''];
+        if (want === undefined) continue;
+        if (want && !(item.mat.visible && item.mat.opacity > 0.4)) { item.mat.opacity = 0.4; item.mat.depthWrite = false; }
+        item.mat.visible = want;
+        if (want) group.visible = true;
+      }
     },
+    /** null = every view as designed */
+    setSystems(s) { systems = s; },
   };
 }

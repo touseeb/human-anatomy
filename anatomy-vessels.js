@@ -205,7 +205,7 @@ export function createVessels() {
           const arch0 = V3(mtC.x + sx * 2.6, top, dorsal), arch1 = V3(mtC.x - sx * 2.6, top, dorsal);
           tube('dorsal-venous-arch', [arch0, V3(mtC.x, top + 0.5, dorsal + 0.3), arch1], 0.14, 0.17, false, { label: S === 'R', flow: false, cap: 'both' });
           tube('great-saphenous-vein', wob([arch1, ankle, Pt(T, 0.7, 3.9, 0.2), Pt(T, 0.3, 4.2, -0.6), Pt(F, 1, 5.2, -1.3), Pt(F, 0.7, 5.8, 0.2), Pt(F, 0.4, 5.2, 2.0), Pt(F, 0.18, 3.6, 3.4), fvTop], 0.15, S === 'R' ? 1 : 2), 0.17, 0.42, false, { label: S === 'R', t: 0.55 });
-          tube('small-saphenous-vein', wob([arch0.clone().add(V3(0, -3.5, -5)), Pt(T, 0.85, -0.6, -4.8), Pt(T, 0.65, -0.6, -6.1), Pt(T, 0.3, 0.1, -5.0), Pt(T, 0.12, 0.4, -4.0), pa[0].clone().add(O(0.2, -0.9))], 0.12, S === 'R' ? 3 : 4), 0.15, 0.3, false, { label: S === 'R', t: 0.5 });
+          tube('small-saphenous-vein', wob([arch0.clone().add(V3(0, -3.5, -5)), Pt(T, 0.85, -0.6, -4.8), Pt(T, 0.65, -0.6, -6.1), Pt(T, 0.3, 0.1, -5.0), Pt(T, 0.12, 0.2, -5.6), pa[0].clone().add(V3(0, 4.2, -8.7)), pa[0].clone().add(O(0.2, -0.9))], 0.12, S === 'R' ? 3 : 4), 0.15, 0.3, false, { label: S === 'R', t: 0.5 });
           digits(B.toes[S], mtC.y + 1.2, Math.max(...mt.map(p => p.z)) + 0.1, 'dorsalis-pedis-artery', 0.05);
         }
       }

@@ -15,6 +15,9 @@ import { createReflex, REFLEX_VIEW } from './anatomy-reflex.js';
 import { KIDNEY_STRUCTURES } from './kidney-data.js';
 import { createKidney, KIDNEY_INSET, NEPHRON_C } from './anatomy-kidney.js';
 import { createMenu, NAMES } from './menu.js';
+import { createFinder, createSearch } from './find.js';
+import { createQuiz } from './quiz.js';
+import { HINDI } from './hindi.js';
 import { BONE_STRUCTURES } from './bones-data.js';
 import { createBones, MUSCLE_C } from './anatomy-bones.js';
 import { ENDO_STRUCTURES } from './endocrine-data.js';
@@ -445,11 +448,13 @@ $('cond').onchange = e => (e.target.value === 'healthy' ? (lungs.setCondition('h
 
 // ---------- labels ----------
 const labels = [];
+let hindi = false;
+const nameOf = s => (hindi && HINDI[s.id]) || (s.short ?? s.name);
 function makeLabel(s, parent, pos, left, levels, cls = '') {
   const el = document.createElement('button');
   el.className = `label k-${s.kind.toLowerCase().replace(/ /g, '-')} ${cls}`;
   const span = document.createElement('span'), line = s.id && document.createElement('i');
-  span.textContent = s.short ?? s.name;
+  span.textContent = nameOf(s);
   if (line) { line.className = 'line'; el.append(line, Object.assign(document.createElement('i'), { className: 'dot' })); }
   el.append(span);
   if (s.id) el.onclick = () => select(s.id);
@@ -560,7 +565,9 @@ function setGlow(id, active) {
   }
 }
 
+let tapped = false; // select() was called by a tap on the model, not by a menu or a label
 async function select(id) {
+  if (tapped && quiz.answer(id)) return;
   const s = byId[id];
   if (!(await opened(s.organ))) return;
   if (s.organ !== organ) showOrgan(s.organ, false);
@@ -570,7 +577,7 @@ async function select(id) {
   labels.forEach(L => L.el.classList.toggle('selected', L.s.id === id));
 
   $('c-kind').textContent = `${NAMES[s.organ][0]} › ${s.kind}`;
-  $('c-name').textContent = s.name;
+  $('c-name').textContent = hindi && HINDI[id] ? `${HINDI[id]} · ${s.name}` : s.name;
   $('c-specs').textContent = s.specs ?? '';
   $('c-specs').hidden = !s.specs;
   $('c-ecg').hidden = id !== 'ecg';
@@ -672,7 +679,10 @@ renderer.domElement.addEventListener('pointerup', e => {
   }
   down = null;
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-
+  tapped = true;
+  try { pickAt(); } finally { tapped = false; }
+});
+function pickAt() {
   if (shownTopic) {
     const hit = ray.intersectObjects(shownTopic.targets, false)[0];
     if (hit) select(hit.object.userData.id);
@@ -779,7 +789,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     }
     select(id);
   }
-});
+}
 
 // ---------- camera fly-to, organ switch + zoom-level breadcrumbs ----------
 let fly = null;
@@ -816,6 +826,7 @@ function showOrgan(o, flyThere = true) {
   $('air-legend').hidden = !(o === 'lungs' && airOn);
   $('graph-panel').hidden = !(o === 'lungs' && graphsOn);
   dots.forEach(d => (d.visible = flowOn && o === 'heart'));
+  quiz?.stop();
   closeCard();
   level = -1;
   femaleView = false; // opens on the male view
@@ -838,6 +849,28 @@ const smooth = THREE.MathUtils.smoothstep;
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', document.querySelector('.bar').offsetHeight + 'px')).observe(document.querySelector('.bar'));
 const menu = createMenu({ ORGANS, ALL, byId, onOrgan: setOrgan, onBody: () => { asked++; showLoading(''); jointsOn = false; flyTo(BODY_VIEW.target, BODY_VIEW.dist); }, onSelect: select });
+// ---------- search, quiz, Hindi names, systems ----------
+const find = createFinder(ALL);
+const goTo = r => (r.organ ? setOrgan(r.organ) : select(r.id));
+createSearch({ find, onPick: goTo });
+const quiz = createQuiz({
+  name: id => nameOf(byId[id]),
+  // parts named in the open view that have a mesh of their own to tap
+  candidates: () => [...new Set(labels.filter(L => L.organ === organ && L.s.id && L.levels.includes(level) && !byId[L.s.id].card && partsOf(L.s.id).some(m => shown(m))).map(L => L.s.id))],
+  openView: () => { closeCard(); if (level > 0) return false; crumbs[1].click(); return true; },
+  show: id => select(id).then(() => setTimeout(closeCard, 3300)),
+});
+$('hindi').onclick = () => {
+  hindi = !hindi;
+  $('hindi').setAttribute('aria-pressed', hindi);
+  for (const L of labels) if (L.s.id) { L.text.textContent = nameOf(L.s); L.w = L.h = 0; } // measured again by the layout
+  if (selected) select(selected);
+};
+$('layers').onchange = () => {
+  const v = $('layers').value, on = k => (v === 'none' ? false : v.includes(k) || undefined);
+  if (on('vessel')) ensure('vessel').catch(e => console.error('vessel', e));
+  bodyCtrl.setSystems(v ? { bone: on('bone'), muscle: on('muscle'), vessel: on('vessel') } : null);
+};
 showOrgan('heart', false);
 start();
 

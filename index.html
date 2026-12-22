@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heart, Lungs, Brain, Kidney &amp; Skeleton Explorer · Real-Scale Human Anatomy</title>
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=52">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -28,6 +28,14 @@
     </div>
   </div>
   <nav class="crumbs" id="crumbs" aria-label="Zoom level"></nav>
+  <div class="find">
+    <button class="help-btn" id="find" aria-label="Search" title="Search" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="find-pop" id="find-pop" hidden>
+      <input id="find-in" type="search" placeholder="Search: heart, femur, nephron…" aria-label="Search the body" autocomplete="off" enterkeyhint="go">
+      <div id="find-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <button class="help-btn" id="hindi" lang="hi" aria-pressed="false" aria-label="Names in Hindi" title="Names in Hindi">हि</button>
   <button class="help-btn" id="help" aria-label="Show tutorial" title="Tutorial">?</button>
 </header>
 
@@ -54,7 +62,17 @@
   </div>
   <div class="phase" id="phase" aria-live="off">72 bpm · Joint diastole</div>
 </div>
+<div class="quiz-bar" id="quiz-bar" role="status" hidden><strong id="quiz-ask"></strong><span id="quiz-note"></span><button id="quiz-show">Show me</button></div>
 <div class="tools">
+  <button class="tool" id="quiz" aria-pressed="false">Quiz</button>
+  <select class="tool" id="layers" aria-label="Body systems shown with this organ">
+    <option value="">Systems: usual</option>
+    <option value="bone">+ Skeleton</option>
+    <option value="muscle">+ Muscles</option>
+    <option value="vessel">+ Blood vessels</option>
+    <option value="bone vessel">+ Skeleton and vessels</option>
+    <option value="none">Organs only</option>
+  </select>
   <button class="tool" id="flow" aria-pressed="false">Blood flow</button>
   <button class="tool" id="breath" aria-pressed="true" hidden>Breathing</button>
   <button class="tool" id="air" aria-pressed="false" hidden>Air flow</button>
@@ -104,6 +122,6 @@
   <div class="related" id="c-related"></div>
 </aside>
 
-<script type="module" src="main.js?v=52"></script>
+<script type="module" src="main.js?v=56"></script>
 </body>
 </html>

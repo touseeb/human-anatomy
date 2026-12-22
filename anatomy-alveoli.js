@@ -197,9 +197,9 @@ export function createAlveolusInset() {
   slab.add(air);
   anchors['respiratory-membrane'] = { pos: W(M.clone().add(V(6.2, 0.45, 2))), left: false };
   notes.push({ text: 'Wall between air and blood · magnified ×3 000, model · wall drawn thicker', pos: W(M.clone().add(V(-1.5, 4.3, 2))), lift: true, cls: 'cap' });
-  notes.push({ text: '① Alveolar epithelium', pos: W(M.clone().add(V(-6.3, 0.75, 2))), lift: true });
+  notes.push({ text: '① Alveolar epithelium', pos: W(M.clone().add(V(-6.3, 0.98, 2))), lift: true });
   notes.push({ text: '② Basement substance', pos: W(M.clone().add(V(-6.3, 0.42, 2))) });
-  notes.push({ text: '③ Capillary endothelium', pos: W(M.clone().add(V(-6.3, 0.12, 2))) });
+  notes.push({ text: '③ Capillary endothelium', pos: W(M.clone().add(V(-6.3, -0.14, 2))) });
   notes.push({ text: 'Alveolar air · pO₂ 104 · pCO₂ 40 mmHg', pos: W(M.clone().add(V(-1.5, 3.4, 2))), lift: true });
   notes.push({ text: 'Blood in · pO₂ 40 · pCO₂ 45', pos: W(M.clone().add(V(-6, -3.4, 2))) });
   notes.push({ text: 'Blood out · pO₂ 95 · pCO₂ 40', pos: W(M.clone().add(V(4, -3.4, 2))) });
