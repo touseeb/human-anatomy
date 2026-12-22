@@ -4,21 +4,23 @@ import { HINDI } from './hindi.js';
 
 // everyday words and Hindi in Latin letters -> organ or structure id
 const ALSO = {
-  heart: 'dil hriday hridaya', lungs: 'lung phephde fefde phephda', brain: 'dimag dimaag mastishk', kidney: 'kidneys gurda gurde vrikk', bone: 'bones skeleton haddi haddiyan kankal', eyes: 'eye aankh ankh aankhen',
-  ear: 'ears kaan kan', muscle: 'muscles peshi peshiyan', digestive: 'digestion gut pachan', endo: 'glands hormones endocrine', vessel: 'vessels blood vessel veins arteries', nerves: 'nerve nervous system nas',
+  heart: 'dil hriday hridaya दिल हार्ट', lungs: 'lung phephde fefde phephda फेफड़ा लंग्स', brain: 'dimag dimaag mastishk दिमाग ब्रेन', kidney: 'kidneys gurda gurde vrikk गुर्दा गुर्दे किडनी', bone: 'bones skeleton haddi haddiyan kankal हड्डी हड्डियां कंकाल', eyes: 'eye aankh ankh aankhen आंख आंखें',
+  ear: 'ears kaan kan कान', muscle: 'muscles peshi peshiyan मांसपेशी मांसपेशियां', digestive: 'digestion gut pachan', endo: 'glands hormones endocrine', vessel: 'vessels blood vessel veins arteries', nerves: 'nerve nervous system nas',
   lymph: 'lymphatic immune system', reproductive: 'reproduction', tissues: 'tissue tissues',
-  liver: 'jigar yakrit', stomach: 'pet tummy belly amashay', 'large-intestine': 'colon badi aant', 'small-intestine': 'choti aant', oesophagus: 'food pipe esophagus gullet', trachea: 'windpipe wind pipe', larynx: 'voice box',
-  tongue: 'jeebh', femur: 'thigh bone', patella: 'knee cap kneecap', clavicle: 'collar bone collarbone', scapula: 'shoulder blade', sternum: 'breast bone breastbone', cranium: 'skull', tibia: 'shin bone', humerus: 'upper arm bone',
+  liver: 'jigar yakrit जिगर लिवर', stomach: 'pet tummy belly amashay पेट', 'large-intestine': 'colon badi aant', 'small-intestine': 'choti aant', oesophagus: 'food pipe esophagus gullet', trachea: 'windpipe wind pipe', larynx: 'voice box',
+  tongue: 'jeebh जीभ', femur: 'thigh bone', patella: 'knee cap kneecap', clavicle: 'collar bone collarbone', scapula: 'shoulder blade', sternum: 'breast bone breastbone', cranium: 'skull', tibia: 'shin bone', humerus: 'upper arm bone',
   'true-ribs': 'rib ribs', 'gluteus-maximus': 'buttock', 'biceps-brachii': 'bicep biceps', 'triceps-brachii': 'tricep triceps', gastrocnemius: 'calf muscle', 'ear-tympanum': 'ear drum', 'rep-uterus': 'womb', 'rep-uterine-tube': 'fallopian tube',
-  'bicuspid-valve': 'mitral valve', 'bl-rbc': 'red blood cell rbc', 'bl-platelets': 'platelet', bladder: 'urinary bladder', 'thyroid': 'thyroid gland', 'gall-bladder': 'gallbladder', 'hip-bone': 'pelvis hip', 'vertebral-column': 'spine backbone', 'molars': 'teeth tooth daant',
+  'bicuspid-valve': 'mitral valve', 'bl-rbc': 'red blood cell rbc', 'bl-platelets': 'platelet', bladder: 'urinary bladder', 'thyroid': 'thyroid gland', 'gall-bladder': 'gallbladder', 'hip-bone': 'pelvis hip', 'vertebral-column': 'spine backbone', 'molars': 'teeth tooth daant दांत',
 };
-const FILLER = /\b(show|me|the|a|an|where|is|are|my|open|go|to|please|find|take|look|at|see|of|in|and|view|dikhao|dikha|do|mujhe|kahan|hai|ka|ki|ke|what|whats|i|want|can|you|tell|about)\b/g;
-const plain = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]s?\b/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+const FILLER = new Set('show me the a an where is are my open go to please find take look at see of in and view dikhao dikha do mujhe kahan hai ka ki ke what whats i want can you tell about दिखाओ दिखा दिखाइए दो मुझे कहां है का की के को में खोलो'.split(' '));
+const plain = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ँ/g, 'ं').replace(/['’]s?\b/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 const stem = w => w.replace(/(?<=[a-z]{3})(es|s)$/, '').replace(/^oe/, 'e');
+/** The words that matter in a name or a request. */
+export const words = t => plain(t).split(' ').filter(w => w && !FILLER.has(w)).map(stem);
 
 export function createFinder(ALL) {
   const list = [];
-  const add = (hit, title, sub, names, bonus) => list.push({ ...hit, title, sub, bonus, names: names.filter(Boolean).map(n => plain(n).replace(FILLER, ' ').split(/\s+/).filter(Boolean).map(stem)).filter(n => n.length) });
+  const add = (hit, title, sub, names, bonus) => list.push({ ...hit, title, sub, bonus, names: names.filter(Boolean).map(words).filter(n => n.length) });
   // each everyday phrase is a name of its own: single words, and the whole string for two-word ones
   const also = id => (ALSO[id] ? [ALSO[id], ...ALSO[id].split(' ').filter(w => w.length > 2)] : []);
   for (const [o, [title, topic]] of Object.entries(NAMES)) add({ organ: o }, title, topic, [title, ...title.split(/&|\(|\)/), HINDI[ALL.find(s => (s.short ?? s.name) === title)?.id], ...also(o)], 6);
@@ -27,7 +29,7 @@ export function createFinder(ALL) {
 
   /** Best matches first; [] when nothing fits. */
   function find(text, max = 8) {
-    const q = plain(text).replace(FILLER, ' ').split(/\s+/).filter(Boolean).map(stem);
+    const q = words(text);
     if (!q.length) return [];
     const score = names => Math.max(0, ...names.map(n => {
       if (n.join(' ') === q.join(' ')) return 100;
@@ -39,7 +41,7 @@ export function createFinder(ALL) {
   }
 
   // self-check, runs with the page: the phrases people really use
-  for (const [t, want] of [['show me the heart', 'heart'], ['left kidney', 'left-kidney'], ['where is the stomach', 'stomach'], ['dil dikhao', 'heart'], ['wind pipe', 'trachea'], ['lungs', 'lungs'], ['mitral valve', 'bicuspid-valve'], ['हृदय', 'heart'], ['qwerty', undefined]]) {
+  for (const [t, want] of [['show me the heart', 'heart'], ['left kidney', 'left-kidney'], ['where is the stomach', 'stomach'], ['dil dikhao', 'heart'], ['wind pipe', 'trachea'], ['lungs', 'lungs'], ['mitral valve', 'bicuspid-valve'], ['हृदय', 'heart'], ['दिल दिखाओ', 'heart'], ['मुझे गुर्दा दिखाओ', 'kidney'], ['qwerty', undefined]]) {
     const r = find(t)[0];
     console.assert((r?.organ ?? r?.id) === want, 'find:', t, '->', r?.organ ?? r?.id);
   }

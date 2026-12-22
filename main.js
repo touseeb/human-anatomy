@@ -15,7 +15,8 @@ import { createReflex, REFLEX_VIEW } from './anatomy-reflex.js';
 import { KIDNEY_STRUCTURES } from './kidney-data.js';
 import { createKidney, KIDNEY_INSET, NEPHRON_C } from './anatomy-kidney.js';
 import { createMenu, NAMES } from './menu.js';
-import { createFinder, createSearch } from './find.js';
+import { createFinder, createSearch, words } from './find.js';
+import { createVoice } from './voice.js';
 import { createQuiz } from './quiz.js';
 import { HINDI } from './hindi.js';
 import { BONE_STRUCTURES } from './bones-data.js';
@@ -860,6 +861,31 @@ const quiz = createQuiz({
   openView: () => { closeCard(); if (level > 0) return false; crumbs[1].click(); return true; },
   show: id => select(id).then(() => setTimeout(closeCard, 3300)),
 });
+/** One spoken (or typed) request, given as the guesses of the speech service, best first. Returns what was done, or null. */
+async function command(guesses) {
+  const zoom = k => flyTo(controls.target.clone(), THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * k, controls.minDistance, controls.maxDistance), null, 0.5);
+  for (const text of guesses) {
+    const w = words(text), has = (...l) => l.some(x => w.includes(x));
+    if (has('zoom', 'ज़ूम'.normalize('NFD'), 'जूम', 'closer', 'bigger', 'smaller')) { const out = /\bout\b|smaller|आउट|छोटा/.test(text.toLowerCase()); zoom(out ? 1.6 : 0.6); return { text, title: out ? 'Zoom out' : 'Zoom in' }; }
+    if (has('close', 'बंद') || /band kar/i.test(text)) { closeCard(); return { text, title: 'Close' }; }
+    if (has('body', 'शरीर') && w.every(x => ['whole', 'full', 'entire', 'body', 'back', 'पूरा', 'शरीर'].includes(x))) { closeCard(); crumbs[0].click(); return { text, title: 'Whole body' }; }
+  }
+  // the guess that fits a name best
+  const [hit, said] = guesses.map(t => [find(t)[0], t]).reduce((a, b) => ((b[0]?.score ?? 0) > (a[0]?.score ?? 0) ? b : a));
+  // "inside the heart", "nerves of the arm": a tab of the organ asked for, or of the open one
+  const o = hit?.organ ?? organ, w = words(said);
+  const tab = ORGANS[o].crumbs.findLastIndex((c, i) => i && words(c).every(x => w.includes(x))); // last: tab 1 is the organ's own name
+  if (tab > 0 && (hit?.organ || !hit || hit.score < 100)) {
+    if (o !== organ) await setOrgan(o);
+    closeCard();
+    crumbs[tab].click();
+    return { text: said, title: `${NAMES[o][0]} › ${ORGANS[o].crumbs[tab]}` };
+  }
+  if (!hit) return null;
+  await goTo(hit);
+  return { text: said, title: hit.title };
+}
+createVoice({ run: command, lang: () => (hindi ? 'hi-IN' : 'en-IN') });
 $('hindi').onclick = () => {
   hindi = !hindi;
   $('hindi').setAttribute('aria-pressed', hindi);

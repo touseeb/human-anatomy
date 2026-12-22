@@ -104,6 +104,14 @@ select.tool { appearance: none; padding-right: 28px;
   .graphs canvas { height: 150px; }
   .hud { gap: 6px; }
   #layers { max-width: 156px; }
+  .bar .title { display: none; } /* the organ button says it too; round buttons share its row, the tabs get their own */
+  .menu { flex: 1 1 0; min-width: 0; }
+  .menu-btn { max-width: 100%; }
+  .menu-btn small { display: none; }
+  .menu-btn strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .help-btn { width: 36px; height: 36px; }
+  .find { margin-left: 0; }
+  #crumbs { order: 5; }
 }
 @media (max-width: 1100px) { .title span { display: none; } }
 
@@ -248,3 +256,8 @@ html, body { overscroll-behavior: none; }
 
 .k-eye-structure { --c: #47877c; }
 .quiz-bar[hidden], .find-pop[hidden] { display: none; }
+.voice-say { position: absolute; top: calc(100% + 10px); right: 0; z-index: 39; margin: 0; max-width: min(340px, calc(100vw - 24px)); padding: 10px 14px; background: #1f2328; color: #fff; border-radius: 12px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.voice-say[hidden], #voice[hidden] { display: none; }
+#voice[aria-pressed="true"] { animation: mic 1s ease-in-out infinite alternate; }
+@keyframes mic { to { box-shadow: 0 0 0 6px rgba(179,38,30,.25); } }
+@media (prefers-reduced-motion: reduce) { #voice[aria-pressed="true"] { animation: none; } }

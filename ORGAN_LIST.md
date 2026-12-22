@@ -117,5 +117,6 @@ Real spleen, tonsils, thymus, lymph node groups and a cut-open node (lymph.glb).
 ## App-wide features (ideas, not organs)
 - [x] Quiz mode: hide the labels, ask "tap the aortic valve", keep a score
 - [x] Search box for any part
+- [x] Voice control: tap the microphone, say "show me the heart"
 - [x] Systems on/off (show the skeleton with the heart, etc.)
 - [x] Hindi labels toggle
