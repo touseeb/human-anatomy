@@ -11,6 +11,30 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
+<!-- what the first screen needs, asked for at once instead of one after another -->
+<link rel="modulepreload" href="main.js?v=59">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="realism.js">
+<link rel="modulepreload" href="geom-helpers.js">
+<link rel="modulepreload" href="load-bp3d.js">
+<link rel="modulepreload" href="anatomy-body.js">
+<link rel="modulepreload" href="anatomy-heart.js">
+<link rel="preload" as="fetch" crossorigin href="assets/body.glb">
+<link rel="preload" as="fetch" crossorigin href="assets/heart_organui.glb">
+<link rel="preload" as="fetch" crossorigin href="assets/organs.glb">
+<link rel="preload" as="fetch" crossorigin href="assets/heart-interior-bp3d.glb">
+<link rel="preload" as="fetch" crossorigin href="assets/heart-joins.glb">
+<link rel="preload" as="fetch" crossorigin href="assets/ao/body.occ">
+<link rel="preload" as="fetch" crossorigin href="assets/ao/organs.occ">
+<link rel="preload" as="fetch" crossorigin href="assets/ao/heart_organui.occ">
+<link rel="preload" as="fetch" crossorigin href="assets/ao/heart-joins.occ">
+<link rel="preload" as="fetch" crossorigin href="assets/ao/heart-interior-bp3d.occ">
 </head>
 <body>
 <div id="app"></div>
