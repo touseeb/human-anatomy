@@ -188,7 +188,10 @@ export function createHumanLungs() {
     }
     // tips: segment-bronchus vertices with nothing farther down the tree within 0.9 cm
     const order = pts.map((_, i) => i).filter(i => info[i] === 'tertiary-bronchi' && dist[i] < Infinity).sort((a, b) => dist[b] - dist[a]);
-    const tips = order.filter(a => !pts.some((p, b) => dist[b] < Infinity && dist[b] > dist[a] && p.distanceToSquared(pts[a]) < 0.81));
+    const block = new Map(), B = p => [p.x, p.y, p.z].map(k => Math.floor(k / 0.9)); // 0.9 cm blocks: only the 27 around a point can hold one that near
+    pts.forEach((p, i) => { if (dist[i] < Infinity) { const k = B(p).join(); (block.get(k) ?? block.set(k, []).get(k)).push(i); } });
+    const around = p => { const [x, y, z] = B(p), out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) out.push(block.get(`${x + i},${y + j},${z + k}`) ?? []); return out; };
+    const tips = order.filter(a => !around(pts[a]).some(l => l.some(b => dist[b] > dist[a] && pts[b].distanceToSquared(pts[a]) < 0.81)));
     // centreline from the trachea to a tip: centroid of the ring of surface around each step of the surface path
     const path = tip => {
       const chain = [];

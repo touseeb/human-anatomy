@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildTaperedTube } from './geom-helpers.js';
+import { buildTaperedTube, frontView } from './geom-helpers.js';
 import { loadBP3D } from './load-bp3d.js';
 import { tissue, fibre } from './realism.js';
 
@@ -114,13 +114,15 @@ export function createKidneyInset() {
     };
 
     // labels sit on their parts
+    group.updateMatrixWorld(true);
+    const front = frontView(targets);
     const side = Object.values(at.medulla).reduce((a, b) => (b.x > a.x ? b : a)), top = box.capsule[''];
     anchor('capsule', V(at.capsule[''].x + 1.6, top.max.y - 0.9, 0));
     anchor('cortex', V(top.max.x - 0.35, 0.6, 0));
     anchor('medulla', side.clone().setZ(side.z + 0.8));
-    anchor('renal-columns', seen('renal-columns'));
-    anchor('calyces', seen('calyces'));
-    anchor('renal-pelvis', seen('renal-pelvis'), true);
+    anchor('renal-columns', seen('renal-columns', front));
+    anchor('calyces', seen('calyces', front));
+    anchor('renal-pelvis', seen('renal-pelvis', front), true);
     anchor('hilum', V(gate.x + 0.5, pelvis.y + 2.2, 0), true);
     anchor('renal-artery', V(gate.x - 3, gate.y + 1.7, 0.6), true);
     anchor('renal-vein', V(gate.x - 3, gate.y + 0.35, 0.5), true);
@@ -129,15 +131,13 @@ export function createKidneyInset() {
   }
 
   // The point of a part that shows best from the front: of its vertices that nothing covers, the one with the most others within 0.5 cm
-  function seen(id) {
-    const ray = new THREE.Raycaster(), pts = [];
-    group.updateMatrixWorld(true);
+  function seen(id, front) {
+    const pts = [];
     for (const m of parts[id]) {
       const p = m.geometry.attributes.position, step = Math.ceil(p.count / 60);
       for (let i = 0; i < p.count; i += step) {
-        const q = V().fromBufferAttribute(p, i);
-        ray.set(world(q).setZ(KIDNEY_INSET.z + 20), V(0, 0, -1));
-        if (ray.intersectObjects(targets, false)[0]?.object.userData.id === id) pts.push(q);
+        const q = V().fromBufferAttribute(p, i), w = world(q);
+        if (front(w.x, w.y)?.userData.id === id) pts.push(q);
       }
     }
     console.assert(pts.length, 'kidney section: hidden part', id);

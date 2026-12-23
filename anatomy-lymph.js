@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadBP3D } from './load-bp3d.js';
 import { LOOK as REAL, tissue } from './realism.js';
+import { frontView } from './geom-helpers.js';
 
 // Paths of the drawn vessels, cm. Points were measured on the body's own meshes: [distance from the midline, y, z]; `both` paths are mirrored.
 // Duct: right of the aorta on the front of the vertebrae, crosses to the left at T5, ends where the left jugular and subclavian veins meet.
@@ -103,22 +104,24 @@ export function createLymph() {
     side('lymph-vessels', p => p.x > 0 && p.y > -80 && p.y < -60);
     at('lymph-system', front('axillary-nodes', p => p.x > 8 && p.y > -2), false, [0]);
 
+    group.updateMatrixWorld(true);
+    const cover = frontView(insetT);
     for (const [id, left] of [['node-capsule', true], ['node-follicles', false], ['node-paracortex', true], ['node-medulla', false],
-      ['node-vessels', false], ['node-afferent', true], ['node-efferent', false]]) at(id, world(seen(id)), left, [2]);
+      ['node-vessels', false], ['node-afferent', true], ['node-efferent', false]]) at(id, world(seen(id, cover)), left, [2]);
     notes.push({ text: `One lymph node, cut open · 3D reference model, magnified ×${MAG}`, pos: world(V(0, 0.78, 0)), levels: [2], cls: 'cap' });
   }
 
   // Of a part's triangles that nothing covers from the front, the one with the most others within 1 mm (node-local cm)
-  function seen(id) {
-    const ray = new THREE.Raycaster(), pts = [], all = [...insetT];
+  function seen(id, cover) {
+    const pts = [];
     for (const m of parts[id]) {
       const p = m.geometry.attributes.position, idx = m.geometry.index, n = (idx?.count ?? p.count) / 3, step = Math.max(1, Math.ceil(n / 80));
       for (let t = 0; t < n; t += step) {
         const q = V(0, 0, 0);
         for (let k = 0; k < 3; k++) q.add(new THREE.Vector3().fromBufferAttribute(p, idx ? idx.getX(t * 3 + k) : t * 3 + k));
         q.divideScalar(3);
-        ray.set(world(q).setZ(NODE_C.z + 30), V(0, 0, -1));
-        if (ray.intersectObjects(all, false)[0]?.object.userData.id === id) pts.push(q);
+        const w = world(q);
+        if (cover(w.x, w.y)?.userData.id === id) pts.push(q);
       }
     }
     console.assert(pts.length, 'lymph node: hidden part', id);

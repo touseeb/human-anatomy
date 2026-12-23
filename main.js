@@ -64,6 +64,9 @@ const scene = new THREE.Scene();
   scene.background = new THREE.CanvasTexture(c);
   scene.background.colorSpace = THREE.SRGBColorSpace;
 }
+// Hidden things (other organs, hundreds of labels) keep their place until they show again: no need to recompute it every frame
+const place = THREE.Object3D.prototype.updateMatrixWorld;
+THREE.Object3D.prototype.updateMatrixWorld = function (force) { if (this.visible || force) place.call(this, force); };
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.5, 900);
 // Full 170 cm human body (crown ~+45.5, soles ~-124.5), heart at (0,0,0)
 const BODY_VIEW = { target: v([-2.2, -34.5, 0]), dist: 265 };
@@ -78,6 +81,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping; // ACES pushes tissue reds toward pink
 renderer.toneMappingExposure = 1.0;
 renderer.localClippingEnabled = true;
+renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('check'); // the check waits for the graphics card
 $('app').appendChild(renderer.domElement);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -323,6 +327,19 @@ async function addTopics(o) { // the views of this organ, once the organ itself 
 }
 const built = {}, ready = new Set(); // organ -> promise of its one build; organs that are finished
 let building = 0, asked = 0;
+// Shaders are prepared off the main thread. Nothing is drawn meanwhile: drawing one that is not ready would freeze the page
+let hold = 1; // 1 = the first load (start() lets go)
+const nothing = new THREE.Scene(), pixel = new THREE.WebGLRenderTarget(1, 1);
+const prepare = async () => {
+  hold++;
+  try {
+    // three.js prepares every shader with the cutting planes of whatever it drew last: draw an empty scene first, or all come out wrong and are made twice
+    renderer.setRenderTarget(pixel);
+    renderer.render(nothing, camera);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(scene, camera);
+  } finally { hold--; }
+};
 const ensure = o => (built[o] ??= (async () => {
   building++;
   try {
@@ -335,6 +352,7 @@ const ensure = o => (built[o] ??= (async () => {
     }
     await BUILD[o]();
     await addTopics(o);
+    await prepare();
     ready.add(o);
   } finally { building--; }
 })());
@@ -358,14 +376,6 @@ async function opened(o) {
   return true;
 }
 
-// Computers build the other organs one by one while idle; phones only what is opened
-async function buildRest() {
-  for (const o of Object.keys(BUILD)) {
-    await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 200)));
-    await ensure(o).catch(e => console.error(o, e));
-  }
-}
-
 // Open the page with ?check: builds everything, then every structure must have geometry, a label and valid related links
 async function selfCheck() {
   await Promise.all(Object.keys(BUILD).map(o => ensure(o).catch(e => console.error(o, e))));
@@ -380,6 +390,8 @@ async function selfCheck() {
 
 async function start() {
   await Promise.all([bodyReady, ensure('heart').catch(e => console.error('heart', e))]);
+  await prepare().catch(e => console.error('shaders', e));
+  hold--;
   if (!asked) showLoading('');
   // Phones: the loader fades away while the camera dives from a wide 3/4 view of the real 3D body into the beating heart
   // (skin and muscle fade on the way in); the tutorial starts after the dive
@@ -388,7 +400,6 @@ async function start() {
     intro.remove();
     tour.startIfNew();
     if (new URLSearchParams(location.search).has('check')) selfCheck();
-    else if (!COARSE) buildRest();
   };
   if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) begin();
   else setTimeout(() => {
@@ -885,7 +896,7 @@ async function command(guesses) {
   await goTo(hit);
   return { text: said, title: hit.title };
 }
-createVoice({ run: command, lang: () => (hindi ? 'hi-IN' : 'en-IN') });
+createVoice({ run: command, lang: () => (hindi ? 'hi-IN' : 'en-IN'), stay: !COARSE });
 $('hindi').onclick = () => {
   hindi = !hindi;
   $('hindi').setAttribute('aria-pressed', hindi);
@@ -901,13 +912,16 @@ showOrgan('heart', false);
 start();
 
 let slowN = 0, slowT = 0;
-renderer.setAnimationLoop(() => {
+let drawn = 0;
+renderer.setAnimationLoop(now => {
+  if (hold || now - drawn < 11) return; // 60 to 90 frames a second are enough: a 144 Hz screen would cost more than twice the work
+  drawn = now;
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
-  // Adaptive resolution: if 90 frames average > 30 ms, step the pixel ratio down (never back up)
+  // Adaptive resolution: if 45 frames average > 25 ms, step the pixel ratio down (never back up)
   if (raw < 0.25 && $('loading').hidden && !building) {
     slowT += raw;
-    if (++slowN === 90) {
-      if (slowT / 90 > 0.03 && pixelRatio > (COARSE ? 0.75 : 1)) {
+    if (++slowN === 45) {
+      if (slowT / 45 > 0.025 && pixelRatio > 0.75) {
         pixelRatio -= 0.25;
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(innerWidth, innerHeight);

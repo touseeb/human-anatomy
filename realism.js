@@ -61,7 +61,8 @@ function patch(mat, key, fragPars, heightFn, colourFn, uniforms, pattern = '') {
 const U = (t, value) => ({ t, value });
 
 // gradient of a scalar field by central differences (4 samples)
-const grad = f => `vec3(${f}(vWP + vec3(0.04,0,0)) - ${f}(vWP - vec3(0.04,0,0)), ${f}(vWP + vec3(0,0.04,0)) - ${f}(vWP - vec3(0,0.04,0)), ${f}(vWP + vec3(0,0,0.04)) - ${f}(vWP - vec3(0,0,0.04))) / 0.08`;
+// slope from four samples at the corners of a tetrahedron
+const grad = f => '(' + ['1,-1,-1', '-1,-1,1', '-1,1,-1', '1,1,1'].map(k => `vec3(${k}) * ${f}(vWP + vec3(${k}) * 0.04)`).join(' + ') + ') / 0.16';
 
 /** soft mottled surface for organs and bone. bump: 0.2–0.6, scale: features per cm (≈1.5 organs, ≈3 bone) */
 export function grain(mat, { bump = 0.35, scale = 1.6, mottle = 0.12, sss = 0.2, pattern, second = 0, size = 1 } = {}) {

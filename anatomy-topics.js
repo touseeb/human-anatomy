@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tissue, LOOK } from './realism.js';
 import { loadBP3D } from './load-bp3d.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildTaperedTube } from './geom-helpers.js';
+import { buildTaperedTube, frontView } from './geom-helpers.js';
 import { epithelial, connective, muscleNeural, TISSUE_SIZE } from './anatomy-tissues.js';
 
 /**
@@ -138,7 +138,7 @@ async function gonads(T) {
   T.add('go-tunica', g['testis|tunica'], T.mat(0xf1e6da, flat()), TE); T.add('go-lobule', g['testis|inside'], T.mat(0xe2b79b, flat(0, { mottle: 0.2, scale: 3 })), TE);
   T.add('go-epididymis', g['testis|epididymis'], T.mat(0xc98d74), TE); T.add('go-epididymis', g['testis|vas'], T.mat(0xd9b77a), TE);
   const inside = g['testis|inside']; inside.computeBoundingBox(); const ib = inside.boundingBox, ec = g['testis|epididymis'].boundingBox ?? (g['testis|epididymis'].computeBoundingBox(), g['testis|epididymis'].boundingBox), back = Math.sign(ec.getCenter(V(0, 0)).x - ib.getCenter(V(0, 0)).x) || 1;
-  const probe = new THREE.Mesh(inside, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), hit = (x, y) => (ray.set(V(x, y, 5), V(0, 0, -1)), ray.intersectObject(probe).length > 0);
+  const probe = new THREE.Mesh(inside, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), hit = frontView([probe]); // the wall is felt for in thousands of 1 mm steps
   const mid = ib.getCenter(V(0, 0)), hub = V(mid.x + back * (ib.max.x - ib.min.x) * 0.3, mid.y + 1), wallMat = T.mat(0xf3e8dc, flat()), tubMat = T.mat(0xc9824f, { roughness: 0.45 }), N = 9;
   const reach = th => { let r = 0; while (hit(hub.x + Math.cos(th) * r, hub.y + Math.sin(th) * r) && r < 20) r += 0.1; return r; };
   const from = back > 0 ? Math.PI * 0.42 : -Math.PI * 0.58, span = Math.PI * 1.16;

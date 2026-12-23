@@ -258,3 +258,41 @@ export function packedCell(cell, all, { detail = 5, gap, rough, tint } = {}) {
   g.computeVertexNormals();
   return g;
 }
+
+/**
+ * What shows from the front: returns (x, y) => the mesh whose surface has the highest z there, or undefined.
+ * Same answer as a Raycaster shot along −z (one-sided materials seen from behind do not count), but built for thousands of shots:
+ * the triangles are sorted into an N × N grid once, and a shot only looks at its own square.
+ */
+export function frontView(meshes, N = 128) {
+  const P = [], own = [], v = new THREE.Vector3();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const m of meshes) {
+    const p = m.geometry.attributes.position, idx = m.geometry.index, at = new Float64Array(p.count * 3), mirror = m.matrixWorld.determinant() < 0 ? -1 : 1;
+    for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(at, i * 3);
+    for (let i = 0, n = idx ? idx.count : p.count; i + 2 < n; i += 3) {
+      const [a, b, c] = [0, 1, 2].map(k => (idx ? idx.getX(i + k) : i + k) * 3), ax = at[a], ay = at[a + 1], bx = at[b], by = at[b + 1], cx = at[c], cy = at[c + 1];
+      const area = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) * mirror, side = m.material.side;
+      if (!area || (side === THREE.FrontSide && area < 0) || (side === THREE.BackSide && area > 0)) continue;
+      P.push(ax, ay, at[a + 2], bx, by, at[b + 2], cx, cy, at[c + 2]); own.push(m);
+      x0 = Math.min(x0, ax, bx, cx); x1 = Math.max(x1, ax, bx, cx); y0 = Math.min(y0, ay, by, cy); y1 = Math.max(y1, ay, by, cy);
+    }
+  }
+  const cell = Array.from({ length: N * N }, () => []), col = x => Math.min(N - 1, Math.floor(((x - x0) / (x1 - x0)) * N)), row = y => Math.min(N - 1, Math.floor(((y - y0) / (y1 - y0)) * N));
+  for (let t = 0; t < own.length; t++) {
+    const [ax, ay, , bx, by, , cx, cy] = P.slice(t * 9, t * 9 + 9);
+    for (let j = row(Math.min(ay, by, cy)); j <= row(Math.max(ay, by, cy)); j++) for (let i = col(Math.min(ax, bx, cx)); i <= col(Math.max(ax, bx, cx)); i++) cell[j * N + i].push(t);
+  }
+  return (x, y) => {
+    if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) return undefined;
+    let best = -Infinity, hit;
+    for (const t of cell[row(y) * N + col(x)]) {
+      const o = t * 9, ax = P[o], ay = P[o + 1], bx = P[o + 3] - ax, by = P[o + 4] - ay, cx = P[o + 6] - ax, cy = P[o + 7] - ay, d = bx * cy - by * cx;
+      const u = ((x - ax) * cy - (y - ay) * cx) / d, w = (bx * (y - ay) - by * (x - ax)) / d;
+      if (u < 0 || w < 0 || u + w > 1) continue;
+      const z = P[o + 2] + u * (P[o + 5] - P[o + 2]) + w * (P[o + 8] - P[o + 2]);
+      if (z > best) { best = z; hit = own[t]; }
+    }
+    return hit;
+  };
+}
