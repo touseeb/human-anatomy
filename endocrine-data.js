@@ -143,7 +143,7 @@ export const ENDO_STRUCTURES = [
   },
   {
     id: 'alpha-cells', name: 'α-cells (alpha)', kind: 'Cell', levels: [2], dist: 28,
-    specs: '~25 % of islet cells · mostly toward the rim of the islet',
+    specs: '~30 % of islet cells · mostly toward the rim of the islet',
     func: 'Secrete glucagon when blood glucose is low.',
     how: 'Low glucose triggers the α-cell. Glucagon travels in the blood to the liver, where it breaks down glycogen into glucose (glycogenolysis) and makes new glucose from other sources (gluconeogenesis). Blood glucose rises.',
     points: ['Glucagon is a peptide hormone', 'Acts mainly on liver cells (hepatocytes)', 'Reduces glucose uptake and use by cells'],
@@ -225,7 +225,7 @@ export const ENDO_STRUCTURES = [
     specs: 'Peptide hormone · acts on bone, kidney and gut',
     func: 'Raises blood calcium when it is low.',
     how: 'PTH makes bone release Ca²⁺ (resorption), makes the kidney reabsorb Ca²⁺ and helps absorb it from food. As calcium rises PTH output falls.',
-    points: ['Hypercalcemic hormone', 'Plays a role in bone formation', 'Opposed by calcitonin'],
+    points: ['Hypercalcemic hormone', 'Causes bone resorption: bone breaks down and gives out Ca²⁺', 'Opposed by calcitonin'],
     related: ['parathyroid'],
   },
   {
@@ -240,7 +240,7 @@ export const ENDO_STRUCTURES = [
     id: 'adrenal-cortex-hormones', name: 'Cortisol and aldosterone', short: 'Adrenal cortex hormones', kind: 'Hormone', levels: [], card: true,
     specs: 'Glucocorticoids (cortisol) · mineralocorticoids (aldosterone) · small amounts of sex steroids',
     func: 'Cortisol keeps blood glucose up and damps inflammation. Aldosterone keeps salt and water in the body.',
-    how: 'Cortisol stimulates gluconeogenesis, lipolysis and protein breakdown, and supports heart and kidney function and the immune response. Aldosterone acts on the distal tubule of the nephron: Na⁺ and water are reabsorbed, K⁺ and phosphate are lost, so blood volume and blood pressure rise.',
+    how: 'Cortisol stimulates gluconeogenesis, lipolysis and protein breakdown and keeps the heart, blood vessels and kidneys working. It also calms inflammation and suppresses the immune response. Aldosterone acts on the distal tubule of the nephron: Na⁺ and water are reabsorbed, K⁺ and phosphate are lost, so blood volume and blood pressure rise.',
     points: ['Cortisol is released in stress and controlled by ACTH', 'Aldosterone is controlled by the renin-angiotensin system', 'Sex steroids from the cortex help the pubic and axillary hair appear at puberty'],
     related: ['adrenal-gland', 'addisons', 'cushings'],
   },
@@ -333,9 +333,9 @@ export const ENDO_STRUCTURES = [
   {
     id: 'cretinism', name: 'Cretinism', kind: 'Disorder', levels: [], card: true,
     specs: 'Hypothyroidism during pregnancy or early childhood',
-    func: 'Low thyroid hormone in the mother or child causes stunted growth, mental retardation, low intelligence and abnormal skin.',
+    func: 'Low thyroid hormone in the mother or child causes stunted growth, poor brain development and abnormal skin.',
     how: 'Thyroid hormone is needed for brain growth. Early treatment with thyroxine prevents the damage.',
-    points: ['Stunted growth', 'Mental retardation', 'Low intelligence quotient, abnormal skin, deaf-mutism'],
+    points: ['Stunted growth', 'Intellectual disability (older books: mental retardation)', 'Abnormal skin, deaf-mutism'],
     related: ['thyroid', 'goitre'],
   },
   {

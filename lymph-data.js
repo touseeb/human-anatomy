@@ -102,7 +102,7 @@ export const LYMPH_STRUCTURES = [
     related: ['node-follicles', 'lymph-thymus'],
   },
   {
-    id: 'node-medulla', name: 'Medulla', kind: 'Lymph node part', levels: [2],
+    id: 'node-medulla', name: 'Medulla of the lymph node', short: 'Medulla', kind: 'Lymph node part', levels: [2],
     specs: 'Inner part, next to where the vessels leave',
     func: 'Holds plasma cells and macrophages that clean the lymph before it leaves.',
     how: 'Cords of cells are separated by channels (sinuses) through which lymph drains to the efferent vessel.',

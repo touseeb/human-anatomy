@@ -25,9 +25,12 @@ const shading = async file => {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 };
+const twice = f => f().catch(() => new Promise(r => setTimeout(r, 1500)).then(f)); // phones drop a request now and then
 // loader.loadAsync(url) with the shading attached; without it the model still loads, only flatter
 export async function loadShaded(loader, url) {
-  const file = url.match(/([^/]+)\.glb/)[1], [gltf, b] = await Promise.all([loader.loadAsync(url), shading(file).catch(e => e)]), meshes = [];
+  const file = url.match(/([^/]+)\.glb/)[1], model = twice(() => loader.loadAsync(url)), meshes = [];
+  model.catch(() => globalThis.trouble?.('Some of the 3D parts could not load. Check your internet connection and try again.'));
+  const [gltf, b] = await Promise.all([model, twice(() => shading(file)).catch(e => e)]);
   gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o.geometry); });
   const n = b instanceof Error ? 0 : new Uint32Array(b, 0, 1)[0], counts = n && new Uint32Array(b, 4, n);
   if (n !== meshes.length || meshes.some((g, i) => g.attributes.position.count !== counts[i])) return console.warn(`shading of ${file}:`, b.message ?? 'does not fit the model, run bake-ao.mjs again'), gltf;

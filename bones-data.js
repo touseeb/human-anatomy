@@ -10,11 +10,7 @@ export const BONE_STRUCTURES = [
     specs: '206 bones in an adult: axial 80 + appendicular 126 · ~14 % of body weight · longest bone: femur (~45 cm)',
     func: 'Supports the body, protects soft organs (brain, spinal cord, heart, lungs), gives the muscles something to pull on, and stores calcium. Blood cells are made in the bone marrow.',
     how: 'Muscles attach to bones by tendons. When a muscle contracts it pulls on a bone, and the joint acts as the fulcrum, so the bone moves like a lever. Tap a bone to read about it, or switch to the Joints level to see where bones meet.',
-    points: [
-      'The skeletal system consists of bones and a few cartilages',
-      'The adult human skeleton has 206 bones and a few cartilages, divided into the axial skeleton (80 bones) and the appendicular skeleton (126 bones)',
-      'Movement and locomotion are carried out by muscles working on the skeleton',
-    ],
+    points: ['206 bones and a few cartilages in an adult', 'Two parts: axial (80 bones) and appendicular (126 bones)', 'Muscles supply the pull, bones are the levers and joints the turning points'],
     related: ['axial-skeleton', 'appendicular-skeleton', 'movement-types', 'synovial-joint'],
   },
   {
@@ -22,11 +18,7 @@ export const BONE_STRUCTURES = [
     specs: 'Skull 22 + hyoid 1 + ear ossicles 6 + vertebral column 26 + sternum 1 + ribs 24 = 80',
     func: 'The central axis of the body: it holds the head and trunk upright and protects the brain, spinal cord and the organs of the chest.',
     how: 'Shown in warm ivory when "Regions" colouring is on.',
-    points: [
-      'Axial skeleton: skull, vertebral column, sternum and ribs',
-      'Skull = 8 cranial + 14 facial bones; plus the hyoid bone and 3 ear ossicles in each middle ear',
-      'Vertebral column = 26 vertebrae; 12 pairs of ribs; one sternum',
-    ],
+    points: ['Skull, vertebral column, sternum and ribs lie along the midline', 'Skull: 8 cranial + 14 facial bones; the hyoid and the 6 ear ossicles are counted with it', '26 vertebrae, 12 pairs of ribs and 1 sternum'],
     related: ['cranium', 'facial-bones', 'cervical-vertebrae', 'sternum', 'true-ribs', 'appendicular-skeleton'],
   },
   {
@@ -34,11 +26,7 @@ export const BONE_STRUCTURES = [
     specs: 'Each limb 30 bones (×4 = 120) + pectoral girdle 4 + pelvic girdle 2 = 126',
     func: 'The bones of the limbs and the girdles that attach them to the trunk. They are built for movement and for carrying weight.',
     how: 'Shown in blue when "Regions" colouring is on.',
-    points: [
-      'Appendicular skeleton: bones of the limbs and the girdles (pectoral and pelvic)',
-      'Each limb has 30 bones',
-      'Pectoral girdle: clavicle + scapula on each side; pelvic girdle: two coxal (hip) bones',
-    ],
+    points: ['Limbs and the girdles that carry them', '30 bones in every limb', 'Pectoral girdle: a clavicle and a scapula on each side · pelvic girdle: two hip bones'],
     related: ['clavicle', 'humerus', 'hip-bone', 'femur', 'axial-skeleton'],
   },
 
@@ -48,11 +36,7 @@ export const BONE_STRUCTURES = [
     specs: 'Frontal 1 · parietal 2 · temporal 2 · occipital 1 · sphenoid 1 · ethmoid 1',
     func: 'Form the hard box (cranium) that protects the brain.',
     how: 'The flat cranial bones are joined by immovable fibrous joints called sutures. The occipital bone has two knobs (occipital condyles) that fit into the first vertebra (atlas), so the skull is called dicondylic.',
-    points: [
-      'The skull has two sets of bones: cranial and facial; the 8 cranial bones form the cranium that holds the brain',
-      'The skull articulates with the vertebral column by two occipital condyles (dicondylic skull)',
-      'Cranial bones are fused end to end at sutures (fibrous joints)',
-    ],
+    points: ['8 bones form the box round the brain', 'Two occipital condyles rest on the atlas, so the human skull is dicondylic', 'The bones meet at sutures, which are fibrous joints'],
     related: ['facial-bones', 'fibrous-joint', 'cervical-vertebrae', 'ear-ossicles'],
   },
   {
@@ -60,7 +44,7 @@ export const BONE_STRUCTURES = [
     specs: 'Maxillae 2 · mandible 1 · zygomatic 2 · palatine 2 · nasal 2 · lacrimal 2 · inferior nasal conchae 2 · vomer 1',
     func: 'Shape the face, hold the teeth, and form the sockets of the eyes and the nasal cavity.',
     how: 'The mandible (lower jaw) is the only skull bone that moves; it works against the temporal bone at the jaw joint for chewing.',
-    points: ['The skull has 14 facial bones', 'The hyoid bone, a U-shaped bone at the base of the buccal cavity, is also present in the neck region'],
+    points: ['14 facial bones shape the front of the skull', 'The U-shaped hyoid, under the floor of the mouth, is counted separately'],
     related: ['cranium', 'hyoid'],
   },
   {
@@ -68,7 +52,7 @@ export const BONE_STRUCTURES = [
     specs: 'Malleus · incus · stapes · the stapes (~3 mm) is the smallest bone in the body',
     func: 'Carry sound vibrations across the middle ear to the inner ear.',
     how: 'The malleus is attached to the eardrum, the incus links it to the stapes, and the stapes presses on the oval window of the inner ear. Together they strengthen the vibrations.',
-    points: ['Each middle ear contains three small bones: malleus, incus and stapes (6 in total)', 'They are included in the axial skeleton'],
+    points: ['From the eardrum inwards: malleus, incus, stapes', '3 in each ear, 6 in all, counted in the axial skeleton'],
     related: ['cranium', 'axial-skeleton'],
   },
   {
@@ -76,7 +60,7 @@ export const BONE_STRUCTURES = [
     specs: 'U-shaped · ~4 cm · the only bone that does not articulate with another bone',
     func: 'Anchors the tongue and the muscles of the throat and supports the larynx.',
     how: 'It hangs in the neck below the mandible, held by muscles and ligaments only.',
-    points: ['The hyoid is a U-shaped bone at the base of the buccal cavity', 'It is counted in the axial skeleton'],
+    points: ['U-shaped; it meets no other bone', 'Counted in the axial skeleton'],
     related: ['facial-bones', 'axial-skeleton'],
   },
   {
@@ -84,11 +68,7 @@ export const BONE_STRUCTURES = [
     specs: 'C1 (atlas) to C7 · seven in almost all mammals, giraffe and mouse included',
     func: 'Support the head and let it nod and turn.',
     how: 'The first vertebra, the atlas, carries the skull on the two occipital condyles (nodding "yes"). It turns on the second, the axis, by a pivot joint (shaking "no").',
-    points: [
-      'Each vertebra has a hollow neural canal through which the spinal cord passes',
-      'The first vertebra is the atlas; it articulates with the occipital condyles',
-      'The number of cervical vertebrae is seven in almost all mammals including humans',
-    ],
+    points: ['The spinal cord runs through the neural canal of every vertebra', 'The first one, the atlas, carries the skull on its two hollows', 'Nearly all mammals have seven, from mouse to giraffe'],
     related: ['thoracic-vertebrae', 'pivot-joint', 'cranium'],
   },
   {
@@ -96,7 +76,7 @@ export const BONE_STRUCTURES = [
     specs: 'T1–T12 · each carries a pair of ribs',
     func: 'Form the back of the rib cage and hold the ribs.',
     how: 'Each thoracic vertebra has facets for the heads of two ribs. Together with the ribs and the sternum, they form the rib cage.',
-    points: ['Thoracic vertebrae, ribs and sternum together form the rib cage', 'Dorsally, the true ribs are attached to the thoracic vertebrae'],
+    points: ['With the ribs and the sternum they make the rib cage', 'Every pair of ribs joins the spine here'],
     related: ['true-ribs', 'cervical-vertebrae', 'lumbar-vertebrae'],
   },
   {
@@ -104,7 +84,7 @@ export const BONE_STRUCTURES = [
     specs: 'L1–L5 · the largest, strongest vertebrae',
     func: 'Carry most of the body weight and allow the trunk to bend.',
     how: 'Between neighbouring vertebrae are discs of fibrocartilage: cartilaginous joints that let the spine bend a little at each level.',
-    points: ['The vertebral column has 26 vertebrae in all: cervical 7, thoracic 12, lumbar 5, sacral 1 (fused), coccygeal 1 (fused)'],
+    points: ['Formula of the spine: 7 cervical, 12 thoracic, 5 lumbar, 1 sacral, 1 coccygeal = 26', 'The sacral and the coccygeal ones are fused bones'],
     related: ['sacrum', 'cartilaginous-joint', 'thoracic-vertebrae'],
   },
   {
@@ -112,7 +92,7 @@ export const BONE_STRUCTURES = [
     specs: 'Five sacral vertebrae fused into one · wedge shaped',
     func: 'Joins the spine to the pelvic girdle and passes the body weight to the legs.',
     how: 'It sits between the two hip bones, forming the back of the pelvis.',
-    points: ['The sacral region is made of fused vertebrae (counted as 1 in the 26)'],
+    points: ['5 vertebrae fused into one, so it counts once in the 26'],
     related: ['coccyx', 'hip-bone', 'lumbar-vertebrae'],
   },
   {
@@ -120,7 +100,7 @@ export const BONE_STRUCTURES = [
     specs: 'Four small vertebrae fused into one · ~3–4 cm',
     func: 'A small remnant of a tail; an anchor point for pelvic muscles.',
     how: 'It is the last part of the vertebral column.',
-    points: ['The coccygeal region is made of fused vertebrae (counted as 1 in the 26)'],
+    points: ['Usually 4 small vertebrae fused into one, so it counts once in the 26'],
     related: ['sacrum'],
   },
   {
@@ -128,7 +108,7 @@ export const BONE_STRUCTURES = [
     specs: 'Flat bone · ~17 cm · manubrium, body and xiphoid process',
     func: 'Forms the front of the rib cage and protects the heart and great vessels.',
     how: 'The first seven pairs of ribs reach it through costal cartilage.',
-    points: ['The sternum is a flat bone on the ventral midline of the thorax', 'Ribs connect ventrally to the sternum'],
+    points: ['Flat bone in the middle of the front of the chest', 'Ribs 1–7 join it directly by cartilage'],
     related: ['true-ribs', 'thoracic-vertebrae'],
   },
   {
@@ -136,10 +116,7 @@ export const BONE_STRUCTURES = [
     specs: '7 pairs · each joined to the sternum by its own costal cartilage (hyaline cartilage, shown blue-white)',
     func: 'Form the protective cage around the heart and lungs and lift during breathing.',
     how: 'Each rib is a thin, flat, curved bone with two articulation surfaces at its dorsal end, so it is called bicephalic.',
-    points: [
-      'There are 12 pairs of ribs; each connects dorsally to the vertebral column and ventrally to the sternum',
-      'The first seven pairs are the true ribs: dorsally attached to the thoracic vertebrae, ventrally to the sternum by hyaline cartilage',
-    ],
+    points: ['Pairs 1–7: each has its own hyaline cartilage to the sternum', 'Behind, they join the thoracic vertebrae', '12 pairs in all: 7 true, 3 false, 2 floating'],
     related: ['false-ribs', 'floating-ribs', 'sternum', 'thoracic-vertebrae'],
   },
   {
@@ -147,7 +124,7 @@ export const BONE_STRUCTURES = [
     specs: '3 pairs · vertebrochondral ribs',
     func: 'Protect the lower chest and upper abdomen.',
     how: 'They do not reach the sternum on their own: their cartilages join the cartilage of the seventh rib.',
-    points: ['The 8th, 9th and 10th pairs do not articulate directly with the sternum but join the seventh rib by hyaline cartilage: vertebrochondral (false) ribs'],
+    points: ['Pairs 8–10 reach the sternum only through the cartilage of the 7th rib', 'Also called vertebrochondral ribs'],
     related: ['true-ribs', 'floating-ribs'],
   },
   {
@@ -155,7 +132,7 @@ export const BONE_STRUCTURES = [
     specs: '2 pairs · free at the front',
     func: 'Shield the kidneys and the back of the abdomen.',
     how: 'They are attached only to the vertebrae at the back and end freely in the muscle of the abdominal wall.',
-    points: ['The last 2 pairs (11th and 12th) are not connected ventrally and are called floating ribs'],
+    points: ['Pairs 11 and 12 end free in the wall of the abdomen', 'They have no link to the sternum'],
     related: ['false-ribs', 'true-ribs'],
   },
 
@@ -165,7 +142,7 @@ export const BONE_STRUCTURES = [
     specs: 'Long, S-shaped · ~15 cm · most often broken bone',
     func: 'Holds the shoulder out from the chest and ties the arm to the trunk.',
     how: 'It links the sternum with the acromion of the scapula, which keeps the shoulder joint at a distance from the rib cage.',
-    points: ['Each half of the pectoral girdle consists of a clavicle and a scapula', 'The clavicle articulates with the acromion of the scapula'],
+    points: ['With the scapula it makes one half of the pectoral girdle', 'Its outer end meets the acromion of the scapula'],
     related: ['scapula', 'sternum', 'humerus'],
   },
   {
@@ -173,10 +150,7 @@ export const BONE_STRUCTURES = [
     specs: 'Large, flat, triangular · between the 2nd and 7th ribs',
     func: 'Gives muscles of the back and shoulder a place to attach and holds the socket for the arm.',
     how: 'The ridge on its back is the spine of the scapula; it ends in a flat process, the acromion. Below the acromion is a shallow depression, the glenoid cavity, which receives the head of the humerus.',
-    points: [
-      'Scapula is a large triangular flat bone in the dorsal part of the thorax between the second and the seventh ribs',
-      'The glenoid cavity articulates with the head of the humerus to form the shoulder joint',
-    ],
+    points: ['Flat triangle behind ribs 2 to 7', 'Its glenoid cavity takes the head of the humerus: the shoulder joint', 'The acromion is the flat end of its raised spine'],
     related: ['clavicle', 'humerus', 'ball-socket-joint'],
   },
   {
@@ -184,7 +158,7 @@ export const BONE_STRUCTURES = [
     specs: 'Long bone · ~30 cm · head fits the glenoid cavity',
     func: 'The bone of the upper arm: moved by shoulder and arm muscles for lifting and reaching.',
     how: 'Its rounded head sits in the glenoid cavity (ball-and-socket joint); at the other end it meets the radius and ulna at the elbow (hinge joint).',
-    points: ['Each limb has 30 bones, including the humerus, radius and ulna', 'Humerus + glenoid cavity form the shoulder joint, a ball-and-socket joint'],
+    points: ['The only bone of the upper arm', 'Its round head and the glenoid cavity make a ball-and-socket joint'],
     related: ['scapula', 'radius', 'ulna', 'ball-socket-joint', 'hinge-joint'],
   },
   {
@@ -192,7 +166,7 @@ export const BONE_STRUCTURES = [
     specs: 'Long bone · ~24 cm · on the thumb side',
     func: 'One of the two forearm bones; it turns around the ulna when the palm is turned.',
     how: 'The radius is the bone that carries the hand at the wrist.',
-    points: ['The forearm has two bones: the radius and the ulna'],
+    points: ['On the thumb side of the forearm', 'Crosses over the ulna when the palm turns down'],
     related: ['ulna', 'humerus', 'carpals'],
   },
   {
@@ -200,7 +174,7 @@ export const BONE_STRUCTURES = [
     specs: 'Long bone · ~26 cm · on the little-finger side',
     func: 'The main forearm bone at the elbow: its upper end forms the bony point of the elbow.',
     how: 'The ulna makes the hinge of the elbow with the humerus.',
-    points: ['Humerus, radius and ulna form the bones of the arm'],
+    points: ['On the little-finger side of the forearm', 'With the humerus it makes the hinge of the elbow'],
     related: ['radius', 'humerus', 'hinge-joint'],
   },
   {
@@ -208,7 +182,7 @@ export const BONE_STRUCTURES = [
     specs: 'Scaphoid · lunate · triquetrum · pisiform · trapezium · trapezoid · capitate · hamate',
     func: 'Form the wrist; they glide on one another to give a flexible wrist.',
     how: 'The carpal bones slide against each other (gliding joints). The trapezium meets the thumb metacarpal in a saddle joint.',
-    points: ['Each hand has 8 carpals, 5 metacarpals and 14 phalanges', 'Gliding joints occur between the carpals'],
+    points: ['Hand: 8 carpals + 5 metacarpals + 14 phalanges', 'The joints between carpals are gliding joints'],
     related: ['metacarpals', 'gliding-joint', 'saddle-joint'],
   },
   {
@@ -216,7 +190,7 @@ export const BONE_STRUCTURES = [
     specs: 'Five long bones numbered I (thumb) to V',
     func: 'Form the skeleton of the palm.',
     how: 'Each carries one finger. The first metacarpal (thumb) is set at an angle so the thumb can face the other fingers.',
-    points: ['Each hand has 5 metacarpals'],
+    points: ['5 in each hand, one for each finger', 'The first one meets the wrist at a saddle joint'],
     related: ['carpals', 'phalanges-hand', 'saddle-joint'],
   },
   {
@@ -224,7 +198,7 @@ export const BONE_STRUCTURES = [
     specs: 'Thumb 2 + four fingers × 3 = 14 per hand',
     func: 'The bones of the fingers and thumb.',
     how: 'Each finger has proximal, middle and distal phalanges; the thumb has no middle phalanx.',
-    points: ['Each hand has 14 phalanges'],
+    points: ['14 in each hand: 2 in the thumb, 3 in each finger'],
     related: ['metacarpals', 'carpals'],
   },
   {
@@ -232,11 +206,7 @@ export const BONE_STRUCTURES = [
     specs: 'Ilium + ischium + pubis fused · two bones form the pelvic girdle',
     func: 'Carries the weight of the upper body, protects pelvic organs and holds the sockets for the thighs.',
     how: 'Where the three bones fuse is a cup, the acetabulum, which takes the head of the femur (ball-and-socket joint). The two hip bones meet at the front in the pubic symphysis, a pad of fibrocartilage.',
-    points: [
-      'The pelvic girdle consists of two coxal bones; each is formed by the fusion of ilium, ischium and pubis',
-      'The cavity at the point of fusion is the acetabulum, to which the thigh bone articulates',
-      'The two halves meet ventrally to form the pubic symphysis, which contains fibrous cartilage',
-    ],
+    points: ['Ilium, ischium and pubis grow together into one bone', 'They meet at the acetabulum, the socket for the femur', 'In front the two hip bones join at the pubic symphysis, by fibrocartilage'],
     related: ['femur', 'sacrum', 'cartilaginous-joint', 'ball-socket-joint'],
   },
   {
@@ -244,7 +214,7 @@ export const BONE_STRUCTURES = [
     specs: 'The longest, strongest bone · ~45 cm · carries several times the body weight when running',
     func: 'The bone of the thigh; it supports the body and drives walking and running.',
     how: 'Its rounded head sits in the acetabulum (hip, ball-and-socket); its lower end forms the knee (hinge) with the tibia and patella.',
-    points: ['Femur (thigh bone) is the longest bone of the body', 'Each leg has 30 bones: femur, tibia, fibula, 7 tarsals, 5 metatarsals and 14 phalanges, plus the patella'],
+    points: ['Longest bone of the body', 'Leg: femur, patella, tibia, fibula, 7 tarsals, 5 metatarsals, 14 phalanges = 30'],
     related: ['hip-bone', 'tibia', 'patella', 'ball-socket-joint', 'hinge-joint'],
   },
   {
@@ -252,7 +222,7 @@ export const BONE_STRUCTURES = [
     specs: 'Cup-shaped · ~5 cm · the largest sesamoid bone',
     func: 'Covers and protects the front of the knee joint and increases the pull of the thigh muscles.',
     how: 'It lies inside the tendon of the quadriceps, which is why a tap on the tendon below it makes the leg jerk (the knee-jerk reflex).',
-    points: ['The patella (knee cap) is a cup-shaped bone covering the knee ventrally'],
+    points: ['Cup-shaped, in front of the knee', 'It sits inside the tendon of the thigh muscle: the largest sesamoid bone'],
     related: ['femur', 'tibia', 'hinge-joint'],
   },
   {
@@ -260,7 +230,7 @@ export const BONE_STRUCTURES = [
     specs: 'Long bone · ~36 cm · carries the weight of the body to the foot',
     func: 'The weight-bearing bone of the lower leg.',
     how: 'The tibia carries the weight from the knee to the ankle. The fibula alongside it is slender and carries little weight.',
-    points: ['Tibia and fibula are the bones of the lower leg'],
+    points: ['The thicker bone, on the inner side', 'Carries the body weight from the femur to the ankle'],
     related: ['fibula', 'femur', 'tarsals'],
   },
   {
@@ -268,7 +238,7 @@ export const BONE_STRUCTURES = [
     specs: 'Thin long bone · ~35 cm · lateral to the tibia',
     func: 'Gives muscles an attachment and steadies the ankle.',
     how: 'The lower end forms the bump on the outside of the ankle (the lateral malleolus).',
-    points: ['Fibula lies beside the tibia'],
+    points: ['The thin bone, on the outer side', 'Its lower end is the bump on the outside of the ankle'],
     related: ['tibia', 'tarsals'],
   },
   {
@@ -276,7 +246,7 @@ export const BONE_STRUCTURES = [
     specs: 'Talus · calcaneus (heel) · navicular · cuboid · 3 cuneiforms',
     func: 'Form the ankle and the back of the foot; the calcaneus (heel bone) takes the first impact in walking.',
     how: 'The talus sits between the tibia and fibula and passes the weight on to the heel and the arch of the foot.',
-    points: ['Each foot has 7 tarsals, 5 metatarsals and 14 phalanges'],
+    points: ['Foot: 7 tarsals + 5 metatarsals + 14 phalanges', 'The heel bone (calcaneus) is the largest'],
     related: ['metatarsals', 'tibia', 'phalanges-foot'],
   },
   {
@@ -284,7 +254,7 @@ export const BONE_STRUCTURES = [
     specs: 'Five long bones numbered I (big toe) to V',
     func: 'Form the arch and the ball of the foot.',
     how: 'They spread the load over the front of the foot when standing and pushing off.',
-    points: ['Each foot has 5 metatarsals'],
+    points: ['5 in each foot', 'They hold up the front of the arch'],
     related: ['tarsals', 'phalanges-foot'],
   },
   {
@@ -292,7 +262,7 @@ export const BONE_STRUCTURES = [
     specs: 'Big toe 2 + four toes × 3 = 14 per foot',
     func: 'The bones of the toes; they help balance and the push-off in walking.',
     how: 'Like the fingers, each toe has proximal, middle and distal phalanges; the big toe has two.',
-    points: ['Each foot has 14 phalanges'],
+    points: ['14 in each foot: 2 in the big toe, 3 in each other toe'],
     related: ['metatarsals', 'tarsals'],
   },
 
@@ -302,7 +272,7 @@ export const BONE_STRUCTURES = [
     specs: 'Immovable · example: the sutures between the skull bones',
     func: 'Locks bones firmly together without any movement.',
     how: 'The flat bones of the skull fuse end to end with dense fibrous connective tissue, forming sutures. This makes the cranium a strong, rigid box around the brain.',
-    points: ['Fibrous joints do not allow any movement', 'Shown by the flat skull bones, which fuse end-to-end with dense fibrous connective tissue in the form of sutures, to form the cranium'],
+    points: ['No movement at all', 'Example: sutures between the flat bones of the skull'],
     related: ['cartilaginous-joint', 'synovial-joint', 'cranium'],
   },
   {
@@ -310,10 +280,7 @@ export const BONE_STRUCTURES = [
     specs: 'Slightly movable · examples: between vertebrae (discs), pubic symphysis',
     func: 'Lets a little movement happen while keeping the bones tightly held.',
     how: 'The bones are joined by cartilage. In the spine, a disc of fibrocartilage between neighbouring vertebrae allows each pair only a small movement; added up, the spine can bend a lot.',
-    points: [
-      'In cartilaginous joints the bones are joined together with the help of cartilages',
-      'The joint between the adjacent vertebrae in the vertebral column is of this pattern and permits limited movements',
-    ],
+    points: ['Cartilage lies between the bones, so only a little movement is possible', 'Example: between neighbouring vertebrae'],
     related: ['fibrous-joint', 'synovial-joint', 'lumbar-vertebrae', 'hip-bone'],
   },
   {
@@ -321,12 +288,7 @@ export const BONE_STRUCTURES = [
     specs: 'Fluid-filled cavity · articular cartilage · capsule · ball-and-socket, hinge, pivot, gliding and saddle joints are all synovial',
     func: 'Allow wide, smooth movement, so these joints do most of the work in locomotion.',
     how: 'The ends of the bones are covered with smooth cartilage, held in a capsule, and a fluid-filled synovial cavity between them acts as a lubricant. Muscles pull on the bones and the joint is the fulcrum of the lever.',
-    points: [
-      'Synovial joints have a fluid-filled synovial cavity between the articulating surfaces of the two bones, which allows considerable movement',
-      'They help in locomotion and many other movements',
-      'Examples: ball and socket, hinge, pivot, gliding and saddle joints',
-      'Joints are points of contact between bones, or between bones and cartilages; force from muscles moves them with the joint as fulcrum',
-    ],
+    points: ['Fluid in the synovial cavity lets the bones move freely', 'Types: ball and socket, hinge, pivot, gliding, saddle', 'A joint is where bone meets bone or cartilage, and it works as the fulcrum'],
     related: ['ball-socket-joint', 'hinge-joint', 'pivot-joint', 'gliding-joint', 'saddle-joint'],
   },
   {
@@ -334,7 +296,7 @@ export const BONE_STRUCTURES = [
     specs: 'Shoulder (humerus + scapula) and hip (femur + hip bone) · movement in all directions',
     func: 'The most mobile joint: the limb can swing forward, back, sideways and rotate.',
     how: 'The round head of one bone sits in a cup of the other (glenoid cavity at the shoulder, acetabulum at the hip). The hip socket is deep, so it is steadier but less mobile than the shoulder.',
-    points: ['Ball-and-socket joint: between the humerus and the pectoral girdle (shoulder)', 'The hip joint, between femur and acetabulum, is also ball-and-socket'],
+    points: ['Shoulder: humerus in the pectoral girdle', 'Hip: femur in the acetabulum'],
     related: ['scapula', 'humerus', 'hip-bone', 'femur', 'hinge-joint'],
   },
   {
@@ -342,7 +304,7 @@ export const BONE_STRUCTURES = [
     specs: 'Knee, elbow · movement in one plane (bend and straighten)',
     func: 'Bends and straightens like a door hinge.',
     how: 'The round end of one bone fits a groove in the other, so movement is only back and forth. The knee also has a patella in front and strong ligaments at the sides.',
-    points: ['Hinge joint: knee', 'The elbow is also a hinge joint'],
+    points: ['Moves in one plane only', 'Examples: knee and elbow'],
     related: ['femur', 'tibia', 'patella', 'humerus', 'ulna'],
   },
   {
@@ -350,7 +312,7 @@ export const BONE_STRUCTURES = [
     specs: 'Atlas on axis (C1–C2) · rotation around one axis',
     func: 'Lets the head turn from side to side ("no").',
     how: 'The atlas (C1) forms a ring that turns around a peg (the dens) of the axis (C2).',
-    points: ['Pivot joint: between atlas and axis'],
+    points: ['Example: atlas on axis'],
     related: ['cervical-vertebrae', 'cranium'],
   },
   {
@@ -358,7 +320,7 @@ export const BONE_STRUCTURES = [
     specs: 'Between the carpals (wrist) · small sliding movements',
     func: 'Lets flat bone surfaces slide over one another.',
     how: 'Each carpal glides a little on its neighbours; together these small movements give the wrist its flexibility.',
-    points: ['Gliding joint: between the carpals'],
+    points: ['Example: between the carpals'],
     related: ['carpals', 'saddle-joint'],
   },
   {
@@ -366,7 +328,7 @@ export const BONE_STRUCTURES = [
     specs: 'Carpal (trapezium) and metacarpal of the thumb',
     func: 'Gives the thumb its wide movement, including bringing it across the palm to grip.',
     how: 'Both bone surfaces are shaped like a saddle, so they fit together and can rock in two directions.',
-    points: ['Saddle joint: between the carpal and metacarpal of the thumb'],
+    points: ['Example: carpal and metacarpal of the thumb'],
     related: ['carpals', 'metacarpals', 'gliding-joint'],
   },
 
@@ -376,11 +338,7 @@ export const BONE_STRUCTURES = [
     specs: '10–100 µm across, up to 30 cm long · cut open here (magnified ×2 000)',
     func: 'A single muscle cell. Many fibres bundled together make a muscle that contracts and pulls on a bone.',
     how: 'A muscle is made of bundles (fascicles) wrapped in fascia; each fascicle contains many fibres. A fibre is wrapped in its plasma membrane (sarcolemma), has many nuclei and is filled with myofibrils.',
-    points: [
-      'Each organised muscle is made of a number of muscle bundles or fascicles held together by a collagenous connective tissue layer called fascia',
-      'Each fascicle contains a number of muscle fibres',
-      'A muscle fibre is a syncytium because the sarcoplasm contains many nuclei',
-    ],
+    points: ['Muscle → fascicles → fibres → myofibrils → sarcomeres', 'Fascia, made of collagen, holds the fascicles together', 'One fibre has many nuclei in shared sarcoplasm: a syncytium'],
     related: ['sarcolemma', 'sarcoplasm', 'myofibril', 'nucleus', 'muscle-types'],
   },
   {
@@ -388,7 +346,7 @@ export const BONE_STRUCTURES = [
     specs: 'Plasma membrane of the muscle fibre',
     func: 'The cell membrane of the fibre; it carries the nerve signal (action potential) all along the fibre.',
     how: 'At the neuromuscular junction acetylcholine makes an action potential in the sarcolemma, which spreads through the fibre and triggers the release of Ca²⁺.',
-    points: ['Each muscle fibre is lined by the plasma membrane called sarcolemma, enclosing the sarcoplasm'],
+    points: ['The plasma membrane of a muscle fibre', 'It carries the action potential along the whole fibre'],
     related: ['sarcoplasm', 'sliding-filament'],
   },
   {
@@ -396,7 +354,7 @@ export const BONE_STRUCTURES = [
     specs: 'Cytoplasm of the muscle fibre · rich in glycogen, mitochondria and myoglobin',
     func: 'Holds the myofibrils, the nuclei and the sarcoplasmic reticulum (the store of Ca²⁺).',
     how: 'The sarcoplasmic reticulum, the endoplasmic reticulum of the fibre, wraps the myofibrils and is the storehouse of calcium ions.',
-    points: ['The sarcoplasmic reticulum of the muscle fibres is the storehouse of calcium ions'],
+    points: ['The cytoplasm of a muscle fibre', 'Its sarcoplasmic reticulum stores Ca²⁺'],
     related: ['sarcolemma', 'myofibril', 'red-white-fibres'],
   },
   {
@@ -404,10 +362,7 @@ export const BONE_STRUCTURES = [
     specs: '~1 µm across · runs the whole length of the fibre · thousands per fibre',
     func: 'The contractile thread. Each myofibril is a chain of sarcomeres.',
     how: 'The alternating dark (A) and light (I) bands, repeated along the myofibril, give skeletal muscle its striated look.',
-    points: [
-      'A characteristic feature of the muscle fibre is the presence of a large number of parallel-arranged filaments in the sarcoplasm called myofilaments or myofibrils',
-      'Each myofibril has alternate dark and light bands on it',
-    ],
+    points: ['Many lie side by side, along the length of the fibre', 'Dark and light bands follow each other on it: these are the striations'],
     related: ['sarcomere', 'a-band', 'i-band', 'muscle-fibre'],
   },
   {
@@ -415,7 +370,7 @@ export const BONE_STRUCTURES = [
     specs: 'Hundreds per long fibre · lie just under the sarcolemma',
     func: 'Control the making of muscle proteins along the whole length of the fibre.',
     how: 'A muscle fibre forms when many cells fuse; the nuclei stay at its edge so they do not get in the way of the myofibrils.',
-    points: ['The muscle fibre is a syncytium as the sarcoplasm contains many nuclei'],
+    points: ['Many nuclei in one fibre: a syncytium'],
     related: ['muscle-fibre', 'sarcoplasm'],
   },
   {
@@ -423,10 +378,7 @@ export const BONE_STRUCTURES = [
     specs: '~2.5 µm at rest (magnified ×160 000 here) · Z line to Z line',
     func: 'The functional unit of contraction. When all the sarcomeres in a muscle shorten, the muscle shortens.',
     how: 'Thin filaments (actin) are fixed to the Z lines; thick filaments (myosin) are held together at the M line. During contraction the thin filaments slide towards the centre, so the sarcomere shortens: the I bands and the H zone get smaller, but the A band keeps its length.',
-    points: [
-      'The portion of the myofibril between two successive Z lines is considered the functional unit of contraction and is called a sarcomere',
-      'In a resting state, the thin filaments partially overlap the free ends of the thick filaments, leaving the central part of the thick filaments not overlapped: the H zone',
-    ],
+    points: ['Runs from one Z line to the next', 'The unit that shortens when a muscle contracts', 'At rest the thin filaments cover only the ends of the thick ones; the bare middle is the H zone'],
     related: ['z-line', 'a-band', 'i-band', 'h-zone', 'm-line', 'sliding-filament'],
   },
   {
@@ -434,7 +386,7 @@ export const BONE_STRUCTURES = [
     specs: 'Elastic fibre in the centre of each I band',
     func: 'Anchors the thin filaments and marks the end of a sarcomere.',
     how: 'During contraction the Z lines are pulled towards each other by the sliding thin filaments.',
-    points: ['In the centre of each I band is an elastic fibre called the Z line which bisects it', 'The thin filaments are firmly attached to the Z line'],
+    points: ['Elastic line through the middle of each I band', 'The thin filaments are fixed to it'],
     related: ['actin', 'i-band', 'sarcomere'],
   },
   {
@@ -442,7 +394,7 @@ export const BONE_STRUCTURES = [
     specs: 'Dark band · the length of the thick (myosin) filaments · ~1.6 µm · does NOT change in contraction',
     func: 'The dark band that contains myosin.',
     how: 'The A band has the same length whether the muscle is relaxed or contracted; the thick filaments stay put while the thin filaments slide over them.',
-    points: ['The dark band called the A or anisotropic band contains myosin', 'During contraction the A bands retain their length'],
+    points: ['Dark (anisotropic) because it holds myosin', 'Its length does not change when the muscle contracts'],
     related: ['i-band', 'myosin', 'h-zone'],
   },
   {
@@ -450,7 +402,7 @@ export const BONE_STRUCTURES = [
     specs: 'Light band · actin only · gets shorter in contraction',
     func: 'The light band that contains actin.',
     how: 'The I band contains only thin filaments. When the thin filaments slide into the A band, the I band gets narrower.',
-    points: ['The light bands contain actin and are called I bands (isotropic)', 'During contraction the I bands get reduced'],
+    points: ['Light (isotropic): it holds only actin', 'Gets shorter when the muscle contracts'],
     related: ['a-band', 'actin', 'z-line'],
   },
   {
@@ -458,7 +410,7 @@ export const BONE_STRUCTURES = [
     specs: 'Central part of the A band without thin filaments',
     func: 'Marks the part of the thick filaments not overlapped by actin.',
     how: 'As the thin filaments are pulled in from both sides, they close the gap and the H zone shrinks, even to nothing.',
-    points: ['The central part of the thick filament, not overlapped by thin filaments, is called the H zone'],
+    points: ['Middle of the A band: myosin without actin over it', 'Narrows or closes when the muscle contracts'],
     related: ['a-band', 'm-line', 'actin'],
   },
   {
@@ -466,7 +418,7 @@ export const BONE_STRUCTURES = [
     specs: 'Thin fibrous membrane in the middle of the A band',
     func: 'Holds the thick filaments together in the middle of the A band.',
     how: 'It lies in the centre of the H zone and stays in the middle of the sarcomere.',
-    points: ['The thick filaments in the A band are held together in the middle by a thin fibrous membrane called the M line'],
+    points: ['Thin fibrous line that ties the thick filaments together at the middle of the A band'],
     related: ['myosin', 'h-zone'],
   },
   {
@@ -474,11 +426,7 @@ export const BONE_STRUCTURES = [
     specs: '~6 nm thick · 2 strands of F-actin wound together, with tropomyosin and troponin',
     func: 'The thin filament: it is pulled towards the centre of the sarcomere during contraction.',
     how: 'At rest, troponin holds tropomyosin over the myosin-binding sites on actin. When Ca²⁺ binds troponin, the sites are uncovered and myosin heads can attach.',
-    points: [
-      'Each actin filament is made of two F (filamentous) actins helically wound; each F actin is a polymer of G (globular) actin',
-      'Two filaments of tropomyosin run close to the F actins; troponin is distributed at regular intervals on the tropomyosin',
-      'In the resting state a subunit of troponin masks the active binding sites for myosin on the actin filaments',
-    ],
+    points: ['Two F-actin strands twisted round each other; each is a chain of G-actin', 'Tropomyosin lies along the strands, with troponin on it at even steps', 'At rest troponin keeps the myosin sites covered'],
     related: ['myosin', 'cross-bridges', 'calcium', 'z-line'],
   },
   {
@@ -486,11 +434,7 @@ export const BONE_STRUCTURES = [
     specs: '~15 nm thick · many meromyosin molecules · globular heads are ATPase',
     func: 'The thick filament: its heads grab actin and pull it.',
     how: 'Each meromyosin has a tail (light meromyosin) and a head with a short arm (heavy meromyosin). The heads stick out of the filament as cross arms, at regular distance and angle. The head is an active ATPase with binding sites for ATP and for actin.',
-    points: [
-      'Myosin filament is a polymerised protein; many monomeric meromyosins constitute one thick filament',
-      'Each meromyosin has a globular head with a short arm (heavy meromyosin, HMM) and a tail (light meromyosin, LMM)',
-      'The globular head is an active ATPase enzyme and has binding sites for ATP and active sites for actin',
-    ],
+    points: ['Built from many meromyosin units', 'Heavy meromyosin (HMM): head and short arm · light meromyosin (LMM): tail', 'The head is an ATPase, with one site for ATP and one for actin'],
     related: ['actin', 'cross-bridges', 'm-line', 'a-band'],
   },
   {
@@ -498,11 +442,7 @@ export const BONE_STRUCTURES = [
     specs: 'Each head pulls ~10 nm per ATP · works like a ratchet',
     func: 'The links that pull the thin filaments inwards.',
     how: 'Using energy from ATP hydrolysis, the myosin head binds to the exposed site on actin and pulls the actin towards the centre of the A band. It then releases ADP and Pi, a new ATP binds and breaks the bridge, and the cycle repeats, causing further sliding.',
-    points: [
-      'Using the energy from ATP hydrolysis, the myosin head binds to the exposed active sites on actin to form a cross bridge',
-      'The cross bridge pulls the attached actin filaments towards the centre of the A band',
-      'The myosin releases ADP and Pi and returns to the relaxed state; a new ATP binds and the cross bridge is broken',
-    ],
+    points: ['Splitting ATP readies the head, which then grips actin: that link is the cross bridge', 'The head swings and drags the thin filament towards the middle of the A band', 'ADP and Pi leave; a fresh ATP lets the head go'],
     related: ['myosin', 'actin', 'sliding-filament', 'calcium'],
   },
   {
@@ -510,10 +450,7 @@ export const BONE_STRUCTURES = [
     specs: 'Stored in the sarcoplasmic reticulum · released when the nerve signal arrives',
     func: 'The trigger of contraction.',
     how: 'Ca²⁺ binds a subunit of troponin, which removes the mask from the active sites on actin. When the signal stops, Ca²⁺ is pumped back into the sarcoplasmic reticulum, the sites are covered again, and the muscle relaxes.',
-    points: [
-      'An increase in Ca²⁺ leads to the binding of calcium with a subunit of troponin on actin filaments, removing the masking of the active sites for myosin',
-      'Contraction continues until the Ca²⁺ ions are pumped back to the sarcoplasmic cisternae',
-    ],
+    points: ['It binds to troponin and so opens the myosin sites on actin', 'The muscle relaxes when Ca²⁺ is pumped back into the sarcoplasmic reticulum'],
     related: ['actin', 'sliding-filament', 'tetany'],
   },
   {
@@ -521,12 +458,7 @@ export const BONE_STRUCTURES = [
     specs: 'Contraction of a muscle fibre = thin filaments sliding over thick filaments',
     func: 'Explains how a muscle shortens.',
     how: '1) A signal from the CNS reaches the motor end plate; acetylcholine is released and sets up an action potential in the sarcolemma. 2) Ca²⁺ is released into the sarcoplasm and binds troponin. 3) Active sites on actin are exposed; myosin heads (with ATP energy) form cross bridges. 4) The heads pull the actin inwards: Z lines come closer, the sarcomere shortens. 5) ADP + Pi released, new ATP breaks the bridge; the cycle repeats. 6) Ca²⁺ is pumped back and the muscle relaxes.',
-    points: [
-      'Contraction takes place by the sliding of thin filaments over thick filaments',
-      'A motor neuron along with the muscle fibres connected to it constitutes a motor unit; the junction is the neuromuscular junction (motor end plate)',
-      'During contraction the I bands get reduced, whereas the A bands retain the length',
-      'Repeated activation can lead to lactic acid build-up (anaerobic breakdown of glycogen), causing fatigue',
-    ],
+    points: ['Thin filaments slide between thick ones; neither gets shorter', 'I band and H zone shrink, the A band stays the same', 'Motor unit: one motor neuron and all the fibres it drives; they meet at the neuromuscular junction', 'Hard, repeated work without enough O₂ makes lactic acid, and the muscle tires'],
     related: ['cross-bridges', 'calcium', 'sarcomere', 'myasthenia-gravis'],
   },
 
@@ -536,7 +468,7 @@ export const BONE_STRUCTURES = [
     specs: 'Amoeboid · ciliary · muscular',
     func: 'Cells and organisms move in different ways.',
     how: 'Amoeboid movement: pseudopodia made by streaming of protoplasm (microfilaments), as in macrophages and leucocytes. Ciliary movement: cilia in the trachea (moves dust out) and the female reproductive tract (moves the ovum). Muscular movement: limbs, jaws and tongue. Locomotion is a voluntary movement that changes place.',
-    points: ['Movement of the body parts, and locomotion of the whole body, need muscles working with bones and joints'],
+    points: ['Three types in the human body: amoeboid, ciliary, muscular', 'Every locomotion is a movement, but not every movement is locomotion'],
     related: ['skeleton', 'muscle-types'],
   },
   {
@@ -551,8 +483,8 @@ export const BONE_STRUCTURES = [
     id: 'red-white-fibres', name: 'Red and white muscle fibres', kind: 'Muscle', levels: [], card: true,
     specs: 'Myoglobin: red oxygen-storing pigment',
     func: 'Slow, steady work or fast, short bursts.',
-    how: 'Red fibres have a lot of myoglobin, many mitochondria and a large sarcoplasmic reticulum, and make ATP aerobically, so they can work for a long time. White fibres have little myoglobin and fewer mitochondria, and rely on anaerobic ATP, so they tire sooner.',
-    points: ['Red fibres: high myoglobin, plenty of mitochondria, aerobic', 'White fibres: low myoglobin, fewer mitochondria, anaerobic'],
+    how: 'Red fibres have a lot of myoglobin, many mitochondria and a moderate sarcoplasmic reticulum, and make ATP aerobically, so they can work for a long time. White fibres have little myoglobin and few mitochondria but a large sarcoplasmic reticulum, and rely on anaerobic ATP, so they tire sooner.',
+    points: ['Red: much myoglobin, many mitochondria, moderate sarcoplasmic reticulum, aerobic', 'White: little myoglobin, few mitochondria, much sarcoplasmic reticulum, anaerobic'],
     related: ['muscle-types', 'sarcoplasm'],
   },
   {
@@ -560,7 +492,7 @@ export const BONE_STRUCTURES = [
     specs: 'Autoimmune · affects the neuromuscular junction',
     func: 'Causes fatigue, weakness and paralysis of skeletal muscle.',
     how: 'The immune system attacks the receptors at the motor end plate, so the signal from the nerve cannot reach the muscle fibre.',
-    points: ['Myasthenia gravis: auto-immune disorder affecting the neuromuscular junction, leading to fatigue, weakening and paralysis of skeletal muscle'],
+    points: ['Autoimmune: antibodies block the neuromuscular junction', 'Signs: quick tiring, weakness, then paralysis'],
     related: ['sliding-filament', 'muscular-dystrophy'],
   },
   {
@@ -568,7 +500,7 @@ export const BONE_STRUCTURES = [
     specs: 'Genetic',
     func: 'Skeletal muscle slowly breaks down.',
     how: 'The muscle fibres degenerate progressively, mostly because of a genetic fault.',
-    points: ['Muscular dystrophy: progressive degeneration of skeletal muscle mostly due to a genetic disorder'],
+    points: ['Mostly genetic', 'Gets worse with time'],
     related: ['myasthenia-gravis', 'muscle-fibre'],
   },
   {
@@ -576,7 +508,7 @@ export const BONE_STRUCTURES = [
     specs: 'Low Ca²⁺ in body fluids',
     func: 'Rapid, wild muscle spasms.',
     how: 'Without enough Ca²⁺, nerves and muscles become over-excitable and fire again and again.',
-    points: ['Tetany: rapid spasms (wild contractions) in muscle due to low Ca²⁺ in body fluid'],
+    points: ['Cause: too little Ca²⁺ in the body fluid', 'Do not mix it up with tetanus, an infection'],
     related: ['calcium', 'osteoporosis'],
   },
   {
@@ -584,7 +516,7 @@ export const BONE_STRUCTURES = [
     specs: 'Inflammation of joints',
     func: 'Painful, stiff joints.',
     how: 'Cartilage and the lining of the synovial joint become inflamed or worn, so movement hurts.',
-    points: ['Arthritis: inflammation of joints'],
+    points: ['Inflamed joints'],
     related: ['synovial-joint', 'gout'],
   },
   {
@@ -592,7 +524,7 @@ export const BONE_STRUCTURES = [
     specs: 'Age-related loss of bone mass',
     func: 'Bones become thin and break easily.',
     how: 'Bone mass decreases and the risk of fractures increases. Low oestrogen is a common cause.',
-    points: ['Osteoporosis: age-related disorder characterised by decreased bone mass and increased chances of fractures; decreased levels of estrogen is a common cause'],
+    points: ['Comes with age: less bone mass, more fractures', 'Less oestrogen after menopause is a common cause'],
     related: ['skeleton', 'tetany'],
   },
   {
@@ -600,7 +532,7 @@ export const BONE_STRUCTURES = [
     specs: 'Uric acid crystals in joints',
     func: 'Sudden, painful swelling of a joint.',
     how: 'Needle-shaped crystals of uric acid collect in the joint and inflame it.',
-    points: ['Gout: inflammation of joints due to accumulation of uric acid crystals'],
+    points: ['Cause: uric acid crystals in the joints'],
     related: ['arthritis', 'synovial-joint'],
   },
 ];
@@ -614,7 +546,7 @@ for (const [id, name, func, how] of [
   ['t-tubule', 'T tubules', 'Carry excitation into the fibre.', 'Invaginations of the sarcolemma bring the action potential close to the sarcoplasmic reticulum.'],
   ['mitochondria', 'Mitochondria', 'Supply ATP for muscle activity.', 'Oxidative metabolism produces ATP used by contraction and calcium transport.'],
 ]) BONE_STRUCTURES.push({ id, name, kind: 'Muscle', levels: [3], dist: 18,
-  specs: 'Magnified schematic muscle fibre', func, how, points: [how],
+  specs: 'Magnified schematic muscle fibre', func, how, points: [],
   related: ['muscle-fibre', 'sarcoplasm', 'myofibril'] });
 
 for (const [id, name, func] of [
@@ -632,6 +564,5 @@ for (const [id, name, func] of [
 ]) BONE_STRUCTURES.push({
   id, name, kind: 'Knee tissue', levels: [2], dist: 16, maxD: 22, kneeDetail: true, view: [0, 0.12, 1],
   specs: 'SPL MRI-derived knee atlas · fitted and mirrored to the right knee',
-  func, how: 'Shown on the fitted knee atlas in the Joints view.',
-  points: [func], related: ['hinge-joint', 'synovial-joint'],
+  func, how: '', points: [], related: ['hinge-joint', 'synovial-joint'],
 });

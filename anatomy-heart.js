@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { buildParametricSurface, buildTaperedTube, v3 } from './geom-helpers.js';
 import { makeTissueTextures, makeValveTexture } from './textures.js';
 import { grain, LOOK, tissue } from './realism.js';
@@ -79,7 +80,7 @@ export function createHumanHeart() {
   const SCALE = 5.4; // Converts BodyParts3D normalized units -> real cm (~12 cm heart body)
   let organLoaded = false;
 
-  loads.push(() => loadShaded(new GLTFLoader(), './assets/heart_organui.glb').then(
+  loads.push(() => loadShaded(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), './assets/heart_organui.glb').then(
     gltf => {
       const model = gltf.scene;
       model.scale.setScalar(SCALE);
@@ -460,7 +461,7 @@ export function createHumanHeart() {
     'pulmonary-semilunar': [0.1, 1.0, -0.45],
     'aortic-semilunar': [-0.25, 1.0, 0.15],
   };
-  loads.push(() => loadShaded(new GLTFLoader(), './assets/heart-interior-bp3d.glb').then(gltf => {
+  loads.push(() => loadShaded(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), './assets/heart-interior-bp3d.glb').then(gltf => {
     const meshes = [];
     gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
     const groups = {};

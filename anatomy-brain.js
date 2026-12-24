@@ -422,7 +422,7 @@ export function createBrain() {
     const crRe = /^(Frontal|Parietal|Occipital|Temporal|Sphenoid|Ethmoid)_bone/, vcRe = /^(Vertebra_|Atlas|Axis|Sacrum|Coccy)/;
     bodyRoot?.traverse(o => {
       if (!o.isMesh) return;
-      const id = crRe.test(o.name) ? 'cranium' : vcRe.test(o.name) ? 'vertebral-column' : null;
+      const id = crRe.test(o.name) ? 'brain-cranium' : vcRe.test(o.name) ? 'vertebral-column' : null;
       if (!id) return;
       o.userData.baseEmissive = 0;
       (parts[id] ??= []).push(o);
@@ -443,7 +443,7 @@ export function createBrain() {
     S('dura-mater', MX + 5.6, 33.0, -7.6, false, [1]);
     S('arachnoid', MX + 3.4, 37.6, -5.7, false, [1]);
     S('pia-mater', MX + 6.0, 34.6, -4.6, false, [1]);
-    S('cranium', MX + 1.0, 40.1, -2.5, false, [1]);
+    S('brain-cranium', MX + 1.0, 40.1, -2.5, false, [1]);
     S('cerebellum', MX + 4.6, 26.6, -8.0, false, [1]);
     S('pons', MX + 1.7, 27.7, -1.7, false, [1]);
     S('medulla', MX + 0.9, 25.2, -2.9, false, [1]);
@@ -607,7 +607,7 @@ export function createBrain() {
   let lastKey = '';
   function setDisplayState({ organ, level, selected }) {
     const on = organ === 'brain';
-    group.visible = on;
+    group.visible = on && level !== 4; // the neuron view stands alone beside it
     for (const m of ctCNS) m.visible = !on;
     if (!built) return;
     if (api.spinalSection) api.spinalSection.group.visible = on && level === 3;
@@ -645,7 +645,7 @@ export function createBrain() {
     }
     // Label-only body bones: lift them while selected
     for (const o of bodyLabelOnly) o.renderOrder = 0;
-    if (on && (selected === 'cranium' || selected === 'vertebral-column')) {
+    if (on && (selected === 'brain-cranium' || selected === 'vertebral-column')) {
       for (const o of parts[selected]) {
         o.material.opacity = Math.max(o.material.opacity, 0.55);
         o.material.visible = true;

@@ -1,6 +1,6 @@
 // Voice control with the browser's own speech recognition (Chrome, Edge, Safari; not Firefox). Needs https or localhost.
-// Chrome and Edge send the sound to their own speech service, so it starts only after a tap, shows that it is on, and pauses while the page is hidden.
-// Computers: after the tap it keeps listening, and does so again on the next visit until it is tapped off. The first request after a tap needs
+// Browsers send the sound to their own speech service, so it starts only after a tap (never by itself on a later visit), says so, shows that it is on, and stops when the page is hidden.
+// Computers: after the tap it keeps listening until it is tapped off. The first request after a tap needs
 // no name, later ones start with "bio teach" ("bio teach, show me the kidney").
 // Phones: one tap = one request (their recognizer beeps at every restart).
 
@@ -16,7 +16,7 @@ for (const [t, want] of [['bio teach show me the kidney', 'show me the kidney'],
   ['why you teach show me the brain', 'show me the brain'], ['party, the lungs', 'the lungs'], ['Bio-Teacher', ''], ['बायो टीच दिल दिखाओ', 'दिल दिखाओ'], ['show me the biceps', null], ['teach me biology', null], ['the baby reaches', null]])
   console.assert((called([t]) && called([t]).join()) === want, 'voice:', t);
 
-const KEY = 'voice-on';
+const HEARS = 'Your browser’s speech service (Google, Microsoft or Apple) turns the sound into words.';
 export function createVoice({ run, lang, stay }) {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btn = document.getElementById('voice'), say = document.getElementById('voice-say');
@@ -83,28 +83,13 @@ export function createVoice({ run, lang, stay }) {
     };
     try { r.start(); } catch (e) { stop(); tell(`Voice stopped: ${e.message}`, 7000); }
   };
-  const keep = v => { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch { /* storage is off */ } };
-  const kept = () => { try { return stay && localStorage.getItem(KEY) === '1'; } catch { return false; } };
   btn.onclick = () => {
-    if (on) { keep(false); stop(); return tell('Stopped listening.', 2000); }
+    if (on) { stop(); return tell('Stopped listening.', 2000); }
     on = true;
-    keep(stay);
     open = stay ? Date.now() + 10000 : Infinity;
     btn.setAttribute('aria-pressed', 'true');
-    tell(lang().startsWith('hi') ? 'सुन रहा है… जैसे “दिल दिखाओ”' : stay ? 'Listening… say “show me the heart”. After that, start with “bio teach”. Tap again to stop.' : 'Listening… try “show me the heart”', stay ? 10000 : 0);
+    tell(lang().startsWith('hi') ? 'सुन रहा है… जैसे “दिल दिखाओ”। आवाज़ आपके ब्राउज़र की स्पीच सेवा (Google, Microsoft या Apple) को जाती है।' : stay ? 'Listening… say “show me the heart”. After that, start with “bio teach”. Tap again to stop. ' + HEARS : 'Listening… try “show me the heart”. ' + HEARS, stay ? 10000 : 0);
     listen();
   };
-  // left on last time and the microphone is still allowed: listen again without a tap
-  const resume = async () => {
-    if (!kept() || on || document.hidden) return;
-    const mic = await navigator.permissions?.query({ name: 'microphone' }).catch(() => null);
-    if (mic?.state !== 'granted' || on || document.hidden) return;
-    on = true;
-    open = 0;
-    btn.setAttribute('aria-pressed', 'true');
-    tell('Listening. Say “bio teach, show me the heart”. Tap the microphone to stop.', 5000);
-    listen();
-  };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); else if (on) { stop(); say.hidden = true; } });
-  resume();
+  document.addEventListener('visibilitychange', () => { if (document.hidden && on) { stop(); say.hidden = true; } });
 }

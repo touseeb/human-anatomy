@@ -26,6 +26,12 @@ export function createLabelLayout(camera) {
       L.w ||= L.text.offsetWidth; L.h ||= L.text.offsetHeight;
       if (L.w) shown.push(L);
     }
+    // The lesson's first parts get names (phone: 12, one each), the other dots get theirs on zooming in
+    const phone = W <= 720, most = phone ? 12 : 30, named = new Set([selected]);
+    for (const L of shown) {
+      L.mute = !!L.s.id && L.s.id !== selected && (named.has(L.s.id) ? phone : named.size > most || (phone && panels.some(o => hits(L.x, L.y, 1, 1, o))));
+      if (L.s.id && !L.mute) named.add(L.s.id);
+    }
     const rank = L => (L.s.id && L.s.id === selected ? 0 : L.cap ? 1 : L.s.id ? 2 : 3);
     shown.sort((a, b) => rank(a) - rank(b) || a.y - b.y);
     const boxes = [], dots = shown.filter(L => L.s.id).map(L => ({ x: L.x - 4, y: L.y - 4, w: 8, h: 8, L }));
@@ -35,7 +41,7 @@ export function createLabelLayout(camera) {
         return { x: Math.min(Math.max(x, 6), Math.max(6, W - L.w - 6)), y: Math.min(Math.max(L.y - L.h / 2 + s.dy, 6), H - L.h - 6), w: L.w, h: L.h };
       };
       const free = (b, strict) => !boxes.some(o => hits(b.x - 2, b.y, b.w + 4, b.h, o)) && !panels.some(o => hits(b.x, b.y, b.w, b.h, o)) && !(strict && dots.some(o => hits(b.x, b.y, b.w, b.h, o)));
-      let spot = SPOTS.find(s => free(box(s), true)) ?? SPOTS.find(s => free(box(s)));
+      let spot = L.mute ? undefined : SPOTS.find(s => free(box(s), true)) ?? SPOTS.find(s => free(box(s)));
       if (L.spot && spot && L.spot !== spot && L.spot.cost < spot.cost + 24 && free(box(L.spot), true)) spot = L.spot; // no jumping while the view turns
       L.spot = spot;
       L.el.classList.toggle('crowded', !spot);

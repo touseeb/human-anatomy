@@ -1,13 +1,13 @@
 // Builds assets/organs.glb: the Z-Anatomy organs of the same man as assets/body.glb, already in scene cm (no fitting).
 // Sources (CC BY-SA 4.0) in tools/atlas/src/: VisceralSystem100, CardioVascular41, LymphoidOrgans100 .glb
-// from https://github.com/pernelluvsya/atlas-proto, plus assets/ct_body.glb (brain, cord) and assets/brain-bp3d.glb (hypothalamus). Run from the project root:
+// from https://github.com/pernelluvsya/atlas-proto, plus NervousSystem100.glb (spinal cord) and assets/brain-bp3d.glb (brain, hypothalamus). Run from the project root:
 //   node tools/atlas/pull.mjs && npx @gltf-transform/cli@4 meshopt tools/atlas/src/organs_raw.glb assets/organs.glb
 import fs from 'node:fs';
 import * as THREE from '/home/touseeb/Desktop/motion-reel-kit/node_modules/three/build/three.module.js';
 import { GLTFLoader } from '/home/touseeb/Desktop/motion-reel-kit/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '/home/touseeb/Desktop/motion-reel-kit/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 
-import { smooth } from './lib.mjs';
+import { smooth, read, merge, simplify, Z_ANATOMY } from './lib.mjs';
 
 // key = the mesh name the organ modules already ask for
 const MAP = {
@@ -41,16 +41,6 @@ const GRID = { pancreatic_duct: 0.1 };
 const CROP = { renal_vein_left: x => x < 2.8, renal_vein_right: x => x > -7 };
 // metres → scene cm: the placement anatomy-body.js gives body.glb
 const tx = new THREE.Matrix4().set(100, 0, 0, -2.2, 0, 100, 0, -131.05, 0, 0, 100, -1.5, 0, 0, 0, 1);
-// The three files have no brain or spinal cord (they are in NervousSystem100, plan step 6), so keep the CT ones exactly
-// where they were: this is the CT→skeleton affine the app used to compute at load time (Matrix4.elements, column-major).
-// Needs assets/ct_body.glb: do not delete it while brain/spinal_cord come from here.
-const ctFit = new THREE.Matrix4().fromArray([
-  97.8816255966687, 5.237483890750099, 8.41245005403215, 0,
-  -5.711358056515564, 115.76338854281995, -5.666103351451824, 0,
-  -8.956545782364145, 13.79664978453286, 104.66265993801062, 0,
-  -0.19195463012457026, -53.06410093130121, 1.3262699713749413, 1,
-]);
-
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), bag = {}, v = new THREE.Vector3();
 async function collect(file, matrix, keyOf) {
   const buf = fs.readFileSync(file);
@@ -74,7 +64,10 @@ async function collect(file, matrix, keyOf) {
 }
 for (const f of ['VisceralSystem100', 'CardioVascular41', 'LymphoidOrgans100'])
   await collect(`tools/atlas/src/${f}.glb`, tx, name => Object.keys(MAP).find(k => MAP[k].test(name)));
-await collect('assets/ct_body.glb', ctFit, name => (name === 'brain' || name === 'spinal_cord' ? name : null));
+// Whole brain and cord, small: only the see-through Body view shows them (the Brain organ has its own full meshes)
+const whole = async (key, file, matrix, re, tris) => { const m = simplify(merge(key, (await read(file, matrix)).filter(x => re.test(x.name))), tris, 0.02); bag[key] = { pos: m.pos, idx: m.idx, n: 1 }; };
+await whole('brain', 'assets/brain-bp3d.glb', new THREE.Matrix4(), /^(ctx|cb|mid|pons|med)\|[LR]$/, 9000);
+await whole('spinal_cord', 'tools/atlas/src/NervousSystem100.glb', Z_ANATOMY, /^White_matter_of_spinal_cord$/, 2400);
 // No hypothalamus in the three files either (NervousSystem100 again): the BodyParts3D one, already in scene cm
 await collect('assets/brain-bp3d.glb', new THREE.Matrix4(), name => (/^hyp\|[LR]$/.test(name) ? 'hypothalamus' : null));
 

@@ -16,12 +16,12 @@ import { buildRespControl } from './anatomy-resp-control.js';
  * Call build(ctRoot, bodyRoot) once both GLBs are loaded and aligned.
  */
 export function createHumanLungs() {
-  const group = new THREE.Group();
+  const all = new THREE.Group(), group = new THREE.Group(); // group = the lungs in the body, without the alveoli view beside it
   const parts = {};
   const targets = [];
   const anchors = {}; // id -> { pos: Vector3 (world), left: bool }
   const inset = createAlveolusInset();
-  group.add(inset.group);
+  all.add(group, inset.group);
   Object.assign(parts, inset.parts);
   targets.push(...inset.targets);
   Object.assign(anchors, inset.anchors);
@@ -538,6 +538,7 @@ export function createHumanLungs() {
       }
     }
     inset.group.visible = lungsMode && level === 3; // elsewhere it would stand in the way when the lungs are turned
+    group.visible = !inset.group.visible;
   }
 
   function setCondition(c) {
@@ -546,5 +547,5 @@ export function createHumanLungs() {
     inset.setCondition(c);
   }
 
-  return { group, parts, targets, anchors, notes: inset.notes, build, update, setDisplayState, setCondition, insetCenter: inset.center };
+  return { group: all, parts, targets, anchors, notes: inset.notes, build, update, setDisplayState, setCondition, insetCenter: inset.center };
 }

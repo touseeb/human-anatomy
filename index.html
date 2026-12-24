@@ -3,23 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Heart, Lungs, Brain, Kidney &amp; Skeleton Explorer · Real-Scale Human Anatomy</title>
-<link rel="stylesheet" href="style.css?v=54">
+<title>3D Human Anatomy · free for Class 11, 12 and NEET Biology</title>
+<meta name="description" content="Turn, zoom and tap a real-scale 3D human body: heart, brain, lungs, kidneys, bones, muscles and more. Free for Class 11–12 and NEET biology, no login.">
+<link rel="canonical" href="https://touseeb.github.io/human-anatomy/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://touseeb.github.io/human-anatomy/">
+<meta property="og:title" content="3D Human Anatomy, free for Class 11, 12 and NEET">
+<meta property="og:description" content="Turn, zoom and tap a real-scale 3D human body. 15 organs and systems, search, quiz and Hindi names. No login.">
+<meta property="og:image" content="https://touseeb.github.io/human-anatomy/learn/img/human-heart.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f2328">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=56">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
 } }
 </script>
 <!-- what the first screen needs, asked for at once instead of one after another -->
-<link rel="modulepreload" href="main.js?v=59">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="main.js?v=61">
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="vendor/three/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="vendor/three/addons/renderers/CSS2DRenderer.js">
+<link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="realism.js">
 <link rel="modulepreload" href="geom-helpers.js">
 <link rel="modulepreload" href="load-bp3d.js">
@@ -37,10 +49,12 @@
 <link rel="preload" as="fetch" crossorigin href="assets/ao/heart-interior-bp3d.occ">
 </head>
 <body>
+<h1 class="sr">3D human anatomy for Class 11, Class 12 and NEET biology</h1>
+<noscript><p style="padding:24px;font:16px/1.6 sans-serif">The 3D body needs JavaScript. You can still read every topic: <a href="learn/">all lessons</a>.</p></noscript>
 <div id="app"></div>
 
 <header class="bar">
-  <div class="title"><strong id="title-organ">Heart</strong><span>Class 11 · Real 1:1 cm Scale (170 cm Body)</span></div>
+  <div class="title"><strong id="title-organ">Heart</strong><span>Class 11–12 biology · real scale, 170 cm body</span></div>
   <div class="menu" id="menu">
     <button class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop">
       <small>Organ</small><strong id="menu-cur">Heart</strong><i aria-hidden="true">▾</i>
@@ -91,6 +105,7 @@
 <div class="quiz-bar" id="quiz-bar" role="status" hidden><strong id="quiz-ask"></strong><span id="quiz-note"></span><button id="quiz-show">Show me</button></div>
 <div class="tools">
   <button class="tool" id="quiz" aria-pressed="false">Quiz</button>
+  <button class="tool" id="questions">Questions</button>
   <select class="tool" id="layers" aria-label="Body systems shown with this organ">
     <option value="">Systems: usual</option>
     <option value="bone">+ Skeleton</option>
@@ -132,22 +147,59 @@
   <div class="intro-bar"><i></i></div>
 </div>
 <div class="loading" id="loading" role="status">Loading 3D human anatomy…</div>
+<div class="trouble" id="trouble" role="alert" hidden>
+  <p id="trouble-txt"></p>
+  <button id="trouble-again">Try again</button>
+  <button id="trouble-close">Close</button>
+</div>
+<script>
+// Says what went wrong, with a way out. Plain script: it must work when main.js or three.js did not load. `stop` = the page cannot go on
+window.trouble = function (text, stop) {
+  document.getElementById('trouble-txt').textContent = text;
+  document.getElementById('trouble-close').hidden = !!stop;
+  document.getElementById('trouble').hidden = false;
+};
+document.getElementById('trouble-again').onclick = function () { location.reload(); };
+document.getElementById('trouble-close').onclick = function () { document.getElementById('trouble').hidden = true; };
+window.noStart = function () { if (!window.started) trouble('The 3D view could not start. Check your internet connection and try again. If it keeps happening, update your browser.', true); };
+window.addEventListener('error', window.noStart);
+setTimeout(function () { if (!window.started && document.getElementById('trouble').hidden) trouble('This is taking long. Your connection may be slow: you can keep waiting, or try again.'); }, 45000);
+// Opens again without internet (sw.js). Not on this computer's preview, where files change all the time: add ?sw to try it there
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search)))
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+      var send = function () { r.active.postMessage(performance.getEntriesByType('resource').map(function (e) { return e.name; }).concat(location.href)); };
+      // the files of this first visit came before the worker did; 3 s more for the ones asked for last
+      var wait = setInterval(function () { if (window.started) { clearInterval(wait); setTimeout(send, 3000); } }, 500);
+    }).catch(function (e) { console.warn('offline copy:', e); });
+  });
+</script>
+
+<section class="exam" id="exam" aria-labelledby="ex-q" hidden>
+  <p class="ex-top"><span id="ex-n"></span><button id="ex-close" aria-label="Close the questions">✕</button></p>
+  <h2 id="ex-q" tabindex="-1"></h2>
+  <div id="ex-list"></div>
+  <p id="ex-why" role="status"></p>
+  <div class="ex-foot"><button id="ex-show">Show in 3D</button><button id="ex-next">Next</button><a id="ex-report" target="_blank" rel="noopener">Report a mistake</a></div>
+</section>
 
 <aside class="card" id="card" hidden>
   <button class="close" id="close" aria-label="Close">×</button>
   <p class="kind" id="c-kind"></p>
   <h2 id="c-name"></h2>
+  <p class="neet" id="c-neet"></p>
   <p class="specs" id="c-specs"></p>
   <canvas id="c-ecg" width="600" height="180" role="img" aria-label="ECG trace with P, QRS and T waves" hidden></canvas>
   <h3>Function</h3>
   <p id="c-func"></p>
   <h3>How it works</h3>
   <p id="c-how"></p>
-  <h3>NCERT key points</h3>
+  <h3>Key points</h3>
   <ul id="c-points"></ul>
   <div class="related" id="c-related"></div>
+  <p class="foot"><a id="c-report" target="_blank" rel="noopener">Report a mistake</a> · <a href="learn/">All lessons</a> · <a href="about.html">Credits and privacy</a></p>
 </aside>
 
-<script type="module" src="main.js?v=59"></script>
+<script type="module" src="main.js?v=61" onerror="noStart()"></script>
 </body>
 </html>

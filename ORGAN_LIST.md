@@ -120,3 +120,5 @@ Real spleen, tonsils, thymus, lymph node groups and a cut-open node (lymph.glb).
 - [x] Voice control: tap the microphone, say "show me the heart"; while it listens, call it: "bio teach, show me the kidney"
 - [x] Systems on/off (show the skeleton with the heart, etc.)
 - [x] Hindi labels toggle
+- [x] Four-answer questions by organ, missed ones come back first
+- [x] Links to a part or a view, a plain lesson page for every topic, works offline

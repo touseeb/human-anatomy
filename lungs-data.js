@@ -10,14 +10,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Right ~620 g, 3 lobes · Left ~560 g, 2 lobes · Total lung capacity ~6 L · ~480 million alveoli · ~70 m² exchange surface',
     func: 'The main organs of breathing. Here oxygen from the air enters the blood and carbon dioxide from the blood leaves into the air.',
     how: 'Air enters through the nose, pharynx, larynx and trachea, then branches through ever-smaller bronchi and bronchioles to reach millions of tiny air sacs, the alveoli. Each alveolus is wrapped in blood capillaries; oxygen and carbon dioxide simply diffuse across the very thin wall, each moving from where its partial pressure is higher to where it is lower.',
-    points: [
-      'Two lungs lie in the thoracic chamber, an anatomically air-tight chamber',
-      'Thoracic chamber: vertebral column dorsally, sternum ventrally, ribs laterally, dome-shaped diaphragm below',
-      'The branching network of bronchi, bronchioles and alveoli makes up the lungs',
-      'Each lung is covered by a double-layered pleura with pleural fluid between the layers',
-      'Conducting part: external nostrils up to the terminal bronchioles; exchange part: alveoli and their ducts',
-      'A healthy human breathes 12–16 times per minute',
-    ],
+    points: ['The chest is an air-tight box: spine behind, sternum in front, ribs at the sides, diaphragm below', 'A double pleura with fluid in between covers each lung', 'Conducting part: nostrils to terminal bronchioles · exchange part: alveoli and their ducts', '12–16 breaths per minute at rest'],
     related: ['nostrils', 'trachea', 'alveoli', 'diaphragm', 'rhythm-centre'],
   },
   {
@@ -25,11 +18,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Level: C3–C6 vertebrae · ~4–5 cm long · Cartilages: thyroid, cricoid, arytenoids, epiglottis',
     func: 'A cartilaginous box that lets air pass into the trachea and produces sound (voice).',
     how: 'Air from the pharynx passes through the glottis, the opening between the vocal cords, into the larynx. Muscles tighten or loosen the vocal cords; air pushed out between them makes them vibrate, producing sound. The thyroid cartilage forms the "Adam\'s apple"; the ring-shaped cricoid cartilage sits below it and joins the trachea.',
-    points: [
-      'The larynx is a cartilaginous box which helps in sound production, hence called the sound box',
-      'The pharynx is a common passage for food and air; it leads into the larynx',
-      'During swallowing the glottis is covered by the epiglottis to stop food entering the larynx',
-    ],
+    points: ['Box of cartilage that makes the voice', 'Air comes in from the pharynx, which food uses too', 'The epiglottis shuts the glottis when you swallow'],
     related: ['glottis', 'epiglottis', 'pharynx', 'trachea'],
   },
   {
@@ -37,10 +26,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Leaf-shaped elastic cartilage · ~3 cm long · Behind the root of the tongue',
     func: 'A flap that closes over the glottis while you swallow, so food goes down the oesophagus and not into the windpipe.',
     how: 'When you swallow, the larynx is pulled up and forward and the epiglottis folds back over the glottis like a lid. Food slides past it into the oesophagus behind. When swallowing ends, it springs back up because it is made of flexible elastic cartilage, and breathing continues.',
-    points: [
-      'A thin elastic cartilaginous flap called the epiglottis covers the glottis during swallowing',
-      'It prevents the entry of food into the larynx',
-    ],
+    points: ['Thin flap of elastic cartilage', 'Closes the glottis when you swallow, so food stays out'],
     related: ['glottis', 'larynx', 'pharynx'],
   },
   {
@@ -48,12 +34,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Length: ~10–12 cm · Diameter: ~2 cm · 16–20 C-shaped cartilage rings · C6 → T5',
     func: 'A straight tube that carries air from the larynx down to the bronchi.',
     how: 'Incomplete (C-shaped) rings of hyaline cartilage keep the trachea open so it never collapses while you breathe in; the open back of each ring lets the oesophagus behind it bulge forward when food is swallowed. Its lining has cilia and mucus-secreting cells that trap dust and sweep it upward, while the air is warmed and moistened on the way down.',
-    points: [
-      'The trachea is a straight tube extending up to the mid-thoracic cavity',
-      'It divides at the level of the 5th thoracic vertebra into a right and a left primary bronchus',
-      'Trachea, primary, secondary and tertiary bronchi and initial bronchioles are supported by incomplete cartilaginous rings',
-      'The conducting part clears air of foreign particles, humidifies it and brings it to body temperature',
-    ],
+    points: ['Splits at the level of T5 into the two primary bronchi', 'C-shaped rings of cartilage hold it open; the bronchi and first bronchioles have cartilage too', 'The conducting part cleans, moistens and warms the air'],
     related: ['larynx', 'primary-bronchi'],
   },
   {
@@ -61,11 +42,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Right: ~2.5 cm long, ~1.5 cm wide, ~25° from vertical · Left: ~5 cm long, ~1.2 cm wide, ~45°',
     func: 'The two branches of the trachea, one entering each lung at its root (hilum).',
     how: 'The trachea splits at the carina into right and left primary bronchi. The right bronchus is shorter, wider and more vertical, so an inhaled foreign object (a peanut, a small toy) more often lodges in the right lung. The left bronchus is longer because it must pass under the aortic arch and beside the heart to reach the left lung.',
-    points: [
-      'The trachea divides at T5 into the right and left primary bronchi',
-      'Each primary bronchus divides into secondary bronchi, then tertiary bronchi, then bronchioles',
-      'Primary bronchi are supported by incomplete cartilaginous rings',
-    ],
+    points: ['Trachea → primary → secondary → tertiary bronchi → bronchioles', 'Incomplete cartilage rings hold them open'],
     related: ['trachea', 'secondary-bronchi'],
   },
   {
@@ -94,10 +71,7 @@ export const LUNG_STRUCTURES = [
     specs: '~25% of lung volume · Rests on the right dome of the diaphragm (over the liver) · 5 segments',
     func: 'The large lower and back part of the right lung, sitting on the diaphragm.',
     how: 'Its base is moulded to the right dome of the diaphragm, which is higher than the left because the liver lies beneath it. When the diaphragm contracts and flattens during inspiration, the lower lobes expand the most, so they receive much of each breath.',
-    points: [
-      'The diaphragm forms the floor of the thoracic chamber',
-      'Contraction of the diaphragm increases the volume of the thoracic chamber in the antero-posterior axis',
-    ],
+    points: ['It rests on the diaphragm'],
     related: ['diaphragm', 'right-upper-lobe', 'right-middle-lobe'],
   },
   {
@@ -116,9 +90,7 @@ export const LUNG_STRUCTURES = [
     specs: '~23% of lung volume · Below the oblique fissure · Rests on the left dome of the diaphragm · 4–5 segments',
     func: 'The lower and back part of the left lung.',
     how: 'The oblique fissure separates it from the upper lobe. Its base sits on the left dome of the diaphragm, above the stomach and spleen. Like the right lower lobe, it expands most during quiet breathing because the diaphragm does most of the work.',
-    points: [
-      'Inspiration is initiated by contraction of the diaphragm',
-    ],
+    points: ['The left lung has no middle lobe'],
     related: ['left-upper-lobe', 'diaphragm'],
   },
   {
@@ -126,11 +98,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Two layers ~10–20 µm apart · Pleural fluid: ~10–20 mL total · Intrapleural pressure: ~−4 mmHg (below atmospheric)',
     func: 'A double-layered membrane around each lung; the fluid between the layers lets the lungs glide smoothly as they expand and shrink.',
     how: 'The inner (visceral) pleura sticks to the lung surface, and the outer (parietal) pleura lines the chest wall and diaphragm. The thin film of pleural fluid between them reduces friction and, like water between two glass plates, holds the lung against the chest wall. So when the chest expands, the lung is pulled open with it.',
-    points: [
-      'The two lungs are covered by a double-layered pleura, with pleural fluid between them',
-      'Pleural fluid reduces friction on the lung surface',
-      'The outer pleural membrane is in close contact with the thoracic lining; the inner one is in contact with the lung surface',
-    ],
+    points: ['Outer layer on the chest wall, inner layer on the lung', 'The fluid in between lets them slide with little friction'],
     related: ['lungs', 'diaphragm'],
   },
   {
@@ -138,15 +106,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Dome-shaped sheet of muscle + central tendon · Moves ~1.5 cm in quiet breathing (up to ~7–10 cm deep) · Nerve: phrenic (C3–C5)',
     func: 'The main muscle of breathing; it forms the floor of the thoracic chamber.',
     how: 'Inspiration: the diaphragm contracts and flattens (watch it move down), the external intercostal muscles lift the ribs and sternum, the volume of the thorax increases, pressure inside the lungs falls below atmospheric pressure, and air rushes in. Expiration: the muscles relax, the diaphragm domes back up, the lung pressure rises above atmospheric, and air is pushed out. Quiet expiration is passive.',
-    points: [
-      'Contraction of the diaphragm increases the volume of the thoracic chamber in the antero-posterior axis',
-      'Contraction of the external intercostal muscles lifts the ribs and sternum, increasing volume in the dorso-ventral axis',
-      'Increased volume decreases intra-pulmonary pressure below atmospheric pressure, so air moves in (inspiration)',
-      'Relaxation of the diaphragm and intercostal muscles reduces thoracic volume, so air is expelled (expiration)',
-      'Abdominal muscles help increase the strength of inspiration and expiration',
-      'Tidal volume ~500 mL; IRV 2500–3000 mL; ERV 1000–1100 mL; RV 1100–1200 mL',
-      'Vital capacity = ERV + TV + IRV; total lung capacity = RV + ERV + TV + IRV',
-    ],
+    points: ['Contracts and flattens: the chest gets longer from top to bottom', 'External intercostals lift the ribs and the sternum: the chest gets deeper', 'More room → lower pressure in the lungs → air flows in; relaxing pushes it out', 'Abdominal muscles help in strong breathing', 'Lung volumes: TV ~500 mL · IRV 2500–3000 mL · ERV 1000–1100 mL · RV 1100–1200 mL'],
     related: ['intercostals', 'phrenic-nerve', 'rib-cage', 'pleura'],
   },
   {
@@ -154,10 +114,7 @@ export const LUNG_STRUCTURES = [
     specs: '5 in total: 3 right, 2 left (one per lobe) · ~0.8–1.2 cm wide',
     func: 'Branches of the primary bronchi; each one supplies one lobe of the lung.',
     how: 'The right primary bronchus gives off three lobar bronchi (upper, middle, lower) and the left gives off two (upper, lower). Their walls still contain plates of cartilage and smooth muscle, and they are lined by ciliated epithelium that keeps moving mucus and trapped dust upward.',
-    points: [
-      'Primary bronchi divide repeatedly into secondary and tertiary bronchi',
-      'Secondary bronchi are supported by incomplete cartilaginous rings',
-    ],
+    points: ['One for each lobe: 3 right, 2 left', 'Incomplete cartilage rings hold them open'],
     related: ['primary-bronchi', 'tertiary-bronchi'],
   },
   {
@@ -165,10 +122,7 @@ export const LUNG_STRUCTURES = [
     specs: '~10 per lung, one per bronchopulmonary segment · ~0.4–0.6 cm wide',
     func: 'Each tertiary bronchus supplies one bronchopulmonary segment, a self-contained wedge of lung.',
     how: 'Each segment has its own bronchus and artery, so surgeons can remove one diseased segment without harming the rest of the lung. Beyond the segments, the airways keep dividing in two: about 23 generations from the trachea to the alveoli.',
-    points: [
-      'Tertiary bronchi are supported by incomplete cartilaginous rings',
-      'They branch further into bronchioles',
-    ],
+    points: ['They branch into the bronchioles', 'Incomplete cartilage rings hold them open'],
     related: ['secondary-bronchi', 'bronchioles'],
   },
   {
@@ -176,11 +130,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Diameter < 1 mm · Terminal bronchioles ~0.5 mm · ~65 000 terminal bronchioles per lung pair',
     func: 'The smallest air tubes; they carry air to the alveoli.',
     how: 'Their walls are mostly smooth muscle, so they can narrow or widen to control airflow. In asthma these muscles go into spasm and the lining becomes inflamed, making breathing difficult. Each terminal bronchiole ends in alveolar ducts and clusters of alveoli. Zoom into the magnified view to see one.',
-    points: [
-      'Bronchioles give rise to very thin terminal bronchioles',
-      'Each terminal bronchiole gives rise to very thin, irregular-walled, vascularised bag-like structures called alveoli',
-      'Asthma: difficulty in breathing caused by inflammation of the bronchi and bronchioles',
-    ],
+    points: ['The thinnest, the terminal bronchioles, end the conducting part', 'After them come the alveoli', 'Asthma: inflamed bronchi and bronchioles'],
     related: ['tertiary-bronchi', 'alveoli', 'asthma'],
   },
   {
@@ -210,13 +160,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Diameter ~0.2 mm · ~480 million · ~70 m² total surface · Magnified ×70 here, model',
     func: 'Tiny, thin-walled air sacs where oxygen enters the blood and carbon dioxide leaves it. This is the exchange part of the respiratory system.',
     how: 'Air reaches an alveolus through the respiratory bronchiole and alveolar duct. The alveolar air has a high pO₂ (104 mmHg) and the blood arriving in the capillaries has a low pO₂ (40 mmHg), so O₂ diffuses into the blood. CO₂ is higher in the blood (45) than in the air (40), so it diffuses out. A huge surface and a very thin wall make this fast.',
-    points: [
-      'Alveoli are the primary sites of exchange of gases',
-      'Alveoli and their ducts form the respiratory or exchange part of the respiratory system',
-      'Alveoli: pO₂ 104 mmHg, pCO₂ 40 mmHg; atmospheric air: pO₂ 159, pCO₂ 0.3 mmHg',
-      'Solubility of CO₂ is 20–25 times higher than that of O₂',
-      'Emphysema: a chronic disorder in which alveolar walls are damaged, decreasing the respiratory surface (major cause: cigarette smoking)',
-    ],
+    points: ['The main place of gas exchange', 'Alveolar air: pO₂ 104, pCO₂ 40 mmHg · outside air: pO₂ 159, pCO₂ 0.3 mmHg', 'CO₂ dissolves 20–25 times better than O₂', 'Emphysema destroys their walls; smoking is a major cause'],
     related: ['respiratory-membrane', 'alveolar-capillaries', 'type-ii-cells', 'emphysema'],
   },
   {
@@ -224,10 +168,7 @@ export const LUNG_STRUCTURES = [
     specs: '~280 billion capillary segments · RBC transit ~0.75 s at rest · Gas equilibrium reached in ~0.25 s',
     func: 'A dense net of capillaries wrapped around every alveolus, where blood picks up O₂ and drops off CO₂.',
     how: 'Blood enters the net from a pulmonary arteriole (blue, deoxygenated) and leaves through a pulmonary venule (red, oxygenated). The capillaries are so narrow (~8 µm) that red blood cells pass in single file, close against the wall, which keeps the diffusion distance very short.',
-    points: [
-      'Alveoli are thin, irregular-walled and vascularised (richly supplied with capillaries)',
-      'Exchange of gases occurs between alveoli and blood by simple diffusion',
-    ],
+    points: ['Gases cross between air and blood by simple diffusion'],
     related: ['alveoli', 'red-blood-cells', 'lung-arteries'],
   },
   {
@@ -235,9 +176,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Type I cells: ~95% of the surface, flat · Type II cells: cuboidal, ~5% of the surface, secrete surfactant',
     func: 'Cells in the alveolar wall that make surfactant, a soapy film that stops the alveoli collapsing.',
     how: 'Water lining the alveolus has surface tension that tries to shrink and collapse it. Surfactant, a lipoprotein secreted by type II cells, lowers this tension so alveoli stay open with less effort. Premature babies may lack surfactant, which causes respiratory distress. The thin type I cells form the gas-exchange wall.',
-    points: [
-      'The alveolar wall is made of a thin squamous epithelium',
-    ],
+    points: ['The flat (squamous) cells form most of the wall; these make the surfactant'],
     related: ['alveoli', 'macrophage'],
   },
   {
@@ -245,10 +184,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Size ~20 µm · Wanders over the alveolar surface',
     func: 'A defence cell that crawls over the alveolar surface and swallows dust, microbes and debris.',
     how: 'Particles too small to be caught by mucus and cilia in the airways reach the alveoli. Macrophages engulf them (phagocytosis) and carry them up to the cilia or into the lymph. In occupational disorders such as silicosis and asbestosis, they are overwhelmed and the lung becomes scarred (fibrosis).',
-    points: [
-      'Occupational respiratory disorders: long exposure to dust (e.g. grinding, stone-breaking) can cause inflammation and fibrosis',
-      'Workers in such industries should wear protective masks',
-    ],
+    points: ['Too much dust, as in stone-breaking, overloads these cells: inflammation, then fibrosis', 'A mask protects the worker'],
     related: ['alveoli', 'type-ii-cells'],
   },
   {
@@ -256,12 +192,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Total thickness ~0.5 µm (much less than 1 mm) · 3 layers · Air pO₂ 104 → blood pO₂ 40 mmHg',
     func: 'The very thin barrier between alveolar air and blood that O₂ and CO₂ cross by diffusion.',
     how: 'Top to bottom in this view: (1) thin squamous epithelium of the alveolus, (2) basement substance, (3) endothelium of the capillary. O₂ (cyan) diffuses down its pressure gradient 104 → 40 mmHg into the plasma and red blood cells; CO₂ (grey) diffuses up 45 → 40 mmHg into the alveolar air. Diffusion is faster when the gradient is larger and the membrane thinner.',
-    points: [
-      'The diffusion membrane has three major layers: the thin squamous epithelium of the alveoli, the endothelium of the alveolar capillaries, and the basement substance between them',
-      'Its total thickness is much less than a millimetre',
-      'Factors affecting diffusion: pressure/concentration gradient, solubility of the gases, and thickness of the membrane',
-      'pO₂ and pCO₂ gradients favour O₂ moving from alveoli to blood and CO₂ moving from blood to alveoli',
-    ],
+    points: ['Three layers: alveolar epithelium, basement substance, capillary endothelium', 'Together far thinner than a millimetre', 'Diffusion depends on the pressure gradient, on solubility and on thickness', 'O₂ goes from air to blood, CO₂ from blood to air'],
     related: ['alveoli', 'red-blood-cells', 'alveolar-capillaries'],
   },
   {
@@ -269,13 +200,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Biconcave, ~7.5 µm · 5–5.5 million/mm³ · Hb 12–16 g/100 mL · 1 Hb binds up to 4 O₂',
     func: 'Carry oxygen from the lungs to the tissues as oxyhaemoglobin, and bring some CO₂ back.',
     how: 'In the alveoli, high pO₂ and low pCO₂ (and lower H⁺, lower temperature) favour oxyhaemoglobin formation; in the tissues the opposite conditions make haemoglobin release O₂. CO₂ is carried mostly as bicarbonate, made inside RBCs by the enzyme carbonic anhydrase, and is released again in the lungs.',
-    points: [
-      'About 97% of O₂ is transported by RBCs (as oxyhaemoglobin); the remaining 3% is dissolved in plasma',
-      'About 20–25% of CO₂ is carried by RBCs (as carbamino-haemoglobin), 70% as bicarbonate and about 7% dissolved in plasma',
-      'Every 100 mL of oxygenated blood delivers about 5 mL of O₂ to the tissues',
-      'Every 100 mL of deoxygenated blood delivers about 4 mL of CO₂ to the alveoli',
-      'The oxygen dissociation curve is sigmoid',
-    ],
+    points: ['O₂: 97 % on haemoglobin, 3 % in the plasma', 'CO₂: about 70 % as bicarbonate, 20–25 % on haemoglobin, 7 % in the plasma', '100 mL of blood gives about 5 mL of O₂ to the tissues and brings about 4 mL of CO₂ to the lungs', 'The oxygen dissociation curve is S-shaped (sigmoid)'],
     related: ['respiratory-membrane', 'alveolar-capillaries'],
   },
   // ---------- upper respiratory tract (Nose & throat level) ----------
@@ -284,11 +209,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Two openings (nares) above the upper lip · ~1.5 × 1 cm each · Framed by the alar cartilages · Lined with hairs',
     func: 'The openings through which air enters the respiratory system.',
     how: 'Air enters through the external nostrils, which open out above the upper lip. Hairs and mucus just inside trap large dust particles. Each nostril leads through the nasal passage into one half of the nasal chamber. Turn on Air flow to watch air come in through both nostrils.',
-    points: [
-      'A pair of external nostrils opens out above the upper lips',
-      'It leads to a nasal chamber through the nasal passage',
-      'The conducting part of the respiratory system extends from the external nostrils up to the terminal bronchioles',
-    ],
+    points: ['Start of the conducting part', 'They open above the upper lip and lead into the nasal chamber'],
     related: ['nasal-chamber', 'pharynx'],
   },
   {
@@ -296,11 +217,7 @@ export const LUNG_STRUCTURES = [
     specs: '~7–8 cm long, ~4–5 cm high · Split into right and left halves by the nasal septum (cartilage + vomer) · Conchae (turbinates) on each side wall',
     func: 'Cleans, warms and moistens the air before it reaches the lungs.',
     how: 'Shelf-like conchae (turbinates) on the side walls make the air swirl over a large, moist, warm mucous lining rich in blood vessels. Dust and germs stick to the mucus, and cilia sweep it back to the pharynx to be swallowed. By the time air leaves the nose it is close to body temperature and almost saturated with water vapour.',
-    points: [
-      'The nasal chamber opens into the pharynx',
-      'The conducting part clears inhaled air of foreign particles, humidifies it and brings it to body temperature',
-      'Breathing through the nose filters and warms the air better than breathing through the mouth',
-    ],
+    points: ['Opens into the pharynx', 'Cleans, moistens and warms the air better than the mouth does'],
     related: ['nostrils', 'pharynx'],
   },
   {
@@ -308,11 +225,7 @@ export const LUNG_STRUCTURES = [
     specs: '~12–14 cm long, from the skull base to C6 · Parts: nasopharynx, oropharynx, laryngopharynx',
     func: 'A common passage for food and air, linking the nose and mouth to the larynx and the oesophagus.',
     how: 'Air from the nasal chamber passes down the nasopharynx and oropharynx, then forward into the larynx. Food from the mouth crosses the same oropharynx but continues backward into the oesophagus. During swallowing the soft palate closes off the nose and the epiglottis covers the glottis, so food and air are kept apart.',
-    points: [
-      'The nasal chamber opens into the pharynx, a portion of which is the common passage for food and air',
-      'The pharynx opens through the larynx region into the trachea',
-      'During swallowing the glottis can be covered by the epiglottis to prevent entry of food into the larynx',
-    ],
+    points: ['Shared by food and air', 'Leads to the larynx in front and the oesophagus behind'],
     related: ['nasal-chamber', 'larynx', 'epiglottis'],
   },
   {
@@ -320,11 +233,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Vocal cords ~1.7–2.4 cm long (men), ~1.3–1.7 cm (women) · Glottis gap ~0.6–1 cm in quiet breathing, wider on deep inspiration',
     func: 'The glottis is the opening between the two vocal cords; air passes through it into the trachea. The vocal cords vibrate to produce voice.',
     how: 'Watch the cords: they move apart on inspiration (the glottis widens) and slightly together on expiration. To speak, muscles pull the cords together; air pushed out from the lungs makes them vibrate. Tight, thin cords give a high pitch; slack, thick cords a low pitch. When you swallow, the epiglottis folds back over the glottis. (The front of the larynx is cut away at this level so you can see the cords.)',
-    points: [
-      'The larynx is a cartilaginous box which helps in sound production, hence called the sound box',
-      'The pharynx opens through the larynx region into the trachea',
-      'During swallowing the glottis can be covered by the epiglottis',
-    ],
+    points: ['The opening of the larynx, between the vocal cords', 'The epiglottis covers it when you swallow'],
     related: ['larynx', 'epiglottis', 'trachea'],
   },
   // ---------- breathing mechanics + control ----------
@@ -333,11 +242,7 @@ export const LUNG_STRUCTURES = [
     specs: '12 pairs of ribs: 7 true, 3 false, 2 floating · Sternum ~17 cm · The front of the chest rises ~1 cm in quiet breathing (watch it)',
     func: 'Form the walls of the air-tight thoracic chamber that holds the lungs, and move to change its volume.',
     how: 'Each rib hinges on the vertebral column at the back. When the external intercostal muscles contract, the ribs swing up and out and the sternum moves forward and up, like a pump handle (front) and a bucket handle (sides). This enlarges the chest in the dorso-ventral axis, so the lungs expand and air flows in.',
-    points: [
-      'The thoracic chamber is formed dorsally by the vertebral column, ventrally by the sternum, laterally by the ribs and on the lower side by the dome-shaped diaphragm',
-      'The lungs lie in this anatomically air-tight chamber; any change in its volume is reflected in the lung (pulmonary) cavity',
-      'Lifting the ribs and sternum increases the volume of the thoracic chamber in the dorso-ventral axis',
-    ],
+    points: ['Spine behind, sternum in front, ribs at the sides, diaphragm below', 'The chest is air-tight, so the lungs follow every change of its volume', 'Lifting the ribs makes the chest deeper from front to back'],
     related: ['intercostals', 'diaphragm', 'pleura'],
   },
   {
@@ -345,11 +250,7 @@ export const LUNG_STRUCTURES = [
     specs: 'In each of the 11 spaces between the ribs: external, internal and innermost layers · Supplied by the intercostal nerves (T1–T11)',
     func: 'Muscles between the ribs. The external intercostals lift the ribs during inspiration; the internal intercostals pull them down in forced expiration.',
     how: 'During inspiration the external intercostal muscles contract together with the diaphragm, raising the ribs and sternum. Quiet expiration is passive: the muscles relax and the elastic lungs recoil. During forced expiration (coughing, blowing out candles) the internal intercostal and abdominal muscles contract to pull the ribs down and push air out harder.',
-    points: [
-      'Contraction of the external intercostal muscles lifts up the ribs and the sternum, increasing the volume of the thoracic chamber in the dorso-ventral axis',
-      'Relaxation of the diaphragm and the intercostal muscles returns the diaphragm and sternum to their normal positions, reducing thoracic volume: expiration',
-      'Additional muscles in the abdomen can increase the strength of inspiration and expiration',
-    ],
+    points: ['External ones contract: ribs and sternum go up, the chest gets deeper', 'They relax: the ribs sink, and air goes out'],
     related: ['rib-cage', 'diaphragm', 'phrenic-nerve'],
   },
   {
@@ -357,10 +258,7 @@ export const LUNG_STRUCTURES = [
     specs: 'From spinal cord segments C3–C5 · ~30 cm long · One each side, passing beside the heart to the diaphragm',
     func: 'Carry the breathing signal from the brain stem to the diaphragm, making it contract.',
     how: 'Watch the yellow pulse: at the start of each inspiration the rhythm centre in the medulla sends a burst down the spinal cord; at C3–C5 it leaves in the phrenic nerves, runs down the neck and past the heart, and reaches the diaphragm, which contracts. Intercostal nerves carry similar signals to the external intercostal muscles. (NCERT does not name this nerve; it shows how the neural system drives breathing.)',
-    points: [
-      'The respiratory rhythm is regulated by the neural system',
-      'Signals from the respiratory rhythm centre make the diaphragm and the external intercostal muscles contract (inspiration)',
-    ],
+    points: ['The nervous system sets the rhythm of breathing', 'Signal from the rhythm centre → diaphragm and external intercostals contract → inspiration'],
     related: ['rhythm-centre', 'diaphragm', 'intercostals'],
   },
   {
@@ -368,12 +266,7 @@ export const LUNG_STRUCTURES = [
     specs: 'In the medulla oblongata of the brain stem, just above the spinal cord · Fires a burst at the start of each breath (12–16 per minute)',
     func: 'The main control centre for breathing; it sets the basic rhythm of inspiration and expiration.',
     how: 'Groups of neurons in the medulla fire a burst of signals at the start of each breath (watch the glow). The signals travel down the spinal cord and the phrenic and intercostal nerves to the diaphragm and external intercostal muscles, which contract: inspiration. When the burst stops, the muscles relax: expiration. You can hold your breath for a while, but the rhythm centre soon takes over again.',
-    points: [
-      'Human beings can moderate the respiratory rhythm to suit the demands of the body tissues; this is done by the neural system',
-      'A specialised centre in the medulla region of the brain, the respiratory rhythm centre, is primarily responsible for this regulation',
-      'The pneumotaxic centre in the pons can moderate the functions of the rhythm centre',
-      'A chemosensitive area adjacent to the rhythm centre is highly sensitive to CO₂ and hydrogen ions',
-    ],
+    points: ['In the medulla; it sets the basic rhythm', 'The pneumotaxic centre in the pons can change it', 'The chemosensitive area next to it reacts to CO₂ and H⁺'],
     related: ['pneumotaxic-centre', 'chemosensitive-area', 'phrenic-nerve'],
   },
   {
@@ -381,10 +274,7 @@ export const LUNG_STRUCTURES = [
     specs: 'In the upper pons of the brain stem, above the medulla',
     func: 'Moderates the rhythm centre: it can shorten each inspiration and so change the breathing rate.',
     how: 'Neural signals from the pneumotaxic centre switch inspiration off earlier. Shorter inspirations mean each breath ends sooner, so the breathing rate goes up (and breaths become shallower). Weaker signals let inspiration last longer, giving slower, deeper breaths.',
-    points: [
-      'Another centre present in the pons region of the brain, the pneumotaxic centre, can moderate the functions of the respiratory rhythm centre',
-      'Neural signal from this centre can reduce the duration of inspiration and thereby alter the respiratory rate',
-    ],
+    points: ['In the pons', 'Its signal shortens inspiration, so breathing gets faster'],
     related: ['rhythm-centre', 'chemosensitive-area'],
   },
   {
@@ -392,11 +282,7 @@ export const LUNG_STRUCTURES = [
     specs: 'On the front surface of the medulla, beside the rhythm centre · Senses CO₂ and H⁺ (not O₂)',
     func: 'Detects a rise in CO₂ and hydrogen ions and tells the rhythm centre to change breathing.',
     how: 'During exercise, cells make more CO₂, which forms carbonic acid and H⁺. The chemosensitive area is highly sensitive to these. It activates and signals the rhythm centre, which makes breathing faster and deeper until the extra CO₂ is breathed out and the levels return to normal.',
-    points: [
-      'A chemosensitive area is situated adjacent to the rhythm centre and is highly sensitive to CO₂ and hydrogen ions',
-      'An increase in these substances activates this centre, which signals the rhythm centre to adjust breathing so that they are eliminated',
-      'The role of oxygen in the regulation of respiratory rhythm is quite insignificant',
-    ],
+    points: ['Next to the rhythm centre, sensitive to CO₂ and H⁺', 'More CO₂ or H⁺ → stronger breathing, which clears them', 'O₂ plays only a very small part'],
     related: ['rhythm-centre', 'chemoreceptors'],
   },
   {
@@ -404,11 +290,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Carotid bodies: ~5 mm, at the fork of each common carotid artery (C4) · Aortic bodies: on the aortic arch',
     func: 'Receptors on major arteries that sense CO₂ and H⁺ in the blood and signal the rhythm centre.',
     how: 'These tiny clusters of cells check the arterial blood leaving the heart. If CO₂ or H⁺ rises, they send nerve signals to the rhythm centre in the medulla, which corrects breathing. They also respond to a big fall in O₂, but in everyday life oxygen has little role in setting the breathing rhythm.',
-    points: [
-      'Receptors associated with the aortic arch and carotid artery can recognise changes in CO₂ and H⁺ concentration',
-      'They send the necessary signals to the rhythm centre for remedial actions',
-      'The role of oxygen in the regulation of respiratory rhythm is quite insignificant',
-    ],
+    points: ['In the aortic arch and the carotid artery', 'They report changes in CO₂ and H⁺ to the rhythm centre', 'O₂ plays only a very small part'],
     related: ['chemosensitive-area', 'rhythm-centre'],
   },
   // ---------- disorders (Condition menu) ----------
@@ -417,9 +299,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Inflamed bronchi and bronchioles · Smooth-muscle spasm, swollen lining and extra mucus · Wheezing',
     func: 'A disorder in which the airways narrow, making breathing difficult, especially breathing out.',
     how: 'Shown here: the tertiary bronchi and bronchioles are narrowed and inflamed (red), and in the magnified view the terminal bronchiole has a thick, swollen wall and a tiny lumen. Triggers such as dust, pollen, smoke or cold air make the smooth muscle in the bronchiole walls contract and the lining swell and make mucus. Less air gets through (turn on Air flow), so the person wheezes and feels breathless. Inhaled medicines relax the muscle and reopen the airways.',
-    points: [
-      'Asthma is a difficulty in breathing causing wheezing due to inflammation of bronchi and bronchioles',
-    ],
+    points: ['Wheezing and hard breathing from inflamed bronchi and bronchioles'],
     related: ['bronchioles', 'tertiary-bronchi'],
   },
   {
@@ -427,10 +307,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Alveolar walls break down → fewer, larger air spaces · Exchange surface falls · Main cause: cigarette smoking',
     func: 'A chronic disorder in which alveolar walls are damaged, so the respiratory surface for gas exchange decreases.',
     how: 'Shown here: the walls between neighbouring alveoli have broken down, leaving a few large, torn air spaces with fewer capillaries instead of many small alveoli. The total surface is much smaller, so less O₂ can diffuse into the blood. The lungs also lose their elastic recoil and trap air: they stay over-inflated, the diaphragm is flattened, and each breath moves less air.',
-    points: [
-      'Emphysema is a chronic disorder in which alveolar walls are damaged, due to which the respiratory surface is decreased',
-      'One of the major causes of this is cigarette smoking',
-    ],
+    points: ['Damaged alveolar walls, so less surface for gas exchange', 'Smoking is a major cause'],
     related: ['alveoli', 'alveolar-capillaries'],
   },
   {
@@ -438,11 +315,7 @@ export const LUNG_STRUCTURES = [
     specs: 'Years of breathing dust (stone grinding/breaking, mining, asbestos, cotton) · Fibrous tissue thickens alveolar walls',
     func: 'A disorder caused by breathing dust at work for years: the lungs become inflamed and scarred, so they are stiff and exchange gases poorly.',
     how: 'Shown here: grey lungs with dark dust deposits; in the magnified view dust specks, scar-tissue strands and a thick alveolar wall, and a diffusion membrane about 5 times thicker, so O₂ crosses slowly. Macrophages that swallow the dust trigger inflammation, and fibrous tissue grows in its place. The stiff lungs expand much less with each breath. Prevention: protective masks and dust control at work.',
-    points: [
-      'In some industries, especially those involving grinding or stone-breaking, so much dust is produced that the defence mechanism of the body cannot fully cope with the situation',
-      'Long exposure can give rise to inflammation leading to fibrosis (proliferation of fibrous tissues), causing serious lung damage',
-      'Workers in such industries should wear protective masks',
-    ],
+    points: ['Comes from years of dust, as in grinding and stone-breaking', 'Inflammation, then scar tissue (fibrosis) and lasting lung damage', 'A mask protects the worker'],
     related: ['alveoli', 'macrophage', 'respiratory-membrane'],
   },
 ];

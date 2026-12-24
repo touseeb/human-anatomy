@@ -8,7 +8,7 @@ const HEART_SCALE = 0.91, N = 24;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const I = new THREE.Matrix4(), LOCAL = new THREE.Matrix4().makeScale(1 / HEART_SCALE, 1 / HEART_SCALE, 1 / HEART_SCALE);
 const organ = await read('assets/heart_organui.glb', new THREE.Matrix4().makeScale(5.4 * HEART_SCALE, 5.4 * HEART_SCALE, 5.4 * HEART_SCALE));
-const bp3d = await read('assets/heart-vessels-bp3d.glb', new THREE.Matrix4().makeScale(HEART_SCALE, HEART_SCALE, HEART_SCALE));
+const bp3d = await read('tools/atlas/src/heart-vessels-bp3d.glb', new THREE.Matrix4().makeScale(HEART_SCALE, HEART_SCALE, HEART_SCALE));
 const zan = await read('assets/organs.glb', I), ves = await read('assets/vessels.glb', I);
 const get = (list, name) => { const m = list.find(o => o.name === name || o.name.endsWith('|' + name)); if (!m) throw new Error('missing mesh ' + name); return m; };
 const P = (m, i) => V().fromArray(m.pos, i * 3);

@@ -18,7 +18,7 @@ const GROUP = {
   extras: () => null, 'brain-bp3d': n => (/^(ctx|cb|pons|med)\b/.test(n) ? 'brain' : null),
   'digestive-bp3d': n => (/^(tongue|submand)/.test(n) ? null : 'gut'), 'digestive-extras': n => n.split('|')[0],
   airways: n => (/^(pleura|larynx|epiglottis)/.test(n) ? null : 'tree'), 'lungs-bp3d': () => 'tree', vessels: () => 'vessel', nerves: () => 'nerve',
-  heart_organui: n => (/ventricle$|atrium$/.test(n) && !/wall/.test(n) ? null : 'heart'), 'heart-vessels-bp3d': () => 'vessel',
+  heart_organui: n => (/ventricle$|atrium$/.test(n) && !/wall/.test(n) ? null : 'heart'),
   'reproductive-bp3d': n => (/testis|epididymis|vas-def|seminal|prostate|penis/.test(n) ? 'male' : /mammary/.test(n) ? 'breast' : /ctx-pelvis/.test(n) ? 'pelvis' : 'female'),
   lymph: n => (/^node-/.test(n) ? null : n.split('|')[0]),
 };

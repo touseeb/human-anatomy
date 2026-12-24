@@ -198,7 +198,7 @@ export function createNephron() {
   anchor('collecting-duct', CD_X, -13, false);
   anchor('cortical-nephron', 25.5, -11.5);
   anchor('cortex', 41, 20);
-  anchor('medulla', 41, -6);
+  anchor('renal-medulla', 41, -6);
   anchor('countercurrent', -31, -20, false);
 
   // collecting duct, shared; interlobular artery / vein stubs

@@ -1,13 +1,16 @@
 vessels.glb: arteries and veins from BodyParts3D (c) The Database Center for Life Science, CC BY 4.0
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html  (partof_BP3D_4.0_obj_99, fitted to this skeleton, decimated, meshopt-compressed)
 body.glb: Z-Anatomy, CC BY-SA 4.0
+heart_organui.glb (heart chambers, walls, valves and coronary vessels): BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0 (stated in the file itself).
+
+Changes made to every model: parts selected, merged or cut, placed at the scale of this 170 cm body, simplified, positions rounded, and compressed with meshopt (tools/pack-glb.mjs).
+Files adapted from CC BY-SA 4.0 sources are offered under CC BY-SA 4.0. A readable version of this list is in about.html.
 
 assets/extras.glb (intervertebral discs, cornea positions): BodyParts3D, DBCLS, CC BY 4.0.
 
 lungs-bp3d.glb, digestive-bp3d.glb (airways, pulmonary vessels, digestive tract, glands): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_*.py with tools/bp3d/bp3dlib.py.
 
 heart-interior-bp3d.glb (valve leaflets and papillary muscles): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_heart.py.
-heart-vessels-bp3d.glb (heart-adjacent vessels): BodyParts3D, DBCLS, CC BY 4.0.
 eyes-bp3d.glb (eye structures): BodyParts3D, DBCLS, CC BY 4.0. Built by tools/bp3d/build_eyes.py, simplified and meshopt-compressed.
 brain-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0.
 
@@ -23,7 +26,7 @@ assets/reproductive-bp3d.glb: selected male reproductive structures from Z-Anato
 Source references: https://github.com/LluisV/Z-Anatomy and https://github.com/pernelluvsya/atlas-proto/blob/master/ATTRIBUTION.md
 Female pelvis (v1.3) and bladder (v1.2): https://cdn.humanatlas.io/digital-objects/ref-organ/
 
-organs.glb (lungs, airway, abdominal and neck organs, trunk and renal vessels, thymus, pineal, pituitary, parathyroids, pancreatic duct, ureters, urethra, renal pelvis): Z-Anatomy, CC BY-SA 4.0, from the GLB conversion at https://github.com/pernelluvsya/atlas-proto; selected, merged, placed in scene cm and meshopt-compressed by tools/atlas/pull.mjs. Its brain and spinal_cord meshes are the earlier CT ones (ct_body.glb), unchanged. Its hypothalamus is from brain-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0.
+organs.glb (lungs, airway, abdominal and neck organs, trunk and renal vessels, thymus, pineal, pituitary, parathyroids, pancreatic duct, ureters, urethra, renal pelvis): Z-Anatomy, CC BY-SA 4.0, from the GLB conversion at https://github.com/pernelluvsya/atlas-proto; selected, merged, placed in scene cm and meshopt-compressed by tools/atlas/pull.mjs. Its brain and hypothalamus are from brain-bp3d.glb: BodyParts3D, DBCLS, CC BY 4.0. Its spinal cord is Z-Anatomy, CC BY-SA 4.0.
 
 Built by tools/atlas/*.mjs. Sources: Z-Anatomy (https://www.z-anatomy.com), CC BY-SA 4.0; HuBMAP Human Reference Atlas 3D reference objects (https://humanatlas.io, https://cdn.humanatlas.io/digital-objects/ref-organ/), CC BY 4.0; NIH 3D entry 3DPX-002432, "Cochlea and vestibular system" by nevitdilmen (https://3d.nih.gov/entries/3DPX-002432), CC BY 4.0. All selected, cut or merged, simplified and Meshopt-compressed.
 kidney-section.glb: HuBMAP, Visible Human male left kidney and ureter, cut open.

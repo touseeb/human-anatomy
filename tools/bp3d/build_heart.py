@@ -77,4 +77,4 @@ for group, ids in VESSELS.items():
         p, f = clip_box(p, f)
         if len(f):
             vessels.append((group + '|' + fid, p, f))
-write_glb(vessels, 'assets/heart-vessels-bp3d.glb')
+write_glb(vessels, 'tools/atlas/src/heart-vessels-bp3d.glb')

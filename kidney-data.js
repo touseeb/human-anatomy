@@ -10,12 +10,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'A pair · 10–12 cm long, 5–7 cm wide, 2–3 cm thick · 120–170 g each · T12–L3 · ~1 million nephrons each',
     func: 'The main excretory organs. They filter the blood, remove nitrogenous wastes (mainly urea) and excess salts and water, and so keep the volume and composition of body fluids steady.',
     how: 'About 1.2 L of blood (20–25 % of the cardiac output) passes through the kidneys every minute. Each nephron filters the blood, takes back what the body needs and secretes a few extra wastes. What is left is urine, which runs through the ureters to the urinary bladder and leaves through the urethra.',
-    points: [
-      'The human excretory system: a pair of kidneys, a pair of ureters, a urinary bladder and a urethra',
-      'Kidneys are reddish brown and bean-shaped, between the last thoracic and third lumbar vertebra, close to the dorsal inner wall of the abdominal cavity',
-      'Adult kidney: length 10–12 cm, width 5–7 cm, thickness 2–3 cm, average weight 120–170 g',
-      'Besides urea, kidneys remove excess water, ions and drugs, and help regulate blood pressure, osmolarity and pH',
-    ],
+    points: ['System: 2 kidneys, 2 ureters, 1 bladder, 1 urethra', 'Reddish brown, bean-shaped, at the level of T12 to L3, against the back wall of the abdomen', 'Adult kidney: 10–12 cm × 5–7 cm × 2–3 cm, 120–170 g', 'Besides removing urea they balance water, ions, pH and blood pressure'],
     related: ['right-kidney', 'left-kidney', 'ureter', 'bladder', 'other-organs', 'urine'],
   },
   {
@@ -23,11 +18,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Sits ~1–2 cm lower than the left · ~11 × 6 × 3 cm',
     func: 'Filters the blood and makes urine, as does the left kidney.',
     how: 'The liver lies above the right kidney and pushes it slightly down, so it sits a little lower than the left. Both are held against the back wall of the abdomen and are partly covered by the lower ribs; a cushion of fat and a tough capsule protect them.',
-    points: [
-      'Hilum (notch on the inner concave surface) faces the vertebral column',
-      'The renal artery, renal vein, ureter and nerves pass through the hilum',
-      'Each kidney is covered by a tough capsule',
-    ],
+    points: ['The notch on its inner side, the hilum, faces the spine', 'Artery, vein, ureter and nerves all pass there', 'A tough capsule covers it', 'Sits a little lower than the left one, because of the liver'],
     related: ['left-kidney', 'hilum', 'adrenal', 'renal-artery'],
   },
   {
@@ -35,10 +26,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Slightly higher and a little longer than the right · ~11 × 6 × 3 cm',
     func: 'Filters the blood and makes urine, as does the right kidney.',
     how: 'The left kidney lies just below the spleen and stomach. The vessels to it are short: the left renal vein crosses in front of the aorta to join the inferior vena cava. Zoom in to see the structure inside a kidney.',
-    points: [
-      'A kidney has an outer cortex and an inner medulla (see the Inside level)',
-      'Each kidney contains about one million nephrons, its structural and functional units',
-    ],
+    points: ['Cortex outside, medulla inside', 'About one million nephrons in each kidney'],
     related: ['right-kidney', 'hilum', 'renal-vein', 'cortex'],
   },
   {
@@ -46,10 +34,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~4–5 g each · 3–5 cm · sits like a cap on the upper pole of each kidney',
     func: 'An endocrine gland, not part of the excretory system. Its cortex releases aldosterone, which acts on the kidney tubules.',
     how: 'When angiotensin II rises, the adrenal cortex releases aldosterone. Aldosterone makes the distal parts of the tubule reabsorb more Na⁺ and water, which raises blood pressure and GFR. The medulla releases adrenaline and noradrenaline.',
-    points: [
-      'Adrenal glands are described under Chemical Coordination: cortex and medulla',
-      'Aldosterone links the renin–angiotensin mechanism to the adrenal cortex',
-    ],
+    points: ['Cortex and medulla make different hormones (see Hormones)', 'Aldosterone from the cortex is part of the renin–angiotensin system'],
     related: ['raas', 'right-kidney', 'left-kidney'],
   },
   {
@@ -73,10 +58,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~0.5–0.6 cm across · ~1.2 L blood/min to both kidneys · red',
     func: 'Carries oxygenated blood from the aorta to the kidney.',
     how: 'The renal artery enters at the hilum and divides into smaller arteries that run between the medullary pyramids and then into the cortex. Within the cortex the afferent arterioles carry blood to the glomeruli, where filtration happens.',
-    points: [
-      'Blood enters the kidney through the renal artery and leaves through the renal vein',
-      'The renal artery branches finally into an afferent arteriole for each nephron',
-    ],
+    points: ['Brings the blood that is to be filtered', 'Its finest branches are the afferent arterioles, one for each nephron'],
     related: ['renal-vein', 'hilum', 'afferent-arteriole'],
   },
   {
@@ -92,10 +74,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Notch on the inner (medial) concave surface of the kidney',
     func: 'The gateway of the kidney: the renal artery, renal vein, nerves and ureter pass through it.',
     how: 'Inside the hilum is a broad funnel-shaped space called the renal pelvis. From front to back lie the renal vein, the renal artery and the renal pelvis.',
-    points: [
-      'Hilum is a notch present near the centre of the inner concave surface of the kidney',
-      'Inner to the hilum is the broad funnel-shaped renal pelvis with projections called calyces',
-    ],
+    points: ['The notch in the inner, concave side of the kidney', 'Inside it lies the renal pelvis with its calyces'],
     related: ['renal-pelvis', 'renal-artery', 'renal-vein', 'ureter'],
   },
   {
@@ -103,10 +82,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~25–30 cm long · 3–4 mm across · one per kidney',
     func: 'Carries urine from the renal pelvis to the urinary bladder.',
     how: 'Waves of muscle contraction (peristalsis) push a small amount of urine down the ureter every few seconds. The ureter runs along the psoas muscle and enters the back of the bladder at a slant; this works as a valve and stops urine flowing back.',
-    points: [
-      'A pair of ureters leave the kidneys, one from each',
-      'The ureter is narrowest at three places, where kidney stones tend to lodge: the pelvi-ureteric junction, the pelvic brim and the bladder entry',
-    ],
+    points: ['One from each kidney to the bladder', 'Narrowest at three places, where stones get stuck: at the renal pelvis, at the pelvic brim and at the bladder'],
     related: ['renal-pelvis', 'bladder', 'renal-calculi'],
   },
   {
@@ -114,11 +90,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Smooth muscle (detrusor) · holds ~400–600 mL · urge to pass urine at ~200–300 mL',
     func: 'Stores urine until it is released.',
     how: 'As urine collects, the bladder wall stretches. Stretch receptors send signals to the CNS; the CNS sends motor messages that contract the bladder wall and relax the urethral sphincter, and urine is released. This is micturition.',
-    points: [
-      'Urine is stored in the urinary bladder until a voluntary signal is given by the CNS',
-      'The signal starts when the stretching of the bladder wall activates stretch receptors',
-      'The release of urine is micturition; the neural mechanism behind it is the micturition reflex',
-    ],
+    points: ['Holds urine until you decide to empty it', 'Stretch receptors in its wall signal that it is filling', 'Emptying is micturition, driven by the micturition reflex'],
     related: ['micturition', 'ureter', 'urethra'],
   },
   {
@@ -126,7 +98,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Female ~4 cm · male ~18–20 cm (also carries semen)',
     func: 'Carries urine from the bladder to the outside of the body.',
     how: 'Two sphincters guard the exit: an inner one of smooth muscle (involuntary) and an outer one of skeletal muscle (voluntary). Only the stub nearest the bladder is drawn here.',
-    points: ['The urethra opens to the outside; the urinary bladder drains through it'],
+    points: ['Carries urine from the bladder to the outside'],
     related: ['bladder', 'micturition'],
   },
 
@@ -136,29 +108,23 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Thin, tough, fibrous layer · ~0.1 mm',
     func: 'Covers and protects the kidney and holds its shape.',
     how: 'A strong fibrous membrane wraps the whole outer surface of the kidney. It is peeled off easily from a healthy kidney. Fat around the kidney adds further cushioning.',
-    points: ['Each kidney has a tough capsule on the outside', 'Inside the capsule the kidney has two zones: an outer cortex and an inner medulla'],
-    related: ['cortex', 'medulla'],
+    points: ['Tough outer coat', 'Under it: the cortex, then the medulla'],
+    related: ['cortex', 'renal-medulla'],
   },
   {
     id: 'cortex', name: 'Renal cortex', kind: 'Region', levels: [2, 3], dist: 18,
     specs: 'Outer zone · ~1 cm thick · lighter reddish brown · osmolarity ~300 mOsm/L',
     func: 'Holds all the glomeruli, Bowman\'s capsules, proximal and distal convoluted tubules: the filtering part of the kidney.',
     how: 'About 90 % of the blood reaching the kidney goes to the cortex. Filtration starts here: blood is filtered in the glomerulus and the filtrate is then adjusted along the convoluted tubules.',
-    points: [
-      'Malpighian body (renal corpuscle), PCT and DCT of the nephron are situated in the cortical region of the kidney',
-      'The cortex extends in between the medullary pyramids as renal columns (columns of Bertini)',
-    ],
-    related: ['medulla', 'renal-columns', 'renal-corpuscle'],
+    points: ['Holds the renal corpuscles and the convoluted tubules (PCT and DCT)', 'Dips between the pyramids as the renal columns of Bertini'],
+    related: ['renal-medulla', 'renal-columns', 'renal-corpuscle'],
   },
   {
-    id: 'medulla', name: 'Medullary pyramids', short: 'Medulla (pyramids)', kind: 'Region', levels: [2, 3], dist: 18,
+    id: 'renal-medulla', name: 'Renal medulla (medullary pyramids)', short: 'Medulla (pyramids)', kind: 'Region', levels: [2, 3], dist: 18,
     specs: '8–18 per kidney (9 shown) · darker, striped · osmolarity rises to ~1200 mOsm/L at the tip',
     func: 'Holds the loops of Henle and collecting ducts: the part of the kidney that makes concentrated urine.',
     how: 'The striped look comes from the long, straight loops of Henle, collecting ducts and vasa recta running side by side towards the tip (papilla) of each pyramid. Urine drips from the papilla into a calyx.',
-    points: [
-      'The medulla is divided into a few conical masses (medullary pyramids) projecting into the calyces',
-      'Loops of Henle dip into the medulla; the osmolarity increases from the cortex towards the inner medulla',
-    ],
+    points: ['Made of cone-shaped pyramids whose tips point into the calyces', 'Loops of Henle and collecting ducts run in it', 'The deeper, the saltier: 300 to about 1200 mOsm/L'],
     related: ['cortex', 'renal-columns', 'calyces', 'collecting-duct'],
   },
   {
@@ -166,23 +132,23 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Cortex tissue between the pyramids',
     func: 'Cortical tissue that dips between the pyramids, giving a path to the arteries and veins that supply the cortex.',
     how: 'The interlobar arteries run in the renal columns up to the cortex, where they turn into arcuate arteries along the cortex–medulla border.',
-    points: ['The cortex extends in between the medullary pyramids as renal columns called columns of Bertini'],
-    related: ['cortex', 'medulla', 'renal-artery'],
+    points: ['Cortex between the pyramids, also called columns of Bertini'],
+    related: ['cortex', 'renal-medulla', 'renal-artery'],
   },
   {
     id: 'calyces', name: 'Calyces (minor & major)', short: 'Calyces', kind: 'Duct', levels: [2], dist: 16,
     specs: '7–14 minor calyces → 2–3 major calyces → renal pelvis',
     func: 'Cup-shaped tubes that catch urine from the tip of each pyramid and pass it to the renal pelvis.',
     how: 'Each minor calyx cups the papilla of one pyramid. Several minor calyces join into a major calyx, and the major calyces open into the renal pelvis.',
-    points: ['The renal pelvis has projections called calyces', 'The collecting ducts open into the renal pelvis through the medullary pyramids in the calyces'],
-    related: ['medulla', 'renal-pelvis', 'collecting-duct'],
+    points: ['Cups that catch the urine at the tips of the pyramids', 'They join into the renal pelvis'],
+    related: ['renal-medulla', 'renal-pelvis', 'collecting-duct'],
   },
   {
     id: 'renal-pelvis', name: 'Renal pelvis', kind: 'Duct', levels: [2], dist: 16,
     specs: 'Funnel-shaped space inside the hilum · holds ~5–10 mL',
     func: 'Collects urine from the calyces and funnels it into the ureter.',
     how: 'The pelvis narrows into the ureter at the pelvi-ureteric junction, a common place for kidney stones to block the flow.',
-    points: ['Inner to the hilum is the broad funnel-shaped space called the renal pelvis'],
+    points: ['The wide funnel just inside the hilum', 'It narrows into the ureter'],
     related: ['calyces', 'ureter', 'hilum', 'renal-calculi'],
   },
 
@@ -192,12 +158,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~1 million per kidney · each tubule ~4–6 cm long · all the tubules of both kidneys together ~120 km',
     func: 'The structural and functional unit of the kidney: it filters the blood and forms urine.',
     how: 'Each nephron has two parts, the glomerulus and the renal tubule. Blood is filtered in the glomerulus; the filtrate then flows along the tubule, which takes back what the body needs and adds some wastes. The tubules from many nephrons drain into one collecting duct.',
-    points: [
-      'Each kidney has nearly one million complex tubular structures called nephrons',
-      'Each nephron has two parts: the glomerulus and the renal tubule',
-      'Glomerulus = tuft of capillaries formed by the afferent arteriole; blood leaves it through the efferent arteriole',
-      'Renal tubule: Bowman\'s capsule → PCT → Henle\'s loop → DCT → collecting duct',
-    ],
+    points: ['About one million in each kidney', 'Glomerulus + renal tubule', 'Blood: afferent arteriole → glomerulus → efferent arteriole', 'Filtrate: Bowman’s capsule → PCT → loop of Henle → DCT → collecting duct'],
     related: ['renal-corpuscle', 'pct', 'henles-loop', 'dct', 'collecting-duct'],
   },
   {
@@ -205,10 +166,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~0.2 mm across (here magnified) · glomerulus + Bowman\'s capsule · in the cortex',
     func: 'The filtering unit: it makes the ultrafiltrate from blood.',
     how: 'Blood flows into the glomerulus under pressure; water and small solutes pass through the thin walls into Bowman\'s capsule, while blood cells and large proteins stay in the capillaries.',
-    points: [
-      'The glomerulus along with Bowman\'s capsule is called the Malpighian body or renal corpuscle',
-      'Malpighian bodies lie in the cortex',
-    ],
+    points: ['Glomerulus + Bowman’s capsule', 'Always in the cortex'],
     related: ['glomerulus', 'bowmans-capsule', 'filtration'],
   },
   {
@@ -216,10 +174,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Double-walled cup · inner layer of podocytes · ~0.2 mm',
     func: 'Collects the filtrate pushed out of the glomerulus and passes it into the tubule.',
     how: 'The capsule has two walls with a space between them. The inner wall is made of podocytes, cells with finger-like foot processes that leave narrow filtration slits. The space between the walls is where the filtrate collects before it flows into the PCT.',
-    points: [
-      'The renal tubule begins with a double-walled cup-like structure called Bowman\'s capsule, which encloses the glomerulus',
-      'Podocytes are the specialised cells of the inner layer',
-    ],
+    points: ['A cup with a double wall, at the start of the tubule', 'Podocytes form its inner wall'],
     related: ['glomerulus', 'pct', 'filtration'],
   },
   {
@@ -227,11 +182,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Tuft of ~50 capillary loops · capillary pressure ~55 mm Hg',
     func: 'Filters the blood: the first step of urine formation.',
     how: 'The afferent arteriole is wider than the efferent arteriole, so blood backs up in the tuft and the pressure is high. This pressure pushes water and small solutes (glucose, amino acids, urea, salts) through three layers: the endothelium of the capillary, the basement membrane and the podocytes of Bowman\'s capsule.',
-    points: [
-      'Glomerulus is a tuft of capillaries formed by the afferent arteriole, a fine branch of the renal artery',
-      'Blood from the glomerulus is carried away by the efferent arteriole',
-      'Filtration happens through three layers: endothelium of glomerular blood vessels, epithelium of Bowman\'s capsule, and a basement membrane between them',
-    ],
+    points: ['A knot of capillaries between two arterioles', 'Three filter layers: capillary endothelium, basement membrane, podocyte layer of Bowman’s capsule'],
     related: ['afferent-arteriole', 'efferent-arteriole', 'filtration', 'glomerulonephritis'],
   },
   {
@@ -239,7 +190,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Wider than the efferent arteriole',
     func: 'Brings blood from the renal artery into the glomerulus.',
     how: 'It is the wider vessel on the way in, so blood pressure in the glomerulus stays high. Its wall carries juxtaglomerular (JG) cells which sense the pressure.',
-    points: ['The glomerulus is formed from the afferent arteriole, a fine branch of the renal artery'],
+    points: ['Branch of the renal artery that feeds the glomerulus', 'Wider than the efferent arteriole, which keeps the pressure up'],
     related: ['glomerulus', 'efferent-arteriole', 'jga', 'renal-artery'],
   },
   {
@@ -247,9 +198,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Narrower than the afferent arteriole',
     func: 'Carries blood away from the glomerulus and feeds the peritubular capillaries.',
     how: 'It does not go straight to a vein: it breaks up again into a second capillary network around the tubule. This is what lets the blood pick up the substances that the tubule gives back.',
-    points: [
-      'The efferent arteriole emerges from the glomerulus and forms a fine capillary network around the renal tubule: the peritubular capillaries',
-    ],
+    points: ['Takes the blood out of the glomerulus', 'Then splits into the peritubular capillaries'],
     related: ['peritubular-capillaries', 'glomerulus', 'vasa-recta'],
   },
   {
@@ -257,11 +206,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~14 mm long · lined by simple cuboidal epithelium with a brush border · in the cortex',
     func: 'Takes back about 65–70 % of the filtrate: almost all the glucose and amino acids, and most of the Na⁺, other ions and water.',
     how: 'The brush border (microvilli) greatly increases the surface. Glucose, amino acids and Na⁺ are taken up actively; water and some nitrogenous wastes follow passively. The PCT also secretes H⁺, K⁺ and ammonia into the filtrate, which helps to keep the pH and ionic balance of body fluids.',
-    points: [
-      'PCT is lined by simple cuboidal brush border epithelium, which increases the surface area for reabsorption',
-      'Nearly all of the essential nutrients, and 70–80 % of electrolytes and water, are reabsorbed here',
-      'PCT also helps to maintain the pH and ionic balance by selective secretion of hydrogen ions, ammonia and potassium ions',
-    ],
+    points: ['Cuboidal cells with a brush border, so the surface is large', 'Takes back nearly all glucose and amino acids, and 70–80 % of the salts and water', 'Gives off H⁺ and ammonia, which keeps the pH steady'],
     related: ['reabsorption', 'peritubular-capillaries', 'henles-loop'],
   },
   {
@@ -269,11 +214,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Hairpin loop · short (~1 mm) in cortical nephrons, long (up to ~10+ mm) in juxtamedullary nephrons',
     func: 'Builds up the salt gradient in the medulla that is needed to make concentrated urine.',
     how: 'The descending limb lets water leave but almost no salts, so the filtrate gets more concentrated as it goes down. The ascending limb is impermeable to water but pumps out salts (NaCl), so the filtrate becomes dilute as it goes up. Together with the vasa recta this is the counter-current mechanism.',
-    points: [
-      'Henle\'s loop has a descending and an ascending limb',
-      'Descending limb: permeable to water, almost impermeable to electrolytes: the filtrate is concentrated down the limb',
-      'Ascending limb: impermeable to water, allows transport of electrolytes actively or passively: the filtrate is diluted up the limb',
-    ],
+    points: ['Descending limb: lets water out, keeps salts in; the filtrate gets concentrated', 'Ascending limb: lets salts out, keeps water in; the filtrate gets diluted'],
     related: ['descending-limb', 'ascending-limb', 'countercurrent', 'vasa-recta'],
   },
   {
@@ -281,7 +222,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Thin walled · permeable to water',
     func: 'Lets water move out into the salty medulla, so the filtrate becomes more concentrated.',
     how: 'The medulla is saltier (up to ~1200 mOsm/L) than the filtrate, so water leaves by osmosis along the descending limb; only little salt moves.',
-    points: ['Permeable to water but almost impermeable to electrolytes'],
+    points: ['Water passes, salts hardly'],
     related: ['henles-loop', 'ascending-limb', 'countercurrent'],
   },
   {
@@ -289,7 +230,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Thick in its upper part · impermeable to water',
     func: 'Pumps salts (NaCl) out into the medulla, which keeps the medulla salty and dilutes the filtrate.',
     how: 'Because water cannot follow the salt, the filtrate leaving the loop is more dilute (less concentrated than plasma). The salt it pumps out is what makes the medulla saltier at greater depth.',
-    points: ['Impermeable to water but allows transport of electrolytes actively or passively'],
+    points: ['Salts pass, water does not'],
     related: ['henles-loop', 'descending-limb', 'dct'],
   },
   {
@@ -297,11 +238,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'In the cortex · ~5 mm · cuboidal epithelium',
     func: 'Fine-tunes the filtrate: conditional reabsorption of Na⁺ and water, reabsorption of HCO₃⁻ and secretion of H⁺, K⁺ and NH₃.',
     how: 'Reabsorption here is controlled by hormones: aldosterone increases Na⁺ (and so water) uptake; ADH increases water uptake. The DCT passes between the afferent and efferent arterioles, where it forms part of the JG apparatus.',
-    points: [
-      'Conditional reabsorption of Na⁺ and water takes place in the DCT',
-      'DCT is also capable of reabsorption of HCO₃⁻ and selective secretion of hydrogen and potassium ions and NH₃',
-      'It helps to maintain the pH and sodium–potassium balance in blood',
-    ],
+    points: ['Takes back Na⁺ and water only as needed, under aldosterone and ADH', 'Also takes back HCO₃⁻ and gives off H⁺, K⁺ and NH₃', 'Keeps the pH and the Na⁺–K⁺ balance of the blood'],
     related: ['secretion', 'jga', 'collecting-duct', 'aldosterone-link'],
   },
   {
@@ -309,19 +246,15 @@ export const KIDNEY_STRUCTURES = [
     specs: '~20 mm · runs from the cortex deep into the medulla · many nephrons drain into one',
     func: 'Collects urine from many nephrons and takes back as much water as the body needs, making the urine concentrated.',
     how: 'ADH makes the duct wall permeable to water, so water flows out into the salty medulla and the urine becomes up to four times as concentrated as the filtrate. It also lets some urea pass into the interstitium, which helps to keep the medulla salty. Selective secretion of H⁺ and K⁺ keeps the pH and ionic balance.',
-    points: [
-      'The DCTs of many nephrons open into a straight collecting duct, which extends from the cortex to the inner parts of the medulla',
-      'Large amounts of water could be reabsorbed here to produce a concentrated urine',
-      'Collecting ducts open into the renal pelvis through the medullary pyramids in the calyces',
-    ],
-    related: ['adh', 'medulla', 'calyces', 'countercurrent'],
+    points: ['Many DCTs drain into one straight duct', 'Takes back much water, so the urine gets concentrated', 'Opens at the tip of a pyramid into a calyx'],
+    related: ['adh', 'renal-medulla', 'calyces', 'countercurrent'],
   },
   {
     id: 'peritubular-capillaries', name: 'Peritubular capillaries', kind: 'Vessel', levels: [3], dist: 16,
     specs: 'Second capillary bed · wraps the PCT and DCT',
     func: 'Takes up the substances reabsorbed from the tubule and gives wastes to be secreted.',
     how: 'Blood leaving the glomerulus (via the efferent arteriole) has lost much water and is thicker and low in pressure, which favours uptake. Reabsorbed glucose, amino acids, Na⁺ and water move into these capillaries and go back to the circulation.',
-    points: ['Efferent arteriole forms a fine capillary network around the renal tubule called the peritubular capillaries'],
+    points: ['A net of capillaries round the tubule', 'Fed by the efferent arteriole'],
     related: ['efferent-arteriole', 'vasa-recta', 'reabsorption'],
   },
   {
@@ -329,10 +262,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'U-shaped capillary running parallel to the loop of Henle · absent or much reduced in cortical nephrons',
     func: 'Carries blood down into and up out of the medulla without washing the salt gradient away.',
     how: 'The blood in the two limbs of the vasa recta flows in opposite directions. It gains salt and loses water as it goes down, then loses salt and gains water as it comes up, so the medulla stays salty while the blood is carried away.',
-    points: [
-      'A minute vessel of the peritubular network runs parallel to the loop of Henle, forming a U-shaped vasa recta',
-      'Vasa recta is absent or highly reduced in cortical nephrons',
-    ],
+    points: ['U-shaped vessel beside the loop of Henle', 'Missing or very small in cortical nephrons'],
     related: ['peritubular-capillaries', 'countercurrent', 'henles-loop'],
   },
   {
@@ -340,10 +270,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Where the DCT touches the afferent and efferent arterioles · JG cells + macula densa',
     func: 'Senses a fall in blood pressure or GFR and releases renin.',
     how: 'The JGA is a special sensitive region formed by cellular modifications in the DCT and the afferent arteriole at their point of contact. A fall in glomerular blood flow, glomerular blood pressure or GFR activates the JG cells to release renin, which starts the renin–angiotensin mechanism.',
-    points: [
-      'A fall in GFR can activate the JG cells to release renin',
-      'Renin is the first step of the renin–angiotensin mechanism that raises blood pressure and GFR',
-    ],
+    points: ['Made where the DCT touches the afferent arteriole', 'When the GFR falls, its JG cells give off renin'],
     related: ['raas', 'dct', 'afferent-arteriole'],
   },
   {
@@ -351,7 +278,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Less common (~15 %) · glomerulus deep in the cortex · loop of Henle very long',
     func: 'The type of nephron that can make strongly concentrated urine.',
     how: 'Its long loop of Henle runs deep into the medulla, and it has a well-developed vasa recta. This pair carries out the counter-current exchange that builds the 300 → 1200 mOsm/L gradient.',
-    points: ['In juxtamedullary nephrons the loop of Henle is very long and runs deep into the medulla', 'These nephrons are fewer in number'],
+    points: ['Fewer in number', 'Long loop of Henle, deep into the medulla'],
     related: ['cortical-nephron', 'vasa-recta', 'countercurrent'],
   },
   {
@@ -359,7 +286,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Most nephrons (~85 %) · glomerulus in the outer cortex · short loop of Henle',
     func: 'The type of nephron that does most of the filtration.',
     how: 'The loop of Henle is very short and extends only very little into the medulla. The vasa recta is absent or highly reduced.',
-    points: ['In cortical nephrons the loop of Henle is very short and extends only very little into the medulla'],
+    points: ['Most nephrons are of this type (about 85 %)', 'Short loop of Henle that hardly enters the medulla'],
     related: ['juxtamedullary-nephron', 'henles-loop'],
   },
 
@@ -369,11 +296,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'GFR ≈ 125 mL/min ≈ 180 L/day · kidneys filter the whole plasma volume ~60 times a day',
     func: 'The first step of urine formation: about a fifth of the plasma that enters the glomerulus is forced into Bowman\'s capsule.',
     how: 'Glomerular blood pressure pushes water and small solutes through the filtration membrane. Blood cells and big proteins cannot pass, so the filtrate is plasma without proteins (the ultrafiltrate). The kidneys filter 1100–1200 mL of blood per minute and make about 125 mL of filtrate per minute.',
-    points: [
-      'Urine formation involves three main processes: glomerular filtration, reabsorption and secretion',
-      'The amount of filtrate formed by the kidneys per minute is the glomerular filtration rate (GFR): about 125 mL/min, i.e. 180 litres per day in a healthy person',
-      'The JG apparatus regulates the GFR',
-    ],
+    points: ['First of three steps: filtration, reabsorption, secretion', 'GFR: about 125 mL per minute, 180 L per day', 'The JGA keeps the GFR steady'],
     related: ['glomerulus', 'bowmans-capsule', 'reabsorption', 'jga'],
   },
   {
@@ -381,11 +304,7 @@ export const KIDNEY_STRUCTURES = [
     specs: '~99 % of the filtrate is reabsorbed · ~180 L filtered → ~1.5 L of urine',
     func: 'The tubule takes back from the filtrate what the body needs: glucose, amino acids, Na⁺, water.',
     how: 'Reabsorption is partly active (glucose, amino acids, Na⁺: it costs energy) and partly passive (water and nitrogenous wastes follow by diffusion and osmosis). Most of it happens in the PCT; the rest is fine-tuned along the loop, DCT and collecting duct.',
-    points: [
-      'Nearly 99 per cent of the filtrate has to be reabsorbed by the renal tubules',
-      'Reabsorption is active or passive: glucose, amino acids and Na⁺ are actively absorbed; nitrogenous wastes are absorbed by passive transport',
-      'Water is reabsorbed passively in the initial segments of the nephron',
-    ],
+    points: ['About 99 % of the filtrate goes back to the blood', 'Active: glucose, amino acids, Na⁺ · passive: water and some nitrogenous wastes'],
     related: ['pct', 'peritubular-capillaries', 'secretion', 'filtration'],
   },
   {
@@ -393,10 +312,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'H⁺, K⁺, NH₃ and some drugs move from blood into the tubule',
     func: 'The tubule cells add extra wastes and ions to the filtrate.',
     how: 'During the filtrate\'s passage, the tubular cells secrete substances such as H⁺, K⁺ and ammonia into it. This step is also important for the maintenance of ionic and acid–base balance of body fluids.',
-    points: [
-      'Tubular secretion is a process during which tubular cells secrete substances like H⁺, K⁺ and ammonia into the filtrate',
-      'It helps in the maintenance of ionic and acid–base balance of body fluids',
-    ],
+    points: ['Tubule cells add H⁺, K⁺ and ammonia to the filtrate', 'Keeps the ions and the pH of the body fluids in balance'],
     related: ['dct', 'pct', 'reabsorption'],
   },
   {
@@ -404,12 +320,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Interstitial osmolarity: ~300 mOsm/L (cortex) → ~1200 mOsm/L (inner medulla) · mostly NaCl and urea',
     func: 'Makes the medulla increasingly salty, so that the collecting duct can take back water and the urine becomes concentrated (up to ~4× the filtrate).',
     how: 'Filtrate flows down one limb of the loop and up the other, and the blood in the vasa recta also flows in opposite directions. NaCl pumped out by the ascending limb is picked up by the descending limb of the vasa recta and returned to the medulla by its ascending limb; urea is exchanged in a similar way. The result is a gradient that rises towards the inner medulla.',
-    points: [
-      'Flow of filtrate in the two limbs of Henle\'s loop is in opposite directions; so is blood flow in the two limbs of the vasa recta',
-      'Proximity of Henle\'s loop and vasa recta, together with the counter current in them, maintains an increasing osmolarity towards the inner medulla: 300 mOsm/L in the cortex to about 1200 mOsm/L in the inner medulla',
-      'The gradient is caused mainly by NaCl and urea',
-      'Human kidneys can produce urine nearly four times more concentrated than the initial filtrate',
-    ],
+    points: ['Filtrate runs in opposite directions in the two limbs of the loop; so does blood in the vasa recta', 'Together they keep the medulla salty: 300 mOsm/L at the cortex, about 1200 deep inside', 'NaCl and urea make this gradient', 'Urine can get about four times as concentrated as the first filtrate'],
     related: ['henles-loop', 'vasa-recta', 'collecting-duct', 'adh'],
   },
 
@@ -427,11 +338,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Made in the hypothalamus · released from the neurohypophysis (posterior pituitary)',
     func: 'Keeps water in the body: it increases water reabsorption in the latter parts of the tubule.',
     how: 'Osmoreceptors in the body sense a rise in body-fluid osmolarity or a fall in volume and make the hypothalamus signal the neurohypophysis to release ADH. ADH makes the collecting duct and DCT more permeable to water, so less water is lost and urine is more concentrated. When the body has too much water, osmoreceptors are switched off, ADH release stops and more dilute urine is made (diuresis).',
-    points: [
-      'ADH facilitates water reabsorption from the latter parts of the tubule and so prevents diuresis',
-      'An increase in body-fluid volume switches off the osmoreceptors and suppresses ADH release',
-      'ADH can also constrict blood vessels, which raises blood pressure and GFR',
-    ],
+    points: ['More water is taken back at the end of the tubule, so less urine', 'Enough fluid in the body switches it off', 'It also narrows blood vessels, which raises the blood pressure'],
     related: ['collecting-duct', 'countercurrent', 'raas'],
   },
   {
@@ -439,11 +346,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'JG cells → renin → angiotensinogen → angiotensin I → angiotensin II → aldosterone',
     func: 'Raises blood pressure and GFR when they fall.',
     how: 'A fall in glomerular blood flow, pressure or GFR activates the JG cells to release renin. Renin turns angiotensinogen in the blood into angiotensin I and then angiotensin II. Angiotensin II is a powerful vasoconstrictor and so raises blood pressure and GFR. It also activates the adrenal cortex to release aldosterone.',
-    points: [
-      'Angiotensin II, a powerful vasoconstrictor, increases the glomerular blood pressure and thereby the GFR',
-      'Angiotensin II activates the adrenal cortex to release aldosterone',
-      'Aldosterone causes reabsorption of Na⁺ and water from the distal parts of the tubule, which raises blood pressure and GFR',
-    ],
+    points: ['Order: low GFR → renin → angiotensin I → angiotensin II → aldosterone', 'Angiotensin II narrows blood vessels strongly', 'Aldosterone takes back Na⁺ and water', 'Result: blood pressure and GFR rise again'],
     related: ['jga', 'adrenal', 'anf', 'aldosterone-link'],
   },
   {
@@ -451,7 +354,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Released by the atria of the heart when blood pressure rises',
     func: 'Lowers blood pressure: it checks the renin–angiotensin mechanism.',
     how: 'An increase in blood flow to the atria stimulates the release of ANF. ANF causes vasodilation (widening of blood vessels) and so lowers blood pressure. It acts as a check on the renin–angiotensin mechanism.',
-    points: ['ANF mechanism: ANF is released from the atria when blood pressure rises; it causes vasodilation and decreases blood pressure'],
+    points: ['Made by the atria of the heart when blood pressure is high', 'Widens the blood vessels', 'Works against the renin–angiotensin system'],
     related: ['raas', 'adh'],
   },
   {
@@ -459,11 +362,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Urine ~1–1.5 L/day · pH ≈ 6.0 · urea 25–30 g/day · light yellow, watery',
     func: 'The release of urine from the bladder.',
     how: 'Stretch receptors in the filled bladder send signals to the CNS. The CNS sends motor messages that contract the smooth muscle of the bladder wall and relax the urethral sphincter, and the urine is released. In adults, the cerebral cortex can delay it by keeping the external sphincter closed.',
-    points: [
-      'The process of release of urine is called micturition; the neural mechanism causing it is the micturition reflex',
-      'An adult human excretes on average 1 to 1.5 L of urine per day',
-      'Glucose in urine (glycosuria) and ketone bodies (ketonuria) point to diabetes mellitus',
-    ],
+    points: ['Micturition: passing urine; the nerve signals behind it are the micturition reflex', '1 to 1.5 L of urine and 25–30 g of urea a day'],
     related: ['bladder', 'urethra', 'urine'],
   },
   {
@@ -475,14 +374,22 @@ export const KIDNEY_STRUCTURES = [
       'Glucose (glycosuria) and ketone bodies (ketonuria) in urine point to diabetes mellitus',
       'Humans are ureotelic: the main nitrogenous waste is urea, made in the liver from ammonia',
     ],
-    related: ['micturition', 'kidneys'],
+    related: ['nitrogen-wastes', 'micturition', 'kidneys'],
+  },
+  {
+    id: 'nitrogen-wastes', name: 'Ammonia, urea and uric acid', short: 'Nitrogenous wastes', kind: 'Process', levels: [], card: true,
+    specs: 'Poison: ammonia > urea > uric acid · water needed to get rid of them: ammonia > urea > uric acid',
+    func: 'Animals get rid of waste nitrogen in the form that suits the water they have.',
+    how: 'Breaking down proteins gives ammonia, which is very poisonous. Animals that live in water let it diffuse out. Animals on land turn it into urea or uric acid, which costs energy but saves water. In humans the liver makes the urea and the kidneys filter it out.',
+    points: ['Ammonotelic (ammonia): many bony fishes, aquatic amphibians, aquatic insects', 'Ureotelic (urea): mammals, many land amphibians, marine fishes', 'Uricotelic (uric acid): reptiles, birds, land snails, insects'],
+    related: ['urine', 'kidneys', 'other-organs'],
   },
   {
     id: 'other-organs', name: 'Other excretory organs', kind: 'Process', levels: [], card: true,
     specs: 'Lungs · liver · skin',
     func: 'The kidneys are not the only organs that remove wastes.',
     how: 'Lungs remove large amounts of CO₂ (~200 mL/min) and some water every day. The liver makes bile (bilirubin, biliverdin, cholesterol, degraded steroid hormones, vitamins and drugs), which leaves with the faeces. The skin: sweat (NaCl, a little urea, lactic acid) and sebum from sebaceous glands (sterols, hydrocarbons, waxes).',
-    points: ['Lungs, liver and skin also help in the elimination of excretory wastes'],
+    points: ['Lungs: CO₂ and water · liver: bile pigments · skin: sweat and sebum'],
     related: ['kidneys', 'urine'],
   },
 
@@ -492,7 +399,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'High blood urea (normal ~15–40 mg/dL)',
     func: 'A sign of kidney failure: the kidneys cannot remove urea fast enough.',
     how: 'Urea builds up in the blood and can poison the body. In such patients urea is removed by haemodialysis; kidney transplantation is the ultimate treatment.',
-    points: ['Uremia: high level of urea in the blood, may lead to kidney failure', 'Urea can be removed by haemodialysis'],
+    points: ['Too much urea in the blood; it can lead to kidney failure', 'Treated by haemodialysis'],
     related: ['haemodialysis', 'kidney-transplant'],
   },
   {
@@ -500,11 +407,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Artificial kidney · ~3–4 h, 3 times a week',
     func: 'Cleans the blood of a person whose kidneys have failed.',
     how: 'Blood from an artery is pumped into the dialysing unit after adding an anticoagulant (heparin). The unit has a coiled cellophane tube surrounded by dialysing fluid, which has the same composition as plasma except for nitrogenous wastes. Wastes move out of the blood by diffusion along the concentration gradient through the porous membrane. The cleaned blood is pumped back through a vein after anti-heparin is added.',
-    points: [
-      'Blood is drained from a convenient artery and pumped into the dialysing unit after adding heparin',
-      'The dialysing fluid has the same composition as plasma except for the nitrogenous wastes',
-      'The cleared blood is pumped back to the body through a vein after adding anti-heparin',
-    ],
+    points: ['Blood is taken from an artery, and heparin stops it from clotting', 'The dialysing fluid is like plasma but without nitrogenous wastes, so these diffuse out', 'The blood goes back into a vein after anti-heparin is added'],
     related: ['uraemia', 'kidney-transplant'],
   },
   {
@@ -512,7 +415,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'The ultimate treatment of acute renal failure',
     func: 'Replaces failed kidneys with a working one from a donor.',
     how: 'A functioning kidney from a donor, preferably a close relative, is used to cut down the chances of rejection by the immune system of the recipient.',
-    points: ['Kidney transplantation is the ultimate method in correcting acute renal failures', 'A close relative is the preferred donor to minimise rejection'],
+    points: ['The last way to treat kidney failure', 'A close relative is the best donor, because rejection is less likely'],
     related: ['haemodialysis', 'uraemia'],
   },
   {
@@ -520,7 +423,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Hard masses of crystallised salts (calcium oxalate, phosphate, uric acid)',
     func: 'Stones that form in the kidney and can block the flow of urine.',
     how: 'Salts crystallise in concentrated urine and clump into a stone. A stone in the renal pelvis or ureter blocks urine, which backs up and swells the pelvis (hydronephrosis) and causes severe pain. Drinking enough water helps to prevent stones.',
-    points: ['Renal calculi: stone or insoluble mass of crystallised salts (oxalates, etc.) formed within the kidney'],
+    points: ['Stones of crystallised salts, such as oxalates'],
     related: ['renal-pelvis', 'ureter'],
   },
   {
@@ -528,7 +431,7 @@ export const KIDNEY_STRUCTURES = [
     specs: 'Inflammation of the glomeruli',
     func: 'A disease in which the filters of the kidney are inflamed and leak.',
     how: 'Inflamed glomeruli let blood cells and protein pass into the filtrate, so the urine contains blood (haematuria) and protein (proteinuria). Fewer glomeruli work, so GFR falls and wastes build up.',
-    points: ['Glomerulonephritis: inflammation of the glomeruli of the kidney'],
+    points: ['Inflamed glomeruli'],
     related: ['glomerulus', 'uraemia'],
   },
 ];

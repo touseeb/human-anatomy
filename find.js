@@ -41,7 +41,7 @@ export function createFinder(ALL) {
   }
 
   // self-check, runs with the page: the phrases people really use
-  for (const [t, want] of [['show me the heart', 'heart'], ['left kidney', 'left-kidney'], ['where is the stomach', 'stomach'], ['dil dikhao', 'heart'], ['wind pipe', 'trachea'], ['lungs', 'lungs'], ['mitral valve', 'bicuspid-valve'], ['हृदय', 'heart'], ['दिल दिखाओ', 'heart'], ['मुझे गुर्दा दिखाओ', 'kidney'], ['qwerty', undefined]]) {
+  for (const [t, want] of [['show me the heart', 'heart'], ['left kidney', 'left-kidney'], ['where is the stomach', 'stomach'], ['dil dikhao', 'heart'], ['wind pipe', 'trachea'], ['lungs', 'lungs'], ['mitral valve', 'bicuspid-valve'], ['medulla', 'medulla'], ['renal medulla', 'renal-medulla'], ['हृदय', 'heart'], ['दिल दिखाओ', 'heart'], ['मुझे गुर्दा दिखाओ', 'kidney'], ['qwerty', undefined]]) {
     const r = find(t)[0];
     console.assert((r?.organ ?? r?.id) === want, 'find:', t, '->', r?.organ ?? r?.id);
   }

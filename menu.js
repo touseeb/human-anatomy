@@ -40,7 +40,7 @@ export function createMenu({ ORGANS, ALL, byId, onOrgan, onBody, onSelect }) {
     const l = li(b);
     l.append(more);
     return l;
-  }));
+  }), li(Object.assign(h('a', 'm-about', 'Credits and privacy'), { href: 'about.html' })));
 
   // ---- column 2: structures of the hovered organ, grouped by kind ----
   function showBody() {

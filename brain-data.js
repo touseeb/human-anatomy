@@ -7,7 +7,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Mass ≈ 1.35 kg (≈ 2% of body mass) · ≈ 86 billion neurons · uses ≈ 20% of the body’s O₂ at rest',
     func: 'The central information-processing organ of the body: the “command and control system”.',
     how: 'Receives sensory impulses, integrates them and sends motor commands. It controls voluntary movements, balance, vital involuntary organs (lungs, heart, kidneys), thermoregulation, hunger and thirst, circadian rhythms, several endocrine glands and behaviour, and is the site of vision, hearing, speech, memory, intelligence, emotions and thought.',
-    points: ['Brain + spinal cord = central neural system (CNS)', 'Protected by the skull and three cranial meninges: dura mater, arachnoid, pia mater', 'Divided into forebrain, midbrain and hindbrain', 'Forebrain: cerebrum, thalamus, hypothalamus · Hindbrain: pons, cerebellum, medulla'],
+    points: ['Brain + spinal cord = central neural system (CNS)', 'Covered by the skull and three meninges: dura mater, arachnoid, pia mater', 'Forebrain: cerebrum, thalamus, hypothalamus · midbrain · hindbrain: pons, cerebellum, medulla'],
     related: ['cerebrum', 'cerebellum', 'brain-stem', 'spinal-cord', 'dura-mater'],
   },
   {
@@ -15,7 +15,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 83% of brain mass · each hemisphere ≈ 17 cm long · cortex folded into gyri and sulci (≈ 2500 cm²)',
     func: 'Largest part of the brain: sensation, voluntary movement, memory, intelligence, speech and thought.',
     how: 'A deep cleft (longitudinal fissure) divides the cerebrum into left and right cerebral hemispheres, joined below by the corpus callosum. The folded cortex packs a large surface into the skull. The deep lateral sulcus and the central sulcus are shown; each hemisphere mainly serves the opposite side of the body.',
-    points: ['Forebrain consists of cerebrum, thalamus and hypothalamus', 'Cerebrum forms the major part of the human brain', 'Cortex contains motor areas, sensory areas and association areas', 'Association areas: intersensory associations, memory and communication'],
+    points: ['Part of the forebrain, and the largest part of the brain', 'Its cortex has motor, sensory and association areas', 'Association areas link the senses and serve memory and communication'],
     related: ['corpus-callosum', 'cerebral-cortex', 'white-matter', 'thalamus', 'limbic-system'],
   },
   {
@@ -23,7 +23,7 @@ export const BRAIN_STRUCTURES = [
     specs: '2–4 mm thick · ≈ 16 billion neurons · 6 cell layers',
     func: 'Outer layer of the cerebrum where neuron cell bodies are concentrated; analyses and stores information.',
     how: 'The cell bodies give it a greyish appearance, so it is called grey matter. The cut on the left hemisphere shows this thin grey rim following every fold, with white matter beneath.',
-    points: ['The hemispheres are covered by a layer of cells called the cerebral cortex, thrown into prominent folds', 'Called grey matter due to its greyish appearance (neuron cell bodies)', 'In the spinal cord the grey matter lies inside (H-shaped) — the reverse of the cerebrum'],
+    points: ['Folded, so more neurons fit in the skull', 'Grey because it holds the cell bodies', 'In the spinal cord it is the other way round: grey matter lies inside'],
     related: ['white-matter', 'cerebrum', 'cell-body'],
   },
   {
@@ -31,7 +31,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 60% of cerebral volume · bundles (tracts) of myelinated axons',
     func: 'Inner part of the cerebral hemispheres: fibre tracts linking brain regions with each other and with the spinal cord.',
     how: 'Fibres of the tracts are covered with myelin sheath; fatty myelin gives an opaque white appearance. The corpus callosum is the largest white-matter tract.',
-    points: ['Fibres of the tracts are covered with the myelin sheath and form the inner part of the cerebral hemisphere', 'They give an opaque white appearance, hence called white matter', 'Myelin speeds conduction (saltatory conduction)'],
+    points: ['White because myelin covers the fibres', 'Lies inside the hemispheres, under the cortex', 'Myelin speeds conduction (saltatory conduction)'],
     related: ['cerebral-cortex', 'corpus-callosum', 'myelin-sheath'],
   },
   {
@@ -39,15 +39,15 @@ export const BRAIN_STRUCTURES = [
     specs: 'Outermost meninx · tough fibrous layer ≈ 1 mm · folds: falx cerebri, tentorium cerebelli',
     func: 'Tough outer covering of the brain, lining the inside of the cranium.',
     how: 'Shown as the grey-white outer film over the left hemisphere, peeled back first. Its folds (seen in the section) separate the two hemispheres, and the cerebrum from the cerebellum; it continues as a sac around the spinal cord.',
-    points: ['The brain is covered by cranial meninges', 'Outer layer: dura mater · very thin middle layer: arachnoid · inner layer in contact with the brain tissue: pia mater', 'Cutaway steps: dura → arachnoid → pia → brain'],
-    related: ['arachnoid', 'pia-mater', 'cranium'],
+    points: ['Outermost of the three meninges', 'From outside in: dura mater → arachnoid → pia mater → brain'],
+    related: ['arachnoid', 'pia-mater', 'brain-cranium'],
   },
   {
     id: 'arachnoid', name: 'Arachnoid', kind: 'Meninges', levels: [1],
     specs: 'Very thin, web-like middle meninx · bridges over the sulci · subarachnoid space below holds ≈ 150 mL cerebrospinal fluid',
     func: 'Middle covering; encloses the cerebrospinal fluid (CSF) that cushions the brain against shocks.',
     how: 'Unlike the pia, the arachnoid does not dip into the sulci; CSF fills the space between it and the pia.',
-    points: ['Cranial meninges: dura mater, arachnoid, pia mater', 'Arachnoid is the very thin middle layer', 'CSF protects the brain from mechanical shock'],
+    points: ['The very thin middle one of the three meninges', 'CSF lies in the space under it'],
     related: ['dura-mater', 'pia-mater'],
   },
   {
@@ -55,23 +55,23 @@ export const BRAIN_STRUCTURES = [
     specs: 'Innermost meninx · delicate, highly vascular · follows every gyrus and sulcus',
     func: 'Inner covering in contact with the brain tissue; carries small blood vessels to it.',
     how: 'The thin pink film with fine red vessels on the left hemisphere, exposed after the arachnoid is cut back.',
-    points: ['Inner layer, in contact with the brain tissue, is the pia mater'],
+    points: ['The innermost of the three meninges; it touches the brain itself'],
     related: ['arachnoid', 'cerebral-cortex'],
   },
   {
-    id: 'cranium', name: 'Cranium (skull)', kind: 'Bone', levels: [1],
+    id: 'brain-cranium', name: 'Cranium around the brain', short: 'Cranium (skull)', kind: 'Bone', levels: [1],
     specs: '8 cranial bones: frontal, 2 parietal, 2 temporal, occipital, sphenoid, ethmoid · capacity ≈ 1350 cm³',
     func: 'Hard bony box that protects the brain.',
     how: 'The real skull of this body (shown as a ghost). The brain model was fitted to its inner surface; the brain stem passes out through the foramen magnum.',
-    points: ['Skull = 22 bones: 8 cranial + 14 facial', 'Cranial bones form the hard protective outer covering (cranium) for the brain'],
-    related: ['dura-mater', 'brain'],
+    points: ['8 cranial bones; the 14 facial bones are not part of the box'],
+    related: ['dura-mater', 'brain', 'cranium'],
   },
   {
     id: 'corpus-callosum', name: 'Corpus callosum', kind: 'Forebrain', levels: [2],
     specs: '≈ 10 cm long · ≈ 200 million axons · largest commissure',
     func: 'Tract of nerve fibres connecting the left and right cerebral hemispheres.',
     how: 'Seen cut in the mid-line as a white C-shaped band (rostrum, genu, body, splenium). It lets the two hemispheres share information.',
-    points: ['The hemispheres are connected by a tract of nerve fibres called corpus callosum', 'Made of white matter (myelinated fibres)'],
+    points: ['Joins the left and the right hemisphere', 'Made of white matter (myelinated fibres)'],
     related: ['cerebrum', 'white-matter'],
   },
   {
@@ -87,7 +87,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Paired egg-shaped masses ≈ 3 cm long · form the walls of the third ventricle',
     func: 'Major coordinating centre for sensory and motor signalling.',
     how: 'The cerebrum wraps around it. Almost every sensory pathway (except smell) relays here on its way to the cortex. Tap to see both thalami through the hemisphere.',
-    points: ['The cerebrum wraps around a structure called thalamus', 'Thalamus is a major coordinating centre for sensory and motor signalling', 'Part of the forebrain'],
+    points: ['Part of the forebrain, with the cerebrum wrapped round it', 'Relay and coordination of sensory and motor signals'],
     related: ['hypothalamus', 'cerebrum'],
   },
   {
@@ -95,7 +95,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 4 g · floor of the third ventricle · joined to the pituitary by the infundibulum',
     func: 'Controls body temperature and the urge for eating and drinking; secretes hypothalamic hormones.',
     how: 'Lies at the base of the thalamus. Its neurosecretory cells make releasing and inhibiting hormones that regulate the pituitary.',
-    points: ['Hypothalamus lies at the base of the thalamus', 'Contains centres which control body temperature, urge for eating and drinking', 'Contains neurosecretory cells which secrete hypothalamic hormones', 'With the limbic system: sexual behaviour, emotions (excitement, pleasure, rage, fear) and motivation'],
+    points: ['Lies just under the thalamus', 'Centres for body temperature, hunger and thirst', 'Its neurosecretory cells make hormones that control the pituitary', 'Works with the limbic system on emotions, motivation and sexual behaviour'],
     related: ['pituitary', 'thalamus', 'limbic-system'],
   },
   {
@@ -103,7 +103,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 0.5 g, ≈ 1 cm · in the sella turcica of the sphenoid bone',
     func: 'Endocrine gland controlled by the hypothalamus.',
     how: 'Hangs from the hypothalamus by the infundibulum (stalk). Shown for context (Chemical Coordination chapter).',
-    points: ['Hypothalamic hormones regulate the synthesis and secretion of pituitary hormones'],
+    points: ['The hormones of the hypothalamus switch it up or down'],
     related: ['hypothalamus'],
   },
   {
@@ -111,7 +111,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Amygdala, hippocampus, fornix, cingulate gyrus, mammillary bodies',
     func: 'Emotions, memory, motivation and sexual behaviour (with the hypothalamus).',
     how: 'Formed by the inner parts of the cerebral hemispheres and deep structures. Tapped: the hemisphere turns see-through to show the hippocampus (memory) and the almond-shaped amygdala (fear, rage) in the temporal lobe, with the fornix arching under the corpus callosum.',
-    points: ['Inner parts of cerebral hemispheres and associated deep structures like amygdala, hippocampus, etc. form the limbic lobe or limbic system', 'With the hypothalamus it regulates sexual behaviour, expression of emotional reactions (excitement, pleasure, rage, fear) and motivation'],
+    points: ['Inner parts of the hemispheres with deep structures such as the amygdala and hippocampus', 'With the hypothalamus: joy, anger, fear, motivation, sexual behaviour'],
     related: ['hypothalamus', 'cerebrum'],
   },
   {
@@ -119,7 +119,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 2 cm long · corpora quadrigemina (4 bumps) on its back · cerebral aqueduct inside',
     func: 'Relays visual and auditory reflexes; connects the forebrain to the hindbrain.',
     how: 'Lies between the thalamus/hypothalamus and the pons. The narrow dark canal in the section is the cerebral aqueduct.',
-    points: ['Midbrain is located between the thalamus/hypothalamus of the forebrain and pons of the hindbrain', 'A canal called the cerebral aqueduct passes through the midbrain', 'Dorsal portion has four round swellings (lobes) called corpora quadrigemina', 'Midbrain and hindbrain form the brain stem'],
+    points: ['Lies between the thalamus and hypothalamus above and the pons below', 'The cerebral aqueduct is the canal through it', 'Four round bumps on its back: the corpora quadrigemina', 'Brain stem = midbrain + pons + medulla oblongata'],
     related: ['pons', 'brain-stem', 'thalamus'],
   },
   {
@@ -127,7 +127,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 2.5 cm long, 3.8 cm wide · transverse fibre bulge in front of the cerebellum',
     func: 'Fibre tracts that interconnect different regions of the brain; pneumotaxic centre moderates breathing.',
     how: 'Rests on the clivus of the skull base, behind which lies the fourth ventricle and the cerebellum.',
-    points: ['Hindbrain comprises pons, cerebellum and medulla (medulla oblongata)', 'Pons consists of fibre tracts that interconnect different regions of the brain', 'Pneumotaxic centre in the pons moderates the respiratory rhythm centre'],
+    points: ['Part of the hindbrain, with the cerebellum and the medulla', 'Its fibre tracts link different regions of the brain', 'Its pneumotaxic centre can shorten inspiration'],
     related: ['medulla', 'cerebellum', 'brain-stem'],
   },
   {
@@ -135,7 +135,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 150 g (11% of brain mass) yet ≈ 80% of all brain neurons · folia · arbor vitae',
     func: 'Coordinates muscular activity; maintains posture and balance.',
     how: 'Its very convoluted surface (thin parallel folds, folia) gives room for many more neurons. In the section its white matter branches like a tree: the arbor vitae.',
-    points: ['The cerebellum has very convoluted surface in order to provide the additional space for many more neurons', 'Part of the hindbrain', 'Maintains posture and equilibrium; coordinates voluntary movements'],
+    points: ['Part of the hindbrain', 'Deeply folded, which makes room for many more neurons', 'Balance, posture and smooth voluntary movement'],
     related: ['pons', 'medulla'],
   },
   {
@@ -143,7 +143,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 3 cm long · continues as the spinal cord at the foramen magnum',
     func: 'Controls respiration, cardiovascular reflexes and gastric secretions.',
     how: 'The lowest part of the brain stem. Its centres also control swallowing, coughing, sneezing and vomiting.',
-    points: ['The medulla is connected to the spinal cord', 'Medulla contains centres which control respiration, cardiovascular reflexes and gastric secretions', 'Respiratory rhythm centre is in the medulla (Breathing chapter)'],
+    points: ['Lowest part of the brain; it goes over into the spinal cord', 'Centres for breathing, heart and blood vessel reflexes, and gastric secretion', 'Houses the respiratory rhythm centre'],
     related: ['pons', 'spinal-cord', 'brain-stem'],
   },
   {
@@ -151,7 +151,7 @@ export const BRAIN_STRUCTURES = [
     specs: '≈ 7.5 cm · midbrain + pons + medulla oblongata',
     func: 'Connects the brain with the spinal cord; holds vital centres.',
     how: 'Every tract between the cerebrum and the spinal cord runs through it.',
-    points: ['Three major regions make up the brain stem: midbrain, pons and medulla oblongata', 'Brain stem forms the connection between the brain and the spinal cord'],
+    points: ['Midbrain + pons + medulla oblongata', 'The cerebellum is hindbrain but not brain stem', 'Links the brain to the spinal cord'],
     related: ['midbrain', 'pons', 'medulla'],
   },
   {
@@ -167,7 +167,7 @@ export const BRAIN_STRUCTURES = [
     specs: '8 cervical, 12 thoracic, 5 lumbar, 5 sacral, 1 coccygeal · each leaves through an intervertebral foramen',
     func: 'Peripheral nerves carrying sensory (afferent) and motor (efferent) fibres between the cord and the body.',
     how: 'Each forms from a dorsal (sensory) root and a ventral (motor) root, so every spinal nerve is a mixed nerve.',
-    points: ['PNS = all the nerves associated with the CNS', 'Afferent fibres carry impulses from tissues/organs to the CNS; efferent fibres carry impulses from the CNS to tissues/organs', 'Somatic neural system → skeletal muscles; autonomic (sympathetic + parasympathetic) → involuntary organs and smooth muscles'],
+    points: ['Part of the PNS: the nerves outside the brain and cord', 'Afferent fibres: body → CNS · efferent fibres: CNS → body', 'Somatic system → skeletal muscles; autonomic system (sympathetic + parasympathetic) → inner organs and smooth muscle'],
     related: ['spinal-cord', 'cauda-equina', 'afferent-neuron'],
   },
   {
@@ -183,7 +183,7 @@ export const BRAIN_STRUCTURES = [
     specs: '26 bones in adults: 7 cervical, 12 thoracic, 5 lumbar, sacrum, coccyx',
     func: 'Protects the spinal cord, supports the head, anchors ribs and back muscles.',
     how: 'The neural canal through the stacked vertebrae holds the spinal cord; nerves leave between neighbouring vertebrae.',
-    points: ['Vertebral column is formed by 26 serially arranged units called vertebrae', 'Each vertebra has a central hollow portion (neural canal) through which the spinal cord passes'],
+    points: ['26 vertebrae in a row', 'Their neural canals line up into the tunnel for the spinal cord'],
     related: ['spinal-cord', 'spinal-nerves'],
   },
 
@@ -193,7 +193,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Magnified ×1 500 here, model · dendrites traced from a real human neuron · real cell body 20–100 µm · axon up to ≈ 1 m',
     func: 'Structural and functional unit of the neural system.',
     how: 'A neuron has three major parts: cell body, dendrites and axon. Impulses travel dendrites → cell body → axon → synaptic knobs.',
-    points: ['A neuron is a microscopic structure of cell body, dendrites and axon', 'Multipolar: one axon and two or more dendrites (cerebral cortex)', 'Bipolar: one axon and one dendrite (retina)', 'Unipolar: cell body with one axon only (embryonic stage)'],
+    points: ['Three parts: cell body, dendrites, axon', 'Multipolar: one axon, two or more dendrites (cerebral cortex)', 'Bipolar: one axon, one dendrite (retina)', 'Unipolar: one axon only (usually in the embryo)'],
     related: ['cell-body', 'dendrites', 'axon', 'nerve-impulse', 'bipolar', 'unipolar'],
   },
   {
@@ -201,7 +201,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Nucleus + cytoplasm with Nissl’s granules',
     func: 'Keeps the neuron alive; makes the proteins and neurotransmitters it needs.',
     how: 'Contains cytoplasm with typical cell organelles and granular bodies called Nissl’s granules (rough ER with ribosomes).',
-    points: ['Cell body contains cytoplasm with typical cell organelles and certain granular bodies called Nissl’s granules'],
+    points: ['Has the usual cell organelles and Nissl’s granules'],
     related: ['nissl-granules', 'dendrites', 'axon'],
   },
   {
@@ -217,7 +217,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Short, repeatedly branched fibres · contain Nissl’s granules',
     func: 'Receive signals and transmit impulses towards the cell body.',
     how: 'Many short branches give a large surface for synapses from other neurons.',
-    points: ['Short fibres which branch repeatedly and project out of the cell body', 'Also contain Nissl’s granules', 'Transmit impulses towards the cell body'],
+    points: ['Short and much branched', 'Hold Nissl’s granules too', 'Carry impulses towards the cell body'],
     related: ['cell-body', 'neuron'],
   },
   {
@@ -225,7 +225,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Single long fibre, branched at its distal end · diameter ≈ 1–20 µm',
     func: 'Carries nerve impulses away from the cell body to a synapse or a neuro-muscular junction.',
     how: 'Starts at the axon hillock and ends in branches tipped with synaptic knobs full of synaptic vesicles.',
-    points: ['Axon is a long fibre, the distal end of which is branched', 'Each branch ends as a bulb-like synaptic knob with synaptic vesicles containing neurotransmitters', 'Axons transmit impulses away from the cell body'],
+    points: ['One long fibre, branched at its far end', 'Each branch ends in a synaptic knob full of neurotransmitter vesicles', 'Carries impulses away from the cell body'],
     related: ['myelin-sheath', 'synaptic-knob', 'nerve-impulse'],
   },
   {
@@ -233,7 +233,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Fatty layers wrapped by Schwann cells · segments ≈ 1 mm long (shown shortened)',
     func: 'Insulates the axon so the impulse jumps from node to node (saltatory conduction) — much faster.',
     how: 'Each segment is a Schwann cell wrapped many times around the axon.',
-    points: ['Myelinated nerve fibres are enveloped with Schwann cells, which form a myelin sheath around the axon', 'Myelinated fibres are found in spinal and cranial nerves', 'Conduction ≈ 100 m/s myelinated vs ≈ 1 m/s non-myelinated'],
+    points: ['Made by Schwann cells wrapped round the axon', 'Found in spinal and cranial nerves', 'About 100 m/s with myelin, about 1 m/s without'],
     related: ['schwann-cell', 'node-of-ranvier', 'non-myelinated'],
   },
   {
@@ -241,7 +241,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'One Schwann cell per myelin segment (PNS) · nucleus bulges on the sheath',
     func: 'Forms the myelin sheath (or just encloses the axon in non-myelinated fibres).',
     how: 'The purple bulges are Schwann cell nuclei on each myelin segment.',
-    points: ['Schwann cells form the myelin sheath around the axon', 'In non-myelinated fibres a Schwann cell encloses the axon without forming myelin'],
+    points: ['Wraps the axon many times: myelinated fibre', 'Only encloses it: non-myelinated fibre'],
     related: ['myelin-sheath', 'node-of-ranvier'],
   },
   {
@@ -249,7 +249,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Gaps ≈ 1 µm between adjacent myelin sheaths',
     func: 'Only places where Na⁺/K⁺ channels open, so the impulse leaps node to node.',
     how: 'Watch the flash jump from gap to gap: saltatory conduction.',
-    points: ['The gaps between two adjacent myelin sheaths are called nodes of Ranvier'],
+    points: ['The bare gap between two stretches of myelin'],
     related: ['myelin-sheath', 'nerve-impulse'],
   },
   {
@@ -257,7 +257,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Bulb-like endings filled with synaptic vesicles',
     func: 'Release neurotransmitter onto the next neuron or a muscle.',
     how: 'The distal axon branches each end in a knob packed with vesicles of neurotransmitter.',
-    points: ['Each branch terminates as a bulb-like structure called synaptic knob', 'Synaptic knobs possess synaptic vesicles containing neurotransmitters'],
+    points: ['The swollen end of an axon branch', 'Its vesicles hold the neurotransmitter'],
     related: ['chemical-synapse', 'axon'],
   },
   {
@@ -265,7 +265,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Resting potential ≈ −70 mV · peak ≈ +30 mV · lasts ≈ 1–2 ms',
     func: 'Electrical signal that travels along the axon.',
     how: 'Resting (polarised): the Na⁺–K⁺ pump moves 3 Na⁺ out for 2 K⁺ in, so outside is positive and inside negative. Stimulus: the membrane becomes freely permeable to Na⁺, Na⁺ rushes in — the site becomes depolarised (outside −, inside +): the action potential. It then becomes more permeable to K⁺, K⁺ diffuses out and the site is repolarised. In myelinated fibres this happens only at the nodes of Ranvier.',
-    points: ['Resting membrane is polarised: outer surface positive, inner surface negative', 'Ionic gradients are maintained by the sodium-potassium pump (3 Na⁺ out for 2 K⁺ in)', 'On stimulation Na⁺ influx → depolarisation (action potential)', 'K⁺ diffuses out → repolarisation; the fibre becomes ready for further stimulation'],
+    points: ['At rest: positive outside, negative inside (polarised)', 'The sodium-potassium pump keeps it so: 3 Na⁺ out for 2 K⁺ in', 'Stimulus: Na⁺ rushes in → depolarisation (action potential)', 'Then K⁺ goes out → repolarisation, and the fibre is ready again'],
     related: ['node-of-ranvier', 'axon', 'chemical-synapse'],
   },
   {
@@ -273,7 +273,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Synaptic cleft ≈ 20 nm · delay ≈ 0.5 ms',
     func: 'Passes the impulse to the next neuron using a neurotransmitter.',
     how: 'The impulse arriving at the knob makes synaptic vesicles fuse with the pre-synaptic membrane and release neurotransmitter (e.g. acetylcholine) into the cleft. It binds receptors on the post-synaptic membrane, opening ion channels that start a new potential.',
-    points: ['Membranes of pre- and post-synaptic neurons are separated by a fluid-filled space called synaptic cleft', 'Chemicals called neurotransmitters are involved', 'Released neurotransmitters bind to their specific receptors on the post-synaptic membrane', 'New potential may be excitatory or inhibitory'],
+    points: ['A fluid-filled synaptic cleft separates the two membranes', 'The neurotransmitter crosses it and binds to its receptor on the next neuron', 'The new potential may excite or inhibit'],
     related: ['electrical-synapse', 'synaptic-knob', 'nerve-impulse'],
   },
   {
@@ -281,7 +281,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Gap ≈ 3 nm bridged by channels (gap junctions) · no delay · rare in humans',
     func: 'Passes current directly from one neuron to the next.',
     how: 'Pre- and post-synaptic membranes are very close; ions flow straight through the connecting channels.',
-    points: ['Membranes of pre- and post-synaptic neurons are in very close proximity', 'Electrical current can flow directly from one neuron into the other', 'Impulse transmission is always faster than across a chemical synapse', 'Electrical synapses are rare in our system'],
+    points: ['The two membranes almost touch, so current passes straight across', 'Faster than a chemical synapse', 'Rare in the human body'],
     related: ['chemical-synapse'],
   },
   {
@@ -289,7 +289,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Schwann cell encloses the axon without myelin · ≈ 0.5–2 m/s',
     func: 'Slow, continuous conduction.',
     how: 'The impulse creeps along the whole membrane instead of jumping (compare the speed with the myelinated fibre above).',
-    points: ['Unmyelinated fibre is enclosed by a Schwann cell that does not form a myelin sheath', 'Common in the autonomous and somatic neural systems'],
+    points: ['A Schwann cell surrounds the fibre but does not form myelin', 'Common in the autonomic and somatic systems'],
     related: ['myelin-sheath', 'schwann-cell'],
   },
   {
@@ -297,7 +297,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'One axon + two or more dendrites · the commonest type',
     func: 'Most neurons of the brain and spinal cord, including motor neurons.',
     how: 'Many dendrites collect signals from other neurons; one axon carries the output.',
-    points: ['Multipolar: one axon and two or more dendrites; found in the cerebral cortex'],
+    points: ['One axon, two or more dendrites', 'Example: cerebral cortex'],
     related: ['neuron', 'bipolar', 'unipolar'],
   },
   {
@@ -305,7 +305,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'One axon + one dendrite',
     func: 'Sensory relay.',
     how: 'Cell body sits between its single dendrite and single axon.',
-    points: ['Bipolar: one axon and one dendrite; found in the retina of the eye'],
+    points: ['One axon, one dendrite', 'Example: retina'],
     related: ['neuron', 'multipolar', 'unipolar'],
   },
   {
@@ -313,7 +313,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Cell body with one axon only',
     func: 'Found usually in the embryonic stage.',
     how: 'A single process leaves the cell body.',
-    points: ['Unipolar: cell body with one axon only; found usually in the embryonic stage'],
+    points: ['Cell body with one axon only', 'Usually in the embryo'],
     related: ['neuron', 'bipolar'],
   },
 
@@ -323,7 +323,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Monosynaptic · ≈ 30–50 ms from tap to kick · spinal segments L2–L4',
     func: 'Automatic, involuntary response to a stimulus without conscious thought.',
     how: 'Tap below the kneecap stretches the quadriceps → stretch receptors (muscle spindles) fire → afferent neuron carries the impulse via the dorsal root into the spinal cord → it synapses with the efferent (motor) neuron → impulse returns to the quadriceps → it contracts and the leg kicks.',
-    points: ['Reflex action: an entire process of response to a peripheral nervous stimulation that occurs involuntarily, without conscious effort or thought', 'Reflex pathway has at least one afferent neuron (receptor) and one efferent (effector) neuron', 'Afferent neuron enters the CNS via a dorsal nerve root (spinal cord level)', 'Efferent neuron carries signals from the CNS to the effector'],
+    points: ['Happens at once, without thinking and without will', 'Shortest path: receptor → afferent neuron → spinal cord → efferent neuron → effector', 'The afferent fibre comes in by the dorsal root, the efferent leaves by the ventral root'],
     related: ['receptor', 'afferent-neuron', 'efferent-neuron', 'effector', 'spinal-cord'],
   },
   {
@@ -331,7 +331,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Stretch receptors inside the quadriceps · stimulus = tap on the patellar ligament',
     func: 'Detects the sudden stretch and starts the impulse.',
     how: 'The hammer tap pulls on the patellar ligament, stretching the quadriceps and its spindles.',
-    points: ['Afferent neuron receives the signal from a sensory organ'],
+    points: ['First link of the reflex arc'],
     related: ['afferent-neuron', 'reflex-arc'],
   },
   {
@@ -339,7 +339,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Cell body in the dorsal root ganglion · runs in the femoral nerve',
     func: 'Carries the impulse from the receptor to the spinal cord.',
     how: 'Blue pulse: up the femoral nerve, through the dorsal root (ganglion) into the grey matter of the cord.',
-    points: ['Afferent neuron transmits the impulse via a dorsal nerve root into the CNS'],
+    points: ['Enters the cord by the dorsal root', 'Its cell body lies in the dorsal root ganglion'],
     related: ['receptor', 'efferent-neuron', 'spinal-cord'],
   },
   {
@@ -347,7 +347,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Cell body in the ventral horn of grey matter · leaves by the ventral root',
     func: 'Carries the command from the spinal cord to the muscle.',
     how: 'Red pulse: out of the ventral root and back down the femoral nerve to the quadriceps.',
-    points: ['Efferent neuron carries signals from the CNS to the effector'],
+    points: ['Leaves the cord by the ventral root'],
     related: ['afferent-neuron', 'effector'],
   },
   {
@@ -355,7 +355,7 @@ export const BRAIN_STRUCTURES = [
     specs: 'Rectus femoris + three vasti · inserts on the tibia through the patellar ligament',
     func: 'Contracts and straightens (kicks) the leg.',
     how: 'The real thigh muscles of this body light up and the lower leg swings forward.',
-    points: ['The stimulus and response together form the reflex arc'],
+    points: ['Last link of the reflex arc: a muscle or a gland'],
     related: ['efferent-neuron', 'reflex-arc'],
   },
 ];

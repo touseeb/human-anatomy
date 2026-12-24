@@ -61,7 +61,7 @@ export const STRUCTURES = [
     id: 'left-ventricle', name: 'Left ventricle', kind: 'Chamber', levels: [1], anchor: [4.89, -3.06, 3.29],
     specs: 'EDV: ~125 mL · Stroke vol: ~70 mL · Wall: ~10–14 mm · Pressure: 120/8 mmHg',
     func: 'Pumps oxygenated blood into the aorta, which distributes it to every tissue of the body.',
-    how: 'In ventricular systole the bicuspid valve shuts and the aortic semilunar valve opens at ~120 mmHg, forcing ~70 mL of blood (stroke volume) into the aorta. Stroke volume × heart rate = cardiac output, about 5000 mL (5 litres) per minute in a healthy person.',
+    how: 'In ventricular systole the bicuspid valve shuts. When the pressure inside passes that of the aorta (~80 mmHg) the aortic semilunar valve opens; the pressure climbs to ~120 mmHg, forcing ~70 mL of blood (stroke volume) into the aorta. Stroke volume × heart rate = cardiac output, about 5000 mL (5 litres) per minute in a healthy person.',
     points: [
       'Thickest-walled chamber (~12 mm myocardium, ~3× thicker than the right ventricle), forming the cardiac apex',
       'Systemic circulation begins here at high pressure (~120 mmHg systolic)',
@@ -81,7 +81,7 @@ export const STRUCTURES = [
     id: 'inferior-vena-cava', name: 'Inferior vena cava', kind: 'Vessel', levels: [1], anchor: [-3.9, -6.2, -0.8],
     specs: 'Diameter: ~2.4 cm · Passes through diaphragm at T8',
     func: 'Brings deoxygenated blood from the lower part of the body into the right atrium.',
-    how: 'Together with the superior vena cava it returns all the deoxygenated blood of the body to the heart, completing the systemic circulation.',
+    how: 'Together with the superior vena cava it returns the deoxygenated blood of the body to the heart, completing the systemic circulation.',
     points: ['Largest vein (~2.4 cm wide): carries deoxygenated blood upwards through the diaphragm', 'Ends in the lower-posterior right atrium'],
     related: ['superior-vena-cava', 'right-atrium'],
   },
@@ -277,8 +277,8 @@ export const STRUCTURES = [
     specs: '140/90 mm Hg or more on repeated checks · normal is 120/80',
     func: 'Blood pressure stays higher than normal.',
     how: '120 mm Hg is the pumping (systolic) pressure and 80 mm Hg the resting (diastolic) pressure. If repeated checks give 140/90 or higher, the person has hypertension.',
-    points: ['Leads to heart diseases', 'Also affects vital organs such as the brain and kidney'],
-    related: ['left-ventricle', 'coronary-artery-disease', 'heart-failure'],
+    points: ['Raises the risk of heart attack, stroke and kidney damage', 'Less salt, regular exercise and medicines bring it down'],
+    related: ['blood-pressure', 'left-ventricle', 'coronary-artery-disease', 'heart-failure'],
   },
   {
     id: 'coronary-artery-disease', name: 'Coronary artery disease (atherosclerosis)', short: 'Coronary artery disease', kind: 'Disorder', levels: [], card: true,

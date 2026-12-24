@@ -18,7 +18,9 @@ import { createMenu, NAMES } from './menu.js';
 import { createFinder, createSearch, words } from './find.js';
 import { createVoice } from './voice.js';
 import { createQuiz } from './quiz.js';
+import { createExam } from './exam.js';
 import { HINDI } from './hindi.js';
+import { inNeet } from './syllabus.js';
 import { BONE_STRUCTURES } from './bones-data.js';
 import { createBones, MUSCLE_C } from './anatomy-bones.js';
 import { ENDO_STRUCTURES } from './endocrine-data.js';
@@ -45,8 +47,8 @@ import { TOPIC_STRUCTURES } from './topics-data.js';
 import { createTopics, topicSources } from './anatomy-topics.js';
 import { createReproductive, REPRODUCTIVE_VIEWS } from './anatomy-reproductive.js?v=46';
 
-const ALL = [...EYE_STRUCTURES.map(s => ({ ...s, organ: 'eyes' })), ...EAR_STRUCTURES.map(s => ({ ...s, organ: 'ear' })), ...LYMPH_STRUCTURES.map(s => ({ ...s, organ: 'lymph' })), ...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
-  ...BRAIN_STRUCTURES.map(s => ({ ...s, organ: 'brain' })), ...KIDNEY_STRUCTURES.map(s => ({ ...s, organ: 'kidney' })),
+const ALL = [...EYE_STRUCTURES.map(s => ({ ...s, organ: 'eyes' })), ...EAR_STRUCTURES.map(s => ({ ...s, organ: 'ear' })), ...STRUCTURES.map(s => ({ ...s, organ: 'heart' })), ...LUNG_STRUCTURES.map(s => ({ ...s, organ: 'lungs' })),
+  ...BRAIN_STRUCTURES.map(s => ({ ...s, organ: 'brain' })), ...KIDNEY_STRUCTURES.map(s => ({ ...s, organ: 'kidney' })), ...LYMPH_STRUCTURES.map(s => ({ ...s, organ: 'lymph' })), // order: which of two equal names the search offers first
   ...BONE_STRUCTURES.map(s => ({ ...s, organ: 'bone' })), ...ENDO_STRUCTURES.map(s => ({ ...s, organ: 'endo' })), ...DIGESTIVE_STRUCTURES.map(s => ({ ...s, organ: 'digestive' })), ...[...VESSEL_STRUCTURES, ...BLOOD_STRUCTURES].map(s => ({ ...s, organ: 'vessel' })),
   ...MUSCLE_STRUCTURES.map(s => ({ ...s, organ: 'muscle' })), ...REPRODUCTIVE_STRUCTURES, ...TOPIC_STRUCTURES, ...NERVE_STRUCTURES.map(s => ({ ...s, organ: 'nerves' }))];
 const byId = Object.fromEntries(ALL.map(s => [s.id, s]));
@@ -75,7 +77,14 @@ camera.position.set(-2.2, -28.5, 265);
 // Phones: no MSAA, lower pixel ratio, and the ratio drops further if frames stay slow (see the render loop)
 const COARSE = matchMedia('(pointer: coarse)').matches;
 let pixelRatio = Math.min(devicePixelRatio, COARSE ? 1.5 : 2);
-const renderer = new THREE.WebGLRenderer({ antialias: !COARSE, powerPreference: 'high-performance' });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: !COARSE, powerPreference: 'high-performance' }); } catch (e) {
+  trouble('This browser cannot show 3D here (WebGL is off or not supported). Try another browser such as Chrome, Edge, Firefox or Safari, or another device.', true);
+  window.started = true; // keep that message: the error below would replace it
+  throw e;
+}
+renderer.domElement.addEventListener('webglcontextlost', () => trouble('The 3D view stopped, often because the device ran out of memory. Close other tabs or apps, then try again.'));
+renderer.domElement.addEventListener('webglcontextrestored', () => ($('trouble').hidden = true));
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping; // ACES pushes tissue reds toward pink
@@ -117,6 +126,23 @@ controls.addEventListener('change', () => {
 });
 $('ui-fab').onclick = () => document.body.classList.remove('ui-min');
 
+// The top bar and the buttons cover part of the picture, so every view is fitted into the free part between them (camera.aspect = that part's).
+// The picture keeps its size while the bars are folded away; on phones an open card only moves it up.
+const free = { y: 0, h: 0 }, bars = { top: 0, bottom: innerHeight };
+function fitFree(dt) {
+  const W = innerWidth, H = innerHeight, bar = document.querySelector('.bar').getBoundingClientRect(), hud = $('hud').getBoundingClientRect(), sheet = $('card').getBoundingClientRect();
+  if (bar.height) bars.top = bar.bottom;
+  if (hud.height) bars.bottom = hud.top;
+  let { top, bottom } = bars;
+  const guide = $('tour-box'), g = guide.getBoundingClientRect(); // phones: the guided tour takes a strip too
+  if (narrow.matches && g.height) guide.classList.contains('top') ? (top = Math.max(top, g.bottom)) : (bottom = Math.min(bottom, g.top));
+  const h = Math.max(H * 0.5, bottom - top), y = (top + (narrow.matches && sheet.height && sheet.top > top ? sheet.top : bottom) - h) / 2;
+  const off = Math.abs(y - free.y) + Math.abs(h - free.h), k = !free.h || off < 1 ? 1 : 1 - Math.exp(-dt * 9);
+  if (!off && free.w === W && free.H === H) return;
+  free.y += (y - free.y) * k; free.h += (h - free.h) * k; free.w = W; free.H = H;
+  camera.setViewOffset(W, free.h, 0, -free.y, W, H);
+}
+
 scene.add(new THREE.HemisphereLight(0xfff6ee, 0x6d6a72, 0.75));
 const keyLight = new THREE.DirectionalLight(0xfff4ea, 2.4);
 keyLight.position.set(35, 55, 75);
@@ -143,7 +169,7 @@ const FRONT_DIR = v([0, 0.04, 1]).normalize();
 const ORGANS = {
   eyes: {
     title: 'Eyes', crumbs: ['Body', 'Eyes', 'Eye section'], dist: [80, 20, 46],
-    views: [BODY_VIEW, { target: v([-2.2, 28, 5]), dist: 20, dir: v([0, 0.05, 1]).normalize() },
+    views: [BODY_VIEW, { target: v([-2.2, 28, 5]), get dist() { return 20 * Math.max(1, 0.95 / camera.aspect); }, dir: v([0, 0.05, 1]).normalize() },
       { target: EYE_SECTION.clone(), get dist() { return 46 * Math.max(1, 1.15 / camera.aspect); }, dir: v([0.25, 0.65, 1]).normalize() }],
     tools: ['near-focus'],
   },
@@ -166,7 +192,7 @@ const ORGANS = {
       { target: v(innerWidth / innerHeight < 0.7 ? [2.3, -2, -13.4] : [-2.2, -2, -6]), dist: 105, dir: v([0.85, 0.05, 0.52]).normalize() },
       { target: NEURON_CENTER.clone(), get dist() { return 70 * Math.max(1, 1.3 / camera.aspect); }, // wide inset: back off on portrait screens
         dir: v([0, 0.06, 1]).normalize() },
-      REFLEX_VIEW],
+      { target: REFLEX_VIEW.target, get dist() { return REFLEX_VIEW.dist * Math.max(1, 1.05 / camera.aspect); }, dir: REFLEX_VIEW.dir }],
     tools: ['signal'],
   },
   kidney: {
@@ -178,14 +204,15 @@ const ORGANS = {
   },
   bone: {
     title: 'Bones, joints & muscle', crumbs: ['Body', 'Skeleton', 'Joints', 'Muscle'], dist: [80, 60, 30, 30],
-    views: [BODY_VIEW, { target: v([-2.2, -14, 0]), dist: 184 }, { target: v([-2.2, -14, 0]), dist: 184 },
+    views: [BODY_VIEW, { target: v([-2.2, -39, 0]), dist: 234 }, { target: v([-2.2, -39, 0]), dist: 234 },
       { target: MUSCLE_C.clone().add(v([0, 6, 0])), get dist() { return 84 * Math.max(1, 1.7 / camera.aspect); }, dir: v([0, 0.02, 1]).normalize() }],
     tools: ['regions', 'contract'],
     onCrumb: i => (jointsOn = i === 2), // Joints is a mode of the skeleton view, not a camera distance
   },
   muscle: {
-    title: 'Muscular system', crumbs: ['Body', 'Muscles', 'Head & neck', 'Trunk', 'Arm', 'Leg'], dist: [80, 40, 30, 30, 30, 30],
-    views: [BODY_VIEW, { target: v([-2.2, -34, 0]), dist: 178, dir: FRONT_DIR }, { target: v([-2.2, 28, 0]), dist: 52, dir: FRONT_DIR },
+    title: 'Muscular system', regions: [1, 2, 3, 4, 5], // tabs of one level: the one nearest to the camera is lit
+    crumbs: ['Body', 'Muscles', 'Head & neck', 'Trunk', 'Arm', 'Leg'], dist: [80, 40, 30, 30, 30, 30],
+    views: [BODY_VIEW, { target: v([-2.2, -39, 0]), dist: 234, dir: FRONT_DIR }, { target: v([-2.2, 28, 0]), dist: 52, dir: FRONT_DIR },
       { target: v([-2.2, -8, 0]), dist: 100, dir: FRONT_DIR }, { target: v([-26, -22, 0]), dist: 80, dir: FRONT_DIR }, { target: v([-12, -82, 0]), dist: 110, dir: FRONT_DIR }],
     tools: ['isolate'],
   },
@@ -196,7 +223,7 @@ const ORGANS = {
     tools: ['hormone'],
   },
   vessel: {
-    title: 'Blood vessels', crumbs: ['Body', 'Vessels', 'Head & neck', 'Arm', 'Trunk', 'Leg', 'Blood cells'], tabs: [0, 1, 6], dist: [80, 40, 17], // tabs: level -> its button
+    title: 'Blood vessels', regions: [1, 2, 3, 4, 5], crumbs: ['Body', 'Vessels', 'Head & neck', 'Arm', 'Trunk', 'Leg', 'Blood cells'], tabs: [0, 1, 6], dist: [80, 40, 17], // tabs: level -> its button
     views: [BODY_VIEW, { target: v([-2.2, -40, 0]), dist: 232, dir: FRONT_DIR }, { target: v([-2.2, 16, 0]), dist: 64, dir: FRONT_DIR },
       { target: v([-26, -18, 0]), dist: 92, dir: FRONT_DIR }, { target: v([-2.2, -14, 0]), dist: 104, dir: FRONT_DIR }, { target: v([-12, -86, 0]), dist: 128, dir: FRONT_DIR },
       { target: BLOOD_C.clone(), get dist() { return 48 * Math.max(1, 0.86 / camera.aspect); }, dir: FRONT_DIR }],
@@ -232,7 +259,7 @@ const ORGANS = {
     title: 'Reproductive system', crumbs: ['Body', 'Male system', 'Female system', 'Inside'], dist: [80, 58, 48, 60],
     views: [BODY_VIEW, { target: REPRODUCTIVE_VIEWS[1].clone(), dist: 58, dir: FRONT_DIR },
       { target: REPRODUCTIVE_VIEWS[2].clone(), get dist() { return 48 * Math.max(1, 0.58 / camera.aspect); }, dir: FRONT_DIR },
-      { target: REPRODUCTIVE_VIEWS[3].clone(), get dist() { return 82 * Math.max(1, 1.07 / camera.aspect); }, dir: FRONT_DIR }],
+      { target: REPRODUCTIVE_VIEWS[3].clone(), get dist() { return 82 * (innerWidth / innerHeight < 0.7 ? 1.72 : Math.max(1, 1.07 / camera.aspect)); }, dir: FRONT_DIR }],
     onCrumb: i => { if (i === 1 || i === 2) femaleView = i === 2; },
     tools: [],
   },
@@ -249,7 +276,7 @@ for (const T of topics) {
 let organ = 'heart';
 let femaleView = false; // Reproductive: the two pelvises overlap, so the camera target cannot tell which view is open
 
-const tour = createTour();
+const tour = createTour({ here: () => here(), open: to => openLink(to), condition: c => { lungs.setCondition(c); $('cond').value = c; } });
 $('help').onclick = tour.start;
 const lungs = createHumanLungs();
 scene.add(lungs.group);
@@ -289,7 +316,7 @@ const bodyReady = new Promise(r => (bodyDone = r));
 const bodyCtrl = createHumanBody(bodyDone, (ctRoot, bodyRoot) => (roots = [ctRoot, bodyRoot]));
 scene.add(bodyCtrl.group);
 
-// A structure's meshes come from its own organ: two ids (cranium, medulla) exist in more than one module
+// A structure's meshes come from its own organ: an id can have meshes in another organ's module too
 const MODS = { eyes: [eyes], nerves: [nerves], ear: [ear], lymph: [lymph], heart: [{ parts }], lungs: [lungs], brain: [brain, neuron, reflex], kidney: [kidney], bone: [bones], endo: [endo],
   muscle: [muscles], digestive: [digestive], vessel: [vessels, blood], reproductive: [reproductive], tissues: [] };
 for (const T of topics) MODS[T.organ].push(T);
@@ -366,8 +393,8 @@ async function opened(o) {
     try { await ensure(o); } catch (e) {
       console.error(o, e);
       if (n !== asked) return false;
-      showLoading(`Could not load ${NAMES[o][0].toLowerCase()}. Check your connection, then reload the page.`);
-      setTimeout(() => n === asked && showLoading(''), 8000);
+      showLoading('');
+      trouble(`Could not load ${NAMES[o][0].toLowerCase()}. Check your internet connection and try again.`);
       return false;
     }
     if (n !== asked) return false;
@@ -381,6 +408,7 @@ async function selfCheck() {
   await Promise.all(Object.keys(BUILD).map(o => ensure(o).catch(e => console.error(o, e))));
   await bones.kneeLoaded;
   for (const s of ALL) {
+    console.assert(byId[s.id] === s, 'id used twice:', s.id);
     console.assert(s.id === 'heart' || s.card || partsOf(s.id).length, 'no mesh for', s.id);
     console.assert(!s.levels.length || labels.some(L => L.s.id === s.id), 'no label for', s.id); // disorders: no label
     for (const r of s.related ?? []) console.assert(byId[r], 'bad related link', s.id, '->', r);
@@ -392,16 +420,19 @@ async function start() {
   await Promise.all([bodyReady, ensure('heart').catch(e => console.error('heart', e))]);
   await prepare().catch(e => console.error('shaders', e));
   hold--;
+  window.started = true;
   if (!asked) showLoading('');
   // Phones: the loader fades away while the camera dives from a wide 3/4 view of the real 3D body into the beating heart
   // (skin and muscle fade on the way in); the tutorial starts after the dive
   const intro = $('intro');
-  const begin = () => {
+  const begin = async () => {
     intro.remove();
-    tour.startIfNew();
+    if (!asked && linkTo(LINK) && await openLink(LINK)) $('hint').hidden = true; // came for one part: no guide in front of it
+    else tour.startIfNew();
+    linked = true;
     if (new URLSearchParams(location.search).has('check')) selfCheck();
   };
-  if (!matchMedia('(max-width: 720px), (pointer: coarse)').matches) begin();
+  if (linkTo(LINK) || !matchMedia('(max-width: 720px), (pointer: coarse)').matches) begin();
   else setTimeout(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hv = ORGANS.heart.views[1];
     if (!still) {
@@ -413,6 +444,35 @@ async function start() {
     setTimeout(begin, still ? 600 : 3700);
   }, Math.max(0, 1200 - performance.now())); // let the loader show briefly even when cached
 }
+
+// ---------- the address names the open part (#femur) or view (#kidney/nephron): to share, bookmark or reload it ----------
+const LINK = location.hash.slice(1), TITLE = document.title;
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+let linked = false, addr = 0; // linked: the link the page was opened with has been followed
+/** What is open, as openLink() takes it */
+const here = () => selected ?? `${organ}/${slug(ORGANS[organ].crumbs[tab] ?? 'body')}`;
+function showAddress() {
+  clearTimeout(addr);
+  addr = setTimeout(() => { // only once the camera rests: browsers limit how often this may change
+    if (!linked) return;
+    history.replaceState(null, '', here() === 'heart/heart' ? location.pathname + location.search : '#' + here());
+    document.title = selected ? `${byId[selected].name} · ${NAMES[byId[selected].organ][0]} in 3D` : TITLE;
+  }, 500);
+}
+/** "femur" or "kidney/nephron" → [organ, view number] or [organ, -1, part]; undefined: there is no such part or view */
+function linkTo(to) {
+  const [o, view] = to.split('/'), i = view === undefined || !Object.hasOwn(ORGANS, o) ? -1 : ORGANS[o].crumbs.findIndex(c => slug(c) === view);
+  return i >= 0 ? [o, i] : view === undefined && Object.hasOwn(byId, o) ? [byId[o].organ, -1, o] : undefined;
+}
+async function openLink(to) {
+  const [o, i, part] = linkTo(to) ?? [];
+  if (!o) return false;
+  if (part) return await select(part), true;
+  if (o !== organ) await setOrgan(o);
+  if (o === organ) { closeCard(); crumbs[i].click(); }
+  return true;
+}
+addEventListener('hashchange', () => openLink(location.hash.slice(1)));
 
 let flowOn = false, breathOn = true, airOn = false;
 const toggle = (id, on) => $(id).setAttribute('aria-pressed', on);
@@ -438,14 +498,14 @@ $('regions').onclick = () => { regionsOn = !regionsOn; toggle('regions', regions
 $('signal').onclick = () => toggle('signal', (signalOn = !signalOn));
 $('air').onclick = () => {
   toggle('air', (airOn = !airOn));
-  $('air-legend').hidden = !airOn;
+  $('air-legend').hidden = !(organ === 'lungs' && airOn);
 };
 // Spirogram / O₂ curve panel
 const graphs = createLungGraphs($('graph'));
 let graphsOn = false, graphMode = 'spiro';
 $('graphs').onclick = () => {
   toggle('graphs', (graphsOn = !graphsOn));
-  $('graph-panel').hidden = !graphsOn;
+  $('graph-panel').hidden = !(organ === 'lungs' && graphsOn);
   $('hint').hidden = true;
 };
 const setGraph = m => {
@@ -512,7 +572,7 @@ function addBoneLabels() {
 
 function addMuscleLabels() {
   for (const s of ALL.filter(s => s.organ === 'muscle'))
-    for (const a of muscles.anchors[s.id] ?? []) makeLabel({ ...s, maxD: s.major || s.id === 'muscular-system' ? 190 : 42 }, scene, a.pos, a.left, a.levels);
+    for (const a of muscles.anchors[s.id] ?? []) makeLabel({ ...s, maxD: s.major || s.id === 'muscular-system' ? 250 : 60 }, scene, a.pos, a.left, a.levels);
   for (const [id, d] of Object.entries(muscles.dist)) byId[id].dist = d; // fly-in distance from the muscle's size
 }
 
@@ -577,12 +637,13 @@ function setGlow(id, active) {
   }
 }
 
+const report = (name, id) => `https://github.com/touseeb/human-anatomy/issues/new?${new URLSearchParams({ title: `Mistake: ${name}`, body: `Part: ${name} (${id})\n\nWhat is wrong, and what should it say?\n\n` })}`;
 let tapped = false; // select() was called by a tap on the model, not by a menu or a label
 async function select(id) {
   if (tapped && quiz.answer(id)) return;
   const s = byId[id];
   if (!(await opened(s.organ))) return;
-  if (s.organ !== organ) showOrgan(s.organ, false);
+  if (s.organ !== organ) showOrgan(s.organ, !s.levels.length); // a text-only card has no place of its own: show its organ
   if (selected) setGlow(selected, false);
   selected = id;
   if (id !== 'heart') setGlow(id, true);
@@ -594,12 +655,18 @@ async function select(id) {
   $('c-specs').hidden = !s.specs;
   $('c-ecg').hidden = id !== 'ecg';
   $('c-func').textContent = s.func;
+  $('c-neet').textContent = inNeet(s) ? 'NEET 2026 syllabus' : 'Extra: beyond NEET';
+  $('c-neet').classList.toggle('extra', !inNeet(s));
   $('c-how').textContent = s.how;
+  $('c-how').hidden = $('c-how').previousElementSibling.hidden = !s.how;
+  $('c-points').hidden = $('c-points').previousElementSibling.hidden = !s.points.length;
   $('c-points').replaceChildren(...s.points.map(p => Object.assign(document.createElement('li'), { textContent: p })));
   $('c-related').replaceChildren(...(s.related ?? []).map(r =>
     Object.assign(document.createElement('button'), { textContent: byId[r].name, onclick: () => select(r) })));
+  $('c-report').href = report(s.name, id);
   $('card').hidden = false;
   document.body.classList.add('card-open');
+  showAddress();
   $('card').scrollTop = 0;
 
   if (s.kind === 'Disorder' && s.organ === 'kidney') {
@@ -628,7 +695,7 @@ async function select(id) {
   if (id === 'skeleton') return flyTo(ORGANS.bone.views[1].target, ORGANS.bone.views[1].dist);
   if (id === 'nerves-system') return flyTo(ORGANS.nerves.views[1].target, ORGANS.nerves.views[1].dist, FRONT);
   if (id === 'brain') return flyTo(ORGANS.brain.views[1].target, ORGANS.brain.views[1].dist, ORGANS.brain.views[1].dir);
-  if (s.organ === 'brain' && lvl === 5) return level === 5 ? undefined : flyTo(REFLEX_VIEW.target, REFLEX_VIEW.dist, REFLEX_VIEW.dir);
+  if (s.organ === 'brain' && lvl === 5) return level === 5 ? undefined : flyTo(REFLEX_VIEW.target, ORGANS.brain.views[5].dist, REFLEX_VIEW.dir);
   // Head and neck parts: approach from the front-side view unless already there; brain parts: that level's view
   const dir = s.view ? v(s.view).normalize()
     : s.organ === 'ear' || s.organ === 'tissues' ? FRONT
@@ -663,6 +730,7 @@ function drawEcg(phase, beat) {
 }
 
 function closeCard() {
+  showAddress();
   $('card').hidden = true;
   document.body.classList.remove('card-open');
   if (selected) setGlow(selected, false);
@@ -692,9 +760,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   down = null;
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   tapped = true;
-  try { pickAt(); } finally { tapped = false; }
+  try { pickAt(e); } finally { tapped = false; }
 });
-function pickAt() {
+function pickAt(e) {
   if (shownTopic) {
     const hit = ray.intersectObjects(shownTopic.targets, false)[0];
     if (hit) select(hit.object.userData.id);
@@ -854,7 +922,7 @@ controls.addEventListener('start', () => {
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
 const toCam = new THREE.Vector3();
-let level = -1, shownTopic;
+let level = -1, tab = -1, shownTopic;
 const floorShadow = scene.getObjectByName('floor-shadow');
 let lastPhaseLabel = '';
 const smooth = THREE.MathUtils.smoothstep;
@@ -872,6 +940,7 @@ const quiz = createQuiz({
   openView: () => { closeCard(); if (level > 0) return false; crumbs[1].click(); return true; },
   show: id => select(id).then(() => setTimeout(closeCard, 3300)),
 });
+createExam({ organOf: id => byId[id].organ, organ: () => organ, title: o => NAMES[o][0], open: () => { quiz.stop(); closeCard(); }, show: id => select(id), report });
 /** One spoken (or typed) request, given as the guesses of the speech service, best first. Returns what was done, or null. */
 async function command(guesses) {
   const zoom = k => flyTo(controls.target.clone(), THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * k, controls.minDistance, controls.maxDistance), null, 0.5);
@@ -930,6 +999,7 @@ renderer.setAnimationLoop(now => {
     }
   }
   const t = clock.elapsedTime;
+  fitFree(dt);
 
   if (fly) {
     fly.t = Math.min(1, fly.t + dt / fly.dur);
@@ -994,8 +1064,8 @@ renderer.setAnimationLoop(now => {
     lungs.setDisplayState({ organ, level: lv, farT: bodyT, airT: 0, selected });
   } else if (organ === 'bone') {
     // Bones: body (muscle ghosted over the skeleton) > skeleton > joints (markers, bones ghosted) > muscle fibre + sarcomere inset
-    const nearMus = controls.target.distanceTo(MUSCLE_C) < 45, mt = smooth(d, 175, 215);
-    lv = nearMus ? 3 : d > 190 ? 0 : jointsOn ? 2 : 1;
+    const nearMus = controls.target.distanceTo(MUSCLE_C) < 45, mt = smooth(d, 238, 262);
+    lv = nearMus ? 3 : d > 250 ? 0 : jointsOn ? 2 : 1;
     far = lv < 2 ? mt : 0;
     bodyCtrl.setOpacityFactor(far, far, far, undefined, { bone: [1, 1, 0.45, 0][lv], muscle: lv < 2 ? 0.55 * mt : 0 });
     setDisplayState(0, false);
@@ -1004,8 +1074,8 @@ renderer.setAnimationLoop(now => {
     lungs.setDisplayState({ organ, level: lv, farT: far, airT: 0, selected });
   } else if (organ === 'muscle') {
     // Muscles: body (muscles ghosted) > every muscle solid with the skeleton ghosted; Isolate fades all but the selected muscle
-    const mt = smooth(d, 175, 215);
-    lv = d > 190 ? 0 : 1;
+    const mt = smooth(d, 238, 262);
+    lv = d > 250 ? 0 : 1;
     far = lv === 0 ? mt : 0;
     bodyCtrl.setOpacityFactor(far, far, far, undefined, { bone: lv === 0 ? 1 : 0.3, muscle: lv === 0 ? 0.55 * mt : 0 });
     setDisplayState(0, false);
@@ -1107,7 +1177,7 @@ renderer.setAnimationLoop(now => {
     // Neuron = magnified inset beside the body; Reflex arc = looking at the right leg
     const tg = controls.target, head = tg.y > 18;
     const nearNeuron = tg.distanceTo(NEURON_CENTER) < 30;
-    const legView = !nearNeuron && tg.x < -7 && tg.y < -36 && tg.y > -105 && d < 190; // right leg only, not the midline cord
+    const legView = !nearNeuron && tg.x < -7 && tg.y < -36 && tg.y > -105 && d < 240; // right leg only, not the midline cord
     lv = nearNeuron ? 4 : legView ? 5 : head && d < 34 ? 2 : head && d < 110 ? 1 : d < 120 ? 3 : 0;
     const bodyT = nearNeuron ? 0 : smooth(d, 110, 200);
     far = bodyT;
@@ -1137,10 +1207,13 @@ renderer.setAnimationLoop(now => {
   const reflexPhase = reflex.update(dt, { on: signalOn, active: organ === 'brain' && lv === 5, selected });
   if (organ === 'heart') heart.visible = true;
 
-  if (lv !== level) {
-    level = lv;
-    crumbs.forEach((b, i) => b.classList.toggle('active', i === (ORGANS[organ].tabs?.[level] ?? level)));
-    const on = crumbs[ORGANS[organ].tabs?.[level] ?? level], row = on?.parentElement; // phone: the tab row scrolls
+  const cfg = ORGANS[organ], from = i => cfg.views[i].target.distanceTo(controls.target) + Math.abs(cfg.views[i].dist - d) / 2;
+  const lit = lv === 1 && cfg.regions ? cfg.regions.reduce((a, b) => (from(b) < from(a) ? b : a)) : cfg.tabs?.[lv] ?? lv;
+  if (lv !== level || lit !== tab) {
+    level = lv; tab = lit;
+    showAddress();
+    crumbs.forEach((b, i) => b.classList.toggle('active', i === tab));
+    const on = crumbs[tab], row = on?.parentElement; // phone: the tab row scrolls
     row?.scrollTo({ left: on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
   }
 
@@ -1227,8 +1300,6 @@ renderer.setAnimationLoop(now => {
 });
 
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelRenderer.setSize(innerWidth, innerHeight);
   for (const L of labels) L.w = L.h = 0; // measure again

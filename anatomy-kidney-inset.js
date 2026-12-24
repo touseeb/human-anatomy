@@ -46,8 +46,8 @@ export function createKidneyInset() {
       'renal-columns': ['renal-columns', () => tissue(0xa5503f, SOLID)],
       'renal-columns-cut': ['renal-columns', () => tissue(0xb8644f, { ...SOLID, mottle: 0.2, scale: 5, bump: 0.12, clearcoat: 0.25 })],
       sinus: ['hilum', () => tissue(0xe3cf92, SOLID)],
-      medulla: ['medulla', mesh => fibre(tissue(0x74211f, SOLID), mesh, { tendon: 0x74211f })],
-      papilla: ['medulla', () => tissue(0x9a4438, SOLID)],
+      medulla: ['renal-medulla', mesh => fibre(tissue(0x74211f, SOLID), mesh, { tendon: 0x74211f })],
+      papilla: ['renal-medulla', () => tissue(0x9a4438, SOLID)],
       'renal-pelvis': ['renal-pelvis'], 'calyx-major': ['calyces'], 'calyx-minor': ['calyces'], ureter: ['ureter'],
     };
     LOOK['capsule-cut'] = LOOK.capsule;
@@ -119,7 +119,7 @@ export function createKidneyInset() {
     const side = Object.values(at.medulla).reduce((a, b) => (b.x > a.x ? b : a)), top = box.capsule[''];
     anchor('capsule', V(at.capsule[''].x + 1.6, top.max.y - 0.9, 0));
     anchor('cortex', V(top.max.x - 0.35, 0.6, 0));
-    anchor('medulla', side.clone().setZ(side.z + 0.8));
+    anchor('renal-medulla', side.clone().setZ(side.z + 0.8));
     anchor('renal-columns', seen('renal-columns', front));
     anchor('calyces', seen('calyces', front));
     anchor('renal-pelvis', seen('renal-pelvis', front), true);

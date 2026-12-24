@@ -7,11 +7,11 @@ Code map lives in `ORGAN_GUIDE.md` (read it before touching any organ). This fil
 
 ## 0. Project facts (quick)
 
-- Static Three.js site (r170 from CDN), no build step. **1 unit = 1 cm**, 170 cm body, heart at the origin.
+- Static Three.js site (r170 in `vendor/three/`), no build step. Only `learn/` is generated (`node tools/pages.mjs`). **1 unit = 1 cm**, 170 cm body, heart at the origin.
 - Work only in `~/Desktop/human anatomy`. The `human anatomy antigravity` folder is the user's experiment copy: copy from it, never edit it.
 - Local preview: `python3 serve.py 5173` (no-cache server). In Claude Code use `preview_start {name:"heart"}` (port 5173) or `anatomy-5174` (port 5174), from `.claude/launch.json`.
 - Live site: **https://touseeb.github.io/human-anatomy/** (GitHub Pages, branch `main`, folder `/`). Repo: `github.com/touseeb/human-anatomy`.
-- Models: `assets/body.glb` (Z-Anatomy skeleton + muscles, CC BY-SA 4.0), `assets/organs.glb` (Z-Anatomy organs, CC BY-SA 4.0; `ct_body.glb` only still supplies its brain and cord, `brain-bp3d.glb` its hypothalamus), `assets/*-bp3d.glb` and `vessels.glb` / `extras.glb` (BodyParts3D, CC BY 4.0). Credits in `assets/CREDITS.txt`.
+- Models: `assets/body.glb` (Z-Anatomy skeleton + muscles, CC BY-SA 4.0), `assets/organs.glb` (Z-Anatomy organs, CC BY-SA 4.0; its brain and hypothalamus are BodyParts3D's, from `brain-bp3d.glb`), `assets/*-bp3d.glb` and `vessels.glb` / `extras.glb` (BodyParts3D, CC BY 4.0). Credits in `assets/CREDITS.txt`.
 
 ---
 
@@ -87,7 +87,7 @@ Follow `ORGAN_GUIDE.md` ("How the heart was built" + "Multi-organ wiring"). Chec
 3. `main.js`: import, add to `ALL`, add an `ORGANS.xxx` entry (title, crumbs, views, dist, tools), add its build and labels to `BUILD` and its module to `MODS` (it then loads when opened), add the render-loop branch (level + fades), raycast targets.
 4. `menu.js`: add to `NAMES`. `index.html`: any new tool buttons. `style.css`: label colour `.k-<kind>`.
 5. Bump `main.js?v=N` in `index.html` (cache bust for the live site).
-6. Verify at every zoom level, plus phone size (`resize_window` preset mobile, reload), console clean, and `?check` in the URL prints `[check] done` with no assertion.
+6. Verify at every zoom level, plus phone size (`resize_window` preset mobile, reload), console clean, and `node tools/check.mjs page` says `all good` (it includes `?check`).
 7. Update `ORGAN_GUIDE.md` and `ORGAN_LIST.md`; credits if new assets.
 
 ---
@@ -105,14 +105,16 @@ Everything is in `video/` (git-ignored: big files stay local). Vertical 1080×19
 
 ## 6. Deploying
 
-The site is plain static files, so deploying = pushing to `main`:
+The site is plain static files, so deploying = pushing to `main`. First, if a card changed, rebuild the lesson pages, then test (preview running on port 5173, about 20 s):
 ```bash
 cd ~/Desktop/human\ anatomy
+node tools/pages.mjs
+node tools/check.mjs page
 git add -A && git commit -m "Describe the change"
 git push origin main
 ```
 GitHub Pages rebuilds in ~1 min → https://touseeb.github.io/human-anatomy/
-- Bump `main.js?v=N` in `index.html` whenever JS changes, or returning visitors may get stale modules.
+- Bump `main.js?v=N` in `index.html` (two places) whenever JS changes, and `style.css?v=N` with the CSS, or returning visitors may get stale files.
 - Keep each GLB small (GitHub limit 100 MB per file; for phones aim ≤ 2 MB per organ).
 - `video/`, `node_modules/` and `.claude/` are git-ignored on purpose.
 - Alternatives if Pages is ever not enough: Vercel or Netlify (drop-in for a static folder, no build command, output dir `/`).
